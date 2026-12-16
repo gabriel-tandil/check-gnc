@@ -151,6 +151,9 @@ private fun Pantalla() {
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // Siempre visibles: Estado arriba e Historial abajo; las demás tarjetas se pliegan.
+            item { TarjetaEstado(estado, ajustes, permisosOk, onBorrarTodo = { confirmarBorrado = true }) }
+
             if (!permisosOk) {
                 item {
                     Tarjeta("Faltan permisos") {
@@ -167,8 +170,6 @@ private fun Pantalla() {
                     }
                 }
             }
-
-            item { TarjetaEstado(estado, ajustes, permisosOk, onBorrarTodo = { confirmarBorrado = true }) }
 
             item { TarjetaAdaptador(ajustes, permisosOk, dispositivos) { dispositivos = TransporteBluetooth.emparejados(ctx) } }
 
@@ -614,7 +615,13 @@ private fun TarjetaSegundoPlano(ajustes: Ajustes, permisosOk: Boolean) {
         sinOptimizar = energia.isIgnoringBatteryOptimizations(ctx.packageName)
     }
 
-    Tarjeta("Segundo plano y avisos") {
+    var abierta by rememberSaveable { mutableStateOf(false) }
+    val resumen = listOfNotNull(
+        if (ajustes.mantenerActiva) "Activa siempre" else "No queda activa",
+        if (!sinOptimizar) "⚠ Android puede cerrarla" else null,
+        if (ajustes.alarmaDesconocidas) "alarma activada" else "sin alarma",
+    ).joinToString(" · ")
+    TarjetaPlegable("Segundo plano y avisos", resumen, abierta, { abierta = !abierta }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Mantener activa siempre")
@@ -684,7 +691,9 @@ private fun TarjetaConocidos(ajustes: Ajustes) {
     val ctx = LocalContext.current
     var nuevo by remember { mutableStateOf("") }
     val valido = Dtc.normalizar(nuevo)
-    Tarjeta("Códigos del GNC (se borran solos)") {
+    var abierta by rememberSaveable { mutableStateOf(false) }
+    val resumen = ajustes.conocidos.sorted().joinToString().ifEmpty { "Ninguno todavía" }
+    TarjetaPlegable("Códigos del GNC (se borran solos)", resumen, abierta, { abierta = !abierta }) {
         if (ajustes.conocidos.isEmpty()) {
             Text(
                 "Ninguno todavía. Cuando aparezca el código del GNC, marcalo con \"Es del GNC\" o escribilo acá.",
