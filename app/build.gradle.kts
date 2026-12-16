@@ -17,16 +17,24 @@ android {
     }
 
     // Firma fija: Android solo instala una actualización encima si tiene la misma firma.
-    // En GitHub Actions sale de los secretos FIRMA_*; en una compilación local se pueden
-    // definir las mismas variables de entorno. Sin ellas se firma con la clave de depuración.
+    // Por ahora la clave está en app/firma/ (el repositorio es privado). Si se definen las
+    // variables FIRMA_ALMACEN, FIRMA_CLAVE y FIRMA_ALIAS (por ejemplo desde secretos de
+    // GitHub), se usan esas en su lugar.
+    val propiedadesFirma = java.util.Properties().apply {
+        val archivo = file("firma/firma.properties")
+        if (archivo.exists()) archivo.inputStream().use { load(it) }
+    }
     val almacenFirma = System.getenv("FIRMA_ALMACEN")?.takeIf { it.isNotBlank() }
+        ?: file("firma/check-gnc.jks").takeIf { it.exists() }?.path
+    val claveFirma = System.getenv("FIRMA_CLAVE")?.takeIf { it.isNotBlank() } ?: propiedadesFirma.getProperty("clave")
+    val aliasFirma = System.getenv("FIRMA_ALIAS")?.takeIf { it.isNotBlank() } ?: propiedadesFirma.getProperty("alias")
     signingConfigs {
-        if (almacenFirma != null) {
+        if (almacenFirma != null && claveFirma != null && aliasFirma != null) {
             create("fija") {
                 storeFile = file(almacenFirma)
-                storePassword = System.getenv("FIRMA_CLAVE")
-                keyAlias = System.getenv("FIRMA_ALIAS")
-                keyPassword = System.getenv("FIRMA_CLAVE")
+                storePassword = claveFirma
+                keyAlias = aliasFirma
+                keyPassword = claveFirma
             }
         }
     }

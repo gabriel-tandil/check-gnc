@@ -34,8 +34,10 @@ jobs:
             echo "$FIRMA_ALMACEN_BASE64" | base64 -d > "$RUNNER_TEMP/firma.jks"
             echo "FIRMA_ALMACEN=$RUNNER_TEMP/firma.jks" >> "$GITHUB_ENV"
             echo "FIRMA=fija" >> "$GITHUB_ENV"
+          elif [ -f app/firma/check-gnc.jks ]; then
+            echo "FIRMA=fija" >> "$GITHUB_ENV"
           else
-            echo "::warning::Sin los secretos FIRMA_*: el APK se firma con una clave de depuración temporal"
+            echo "::warning::Sin clave de firma: el APK se firma con una clave de depuración temporal"
             echo "FIRMA=temporal" >> "$GITHUB_ENV"
           fi
 
