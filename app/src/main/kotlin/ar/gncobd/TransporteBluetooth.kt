@@ -94,6 +94,18 @@ class TransporteBluetooth private constructor(private val socket: BluetoothSocke
             throw IOException("No se pudo conectar con el adaptador", ultimoError)
         }
 
+        /**
+         * true si el celular está conectado ahora a ese dispositivo. Usa un método oculto de
+         * Android (BluetoothDevice.isConnected); si no está disponible devuelve false.
+         */
+        fun estaConectado(context: Context, direccion: String): Boolean = try {
+            val adaptador = context.getSystemService(BluetoothManager::class.java)?.adapter
+            val dispositivo = adaptador?.getRemoteDevice(direccion)
+            dispositivo?.javaClass?.getMethod("isConnected")?.invoke(dispositivo) as? Boolean ?: false
+        } catch (_: Exception) {
+            false
+        }
+
         /** Dispositivos emparejados con el celular (nombre, dirección). */
         @SuppressLint("MissingPermission")
         fun emparejados(context: Context): List<Pair<String, String>> {

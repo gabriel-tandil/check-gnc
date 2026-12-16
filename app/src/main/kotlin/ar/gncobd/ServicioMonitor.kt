@@ -58,7 +58,8 @@ class ServicioMonitor : Service() {
 
         when (intent?.action) {
             ACCION_DETENER -> {
-                Monitor.cambiarAjustes { it.copy(monitoreoActivo = false) }
+                // Se retoma la próxima vez que el celular se conecte al auto.
+                Monitor.cambiarAjustes { it.copy(monitoreoActivo = false, autoConectado = false) }
                 ciclo?.cancel()
                 ciclo = null
                 if (tareasSueltas == 0) detener()
@@ -66,21 +67,42 @@ class ServicioMonitor : Service() {
 
             ACCION_REVISAR_AHORA -> tarea { Monitor.revisar(this) }
             ACCION_BORRAR_TODO -> tarea { Monitor.revisar(this, borrarTodo = true) }
-            else -> iniciarCiclo() // ACCION_INICIAR, o reinicio del sistema (intent null)
+            ACCION_AUTO_CONECTADO ->
+                // Si ya estaba revisando (monitoreo fijo), revisa enseguida en vez de esperar el intervalo.
+                if (ciclo?.isActive == true) tarea { Monitor.revisar(this) } else iniciarCiclo()
+            // ACCION_INICIAR, o reinicio del servicio por el sistema (intent null)
+            else -> iniciarCiclo()
         }
-        return if (Monitor.ajustes.value.monitoreoActivo) START_STICKY else START_NOT_STICKY
+        return if (Monitor.ajustes.value.debeMonitorear) START_STICKY else START_NOT_STICKY
     }
 
     private fun iniciarCiclo() {
-        if (!Monitor.ajustes.value.monitoreoActivo) {
+        if (!Monitor.ajustes.value.debeMonitorear) {
             if (tareasSueltas == 0 && ciclo == null) detener()
             return
         }
         if (ciclo?.isActive == true) return
         ciclo = alcance.launch {
+            var reintentos = 0
             while (isActive) {
-                Monitor.revisar(this@ServicioMonitor)
-                delay(Monitor.ajustes.value.intervaloMin * 60_000L)
+                val contesto = Monitor.revisar(this@ServicioMonitor)
+                // Al subir al auto puede que el motor o el adaptador tarden: reintenta pronto unas veces.
+                val espera = if (!contesto && reintentos < REINTENTOS_RAPIDOS) {
+                    reintentos++
+                    ESPERA_REINTENTO_MS
+                } else {
+                    if (contesto) reintentos = 0
+                    Monitor.ajustes.value.intervaloMin * 60_000L
+                }
+                delay(espera)
+                if (!Monitor.ajustes.value.debeMonitorear) break
+            }
+            val yo = coroutineContext[Job]
+            launch(Dispatchers.Main) {
+                if (ciclo === yo) ciclo = null
+                // Si mientras tanto se volvió a pedir el monitoreo, arranca un ciclo nuevo.
+                if (Monitor.ajustes.value.debeMonitorear) iniciarCiclo()
+                else if (tareasSueltas == 0 && ciclo == null) detener()
             }
         }
     }
@@ -114,6 +136,10 @@ class ServicioMonitor : Service() {
         const val ACCION_DETENER = "ar.gncobd.DETENER"
         const val ACCION_REVISAR_AHORA = "ar.gncobd.REVISAR_AHORA"
         const val ACCION_BORRAR_TODO = "ar.gncobd.BORRAR_TODO"
+        const val ACCION_AUTO_CONECTADO = "ar.gncobd.AUTO_CONECTADO"
+
+        private const val REINTENTOS_RAPIDOS = 3
+        private const val ESPERA_REINTENTO_MS = 30_000L
 
         private val HORA = SimpleDateFormat("HH:mm", Locale.getDefault())
 

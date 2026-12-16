@@ -7,8 +7,9 @@ el Check Engine que prende el equipo de GNC.
   Cada borrado queda registrado en el historial.
 - Si aparece **cualquier otra** falla, te avisa con una notificación y **no borra nada**,
   así la luz sigue funcionando como alerta.
-- Revisa sola en segundo plano cada 2, 5, 10 o 15 minutos, y también tiene un botón
-  "Revisar ahora".
+- **Arranca sola al subir al auto:** cuando el celular se conecta al Bluetooth del auto
+  (SYNC), empieza a revisar cada 2, 5, 10 o 15 minutos. Al desconectarse, se detiene.
+- También tiene un modo "siempre activo" y un botón "Revisar ahora".
 
 Pensada para un Ford EcoSport 2014 2.0, que usa OBD-II por CAN, pero sirve para
 cualquier auto con OBD-II.
@@ -43,8 +44,15 @@ encendido).
 3. Abrí la app, aceptá los permisos de "dispositivos cercanos" y de notificaciones,
    y elegí el adaptador en la lista.
 4. Con el contacto puesto, tocá **Revisar ahora**.
-5. Activá **Monitoreo automático** para que revise sola. Queda una notificación fija
-   con el último resultado y un botón "Detener".
+5. En **Arrancar con el auto (SYNC)**, elegí el Bluetooth del auto (el que usás para
+   música o llamadas). Desde ahí, cada vez que el celular se conecte al SYNC la app
+   empieza a revisar, aunque esté cerrada. Mientras revisa queda una notificación fija
+   con el último resultado y un botón "Detener", que la pausa hasta la próxima conexión.
+6. Opcional: **Monitoreo siempre activo** revisa cada N minutos aunque no estés en el
+   auto.
+
+Al conectarse con el auto, si el motor o el adaptador todavía no responden, la app
+reintenta a los 30 segundos, hasta 3 veces, y después sigue con el intervalo elegido.
 
 Con el contacto apagado, el adaptador suele seguir con corriente pero la computadora
 del auto no contesta. La app lo muestra como "El auto no responde" y vuelve a probar

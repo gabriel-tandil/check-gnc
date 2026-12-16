@@ -72,14 +72,15 @@ object Monitor {
     /**
      * Se conecta al adaptador y revisa los códigos.
      * @param borrarTodo true para el borrado manual: borra aunque haya fallas desconocidas.
+     * @return true si el auto contestó; false si no se pudo conectar o el auto no respondió.
      */
-    suspend fun revisar(context: Context, borrarTodo: Boolean = false) = withContext(Dispatchers.IO) {
+    suspend fun revisar(context: Context, borrarTodo: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         candado.withLock {
             val ajustes = _ajustes.value
             val direccion = ajustes.direccionAdaptador
             if (direccion == null) {
                 _estado.update { it.copy(mensaje = "Elegí el adaptador OBD en la lista") }
-                return@withLock
+                return@withLock false
             }
             _estado.update { it.copy(revisando = true, mensaje = "Conectando con el adaptador…") }
             val pm = context.getSystemService(PowerManager::class.java)
@@ -92,12 +93,16 @@ object Monitor {
                     sesion.inicializar()
                     if (borrarTodo) borrarManual(context, sesion) else revisarYActuar(context, sesion, ajustes.conocidos)
                 }
+                true
             } catch (e: ObdException) {
                 terminar("El auto no responde (¿contacto apagado?): ${e.message}")
+                false
             } catch (e: IOException) {
                 terminar("Adaptador no disponible: ${e.message}")
+                false
             } catch (e: SecurityException) {
                 terminar("Falta el permiso de Bluetooth: abrí la app y aceptalo")
+                false
             } finally {
                 if (wakeLock.isHeld) wakeLock.release()
                 _estado.update { it.copy(revisando = false) }
@@ -185,6 +190,8 @@ object Monitor {
             )
         }
     }
+
+    fun registrarInfo(texto: String) = registrar(TipoEvento.INFO, emptyList(), texto)
 
     private fun registrar(tipo: TipoEvento, codigos: List<String>, texto: String) {
         _historial.value = almacen.agregar(Evento(System.currentTimeMillis(), tipo, codigos, texto))

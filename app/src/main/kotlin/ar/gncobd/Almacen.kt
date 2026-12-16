@@ -11,7 +11,15 @@ data class Ajustes(
     val conocidos: Set<String> = emptySet(),
     val intervaloMin: Int = 5,
     val monitoreoActivo: Boolean = false,
-)
+    /** Bluetooth del auto (SYNC): al conectarse arranca el monitoreo y al desconectarse se detiene. */
+    val direccionAuto: String? = null,
+    val nombreAuto: String? = null,
+    /** El celular está conectado al Bluetooth del auto en este momento. */
+    val autoConectado: Boolean = false,
+) {
+    /** El servicio tiene que estar revisando: monitoreo fijo, o auto conectado. */
+    val debeMonitorear: Boolean get() = monitoreoActivo || (direccionAuto != null && autoConectado)
+}
 
 enum class TipoEvento(val titulo: String) {
     BORRADO("Borrado automático"),
@@ -34,6 +42,9 @@ class Almacen(context: Context) {
         conocidos = prefs.getStringSet("conocidos", emptySet())!!.toSet(),
         intervaloMin = prefs.getInt("intervalo", 5),
         monitoreoActivo = prefs.getBoolean("monitoreo", false),
+        direccionAuto = prefs.getString("direccionAuto", null),
+        nombreAuto = prefs.getString("nombreAuto", null),
+        autoConectado = prefs.getBoolean("autoConectado", false),
     )
 
     fun guardarAjustes(a: Ajustes) {
@@ -43,6 +54,9 @@ class Almacen(context: Context) {
             .putStringSet("conocidos", a.conocidos.toSet())
             .putInt("intervalo", a.intervaloMin)
             .putBoolean("monitoreo", a.monitoreoActivo)
+            .putString("direccionAuto", a.direccionAuto)
+            .putString("nombreAuto", a.nombreAuto)
+            .putBoolean("autoConectado", a.autoConectado)
             .apply()
     }
 

@@ -105,8 +105,11 @@ private fun Pantalla() {
     LaunchedEffect(Unit) {
         if (!permisosOk) pedirPermisos.launch(permisosNecesarios())
         // Si el monitoreo estaba activo (por ejemplo, el sistema cerró la app) lo retoma.
-        else if (ajustes.monitoreoActivo) ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_INICIAR)
+        else if (ajustes.debeMonitorear) ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_INICIAR)
     }
+
+    var dispositivos by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
+    LaunchedEffect(permisosOk) { if (permisosOk) dispositivos = TransporteBluetooth.emparejados(ctx) }
 
     var confirmarBorrado by remember { mutableStateOf(false) }
     var confirmarVaciar by remember { mutableStateOf(false) }
@@ -139,7 +142,9 @@ private fun Pantalla() {
 
             item { TarjetaEstado(estado, ajustes, permisosOk, onBorrarTodo = { confirmarBorrado = true }) }
 
-            item { TarjetaAdaptador(ajustes, permisosOk) }
+            item { TarjetaAdaptador(ajustes, permisosOk, dispositivos) { dispositivos = TransporteBluetooth.emparejados(ctx) } }
+
+            item { TarjetaAuto(ajustes, dispositivos) }
 
             item { TarjetaConocidos(ajustes) }
 
@@ -241,9 +246,9 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
             HorizontalDivider()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Monitoreo automático")
+                    Text("Monitoreo siempre activo")
                     Text(
-                        "Revisa cada ${ajustes.intervaloMin} min en segundo plano",
+                        "Revisa cada ${ajustes.intervaloMin} min en segundo plano, aunque no estés en el auto",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -256,7 +261,10 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
                             ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_INICIAR)
                         } else {
                             Monitor.cambiarAjustes { it.copy(monitoreoActivo = false) }
-                            ctx.stopService(Intent(ctx, ServicioMonitor::class.java))
+                            // Si el auto está conectado, el servicio sigue por la conexión con el SYNC.
+                            if (!Monitor.ajustes.value.debeMonitorear) {
+                                ctx.stopService(Intent(ctx, ServicioMonitor::class.java))
+                            }
                         }
                     },
                 )
@@ -295,11 +303,12 @@ private fun FilaCodigo(codigo: String, conocido: Boolean) {
 }
 
 @Composable
-private fun TarjetaAdaptador(ajustes: Ajustes, permisosOk: Boolean) {
-    val ctx = LocalContext.current
-    var dispositivos by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
-    LaunchedEffect(permisosOk) { if (permisosOk) dispositivos = TransporteBluetooth.emparejados(ctx) }
-
+private fun TarjetaAdaptador(
+    ajustes: Ajustes,
+    permisosOk: Boolean,
+    dispositivos: List<Pair<String, String>>,
+    onActualizar: () -> Unit,
+) {
     Tarjeta("Adaptador OBD") {
         Text(
             "Emparejalo primero desde los ajustes de Bluetooth del celular (PIN habitual: 1234 o 0000). Suele llamarse OBDII, OBD2 o V-LINK.",
@@ -322,8 +331,59 @@ private fun TarjetaAdaptador(ajustes: Ajustes, permisosOk: Boolean) {
                 }
             }
         }
-        TextButton(onClick = { dispositivos = TransporteBluetooth.emparejados(ctx) }, enabled = permisosOk) {
+        TextButton(onClick = onActualizar, enabled = permisosOk) {
             Text("Actualizar lista")
+        }
+    }
+}
+
+@Composable
+private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String>>) {
+    val ctx = LocalContext.current
+    Tarjeta("Arrancar con el auto (SYNC)") {
+        Text(
+            "Elegí el Bluetooth del auto. Cuando el celular se conecte, empieza a revisar cada ${ajustes.intervaloMin} min, y al desconectarse se detiene.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        if (ajustes.direccionAuto != null) {
+            Text(
+                if (ajustes.autoConectado) "Conectado al auto: revisando" else "Esperando que el celular se conecte al auto",
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+        val opciones = listOf<Pair<String, String>?>(null) +
+            dispositivos.filter { it.second != ajustes.direccionAdaptador }
+        for (op in opciones) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                RadioButton(
+                    selected = ajustes.direccionAuto == op?.second,
+                    onClick = {
+                        val yaConectado = op != null && TransporteBluetooth.estaConectado(ctx, op.second)
+                        Monitor.cambiarAjustes {
+                            it.copy(direccionAuto = op?.second, nombreAuto = op?.first, autoConectado = yaConectado)
+                        }
+                        if (yaConectado) {
+                            ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_AUTO_CONECTADO)
+                        } else if (!Monitor.ajustes.value.debeMonitorear) {
+                            ctx.stopService(Intent(ctx, ServicioMonitor::class.java))
+                        }
+                    },
+                )
+                if (op == null) {
+                    Text("Ninguno")
+                } else {
+                    Column {
+                        Text(op.first)
+                        Text(op.second, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+        if (ajustes.direccionAuto != null && !ajustes.autoConectado) {
+            Text(
+                "Si el celular ya estaba conectado y no lo detectó, empieza la próxima vez que se conecte.",
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
