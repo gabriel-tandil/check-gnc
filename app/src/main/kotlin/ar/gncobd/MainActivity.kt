@@ -25,7 +25,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,6 +45,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -61,6 +64,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -125,7 +130,17 @@ private fun Pantalla() {
     var confirmarBorrado by remember { mutableStateOf(false) }
     var confirmarVaciar by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Check Engine GNC") }) }) { margen ->
+    var verExploracion by remember { mutableStateOf(false) }
+    if (verExploracion) DialogoExploracion(estado, ajustes, permisosOk) { verExploracion = false }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Check Engine GNC") },
+                actions = { TextButton(onClick = { verExploracion = true }) { Text("Luces") } },
+            )
+        },
+    ) { margen ->
         LazyColumn(
             contentPadding = PaddingValues(
                 start = 16.dp, end = 16.dp,
@@ -408,6 +423,135 @@ private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+    }
+}
+
+/** Ventana para buscar en la red del auto el dato de las luces bajas. */
+@Composable
+private fun DialogoExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Boolean, onCerrar: () -> Unit) {
+    val ctx = LocalContext.current
+    val ex by Monitor.exploracion.collectAsStateWithLifecycle()
+    var confirmarBorrar by remember { mutableStateOf(false) }
+    val puedeGrabar = permisosOk && ajustes.direccionAdaptador != null && !estado.revisando
+
+    Dialog(onDismissRequest = onCerrar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize()) {
+            LazyColumn(
+                Modifier.padding(16.dp).systemBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item { Text("Exploración de luces", style = MaterialTheme.typography.headlineSmall) }
+                item {
+                    Text(
+                        "Sirve para encontrar en la red del auto el mensaje que dice si las luces bajas están prendidas. " +
+                            "Con eso, más adelante, la app va a poder avisarte si vas rápido con las luces apagadas.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Grabar en cada revisión")
+                            Text(
+                                "Guarda lo que circula por la red junto con la velocidad. Suma unos 30 segundos a cada revisión.",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        Switch(
+                            checked = ajustes.exploracionActiva,
+                            onCheckedChange = { v -> Monitor.cambiarAjustes { it.copy(exploracionActiva = v) } },
+                        )
+                    }
+                }
+                item { HorizontalDivider() }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Grabación guiada", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Con el contacto puesto y el auto quieto (puede estar en marcha):\n" +
+                                "1. Apagá las luces y tocá \"Grabar: luces apagadas\".\n" +
+                                "2. Prendé las luces bajas y tocá \"Grabar: luces bajas\".\n" +
+                                "3. Repetí los dos pasos una vez más.\n" +
+                                "Cada grabación tarda unos 30 a 40 segundos: no toques las luces mientras graba.",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Text("Grabaciones: ${ex.apagadas} con luces apagadas, ${ex.bajas} con luces bajas")
+                        if (estado.revisando) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                                Text(estado.mensaje)
+                            }
+                        } else if (estado.mensaje.startsWith("Grabación")) {
+                            Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_GRABAR_LUCES, Grabacion.APAGADAS)
+                            }, enabled = puedeGrabar) { Text("Grabar: luces apagadas") }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_GRABAR_LUCES, Grabacion.BAJAS)
+                            }, enabled = puedeGrabar) { Text("Grabar: luces bajas") }
+                        }
+                    }
+                }
+                item { HorizontalDivider() }
+                item {
+                    Text("Mensajes que cambian con las luces", style = MaterialTheme.typography.titleMedium)
+                }
+                if (ex.apagadas == 0 || ex.bajas == 0) {
+                    item {
+                        Text(
+                            "Hace falta al menos una grabación de cada tipo (mejor dos).",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                } else if (ex.candidatos.isEmpty()) {
+                    item {
+                        Text(
+                            "Ningún mensaje cambia con las luces. Puede que ese dato no pase por la red a la que llega el adaptador.",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                } else {
+                    items(ex.candidatos.take(20)) { c ->
+                        Column {
+                            Text("ID ${c.id} · byte ${c.byte} · bits %02X".format(c.mascara), fontWeight = FontWeight.Bold)
+                            Text(
+                                "Luces bajas = %02X · %d tramas apagadas, %d encendidas"
+                                    .format(c.valorEncendidas, c.tramasApagadas, c.tramasEncendidas),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                }
+                item {
+                    Text(
+                        "Para que lo revise yo, usá \"Compartir\" en el historial: se mandan también las grabaciones.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { confirmarBorrar = true }) { Text("Borrar grabaciones") }
+                        Button(onClick = onCerrar) { Text("Cerrar") }
+                    }
+                }
+            }
+        }
+    }
+
+    if (confirmarBorrar) {
+        AlertDialog(
+            onDismissRequest = { confirmarBorrar = false },
+            title = { Text("¿Borrar todas las grabaciones?") },
+            text = { Text("Se borran las guiadas y las automáticas.") },
+            confirmButton = {
+                TextButton(onClick = { confirmarBorrar = false; Monitor.borrarGrabaciones() }) { Text("Borrar") }
+            },
+            dismissButton = { TextButton(onClick = { confirmarBorrar = false }) { Text("Cancelar") } },
+        )
     }
 }
 

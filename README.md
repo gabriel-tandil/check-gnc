@@ -94,6 +94,23 @@ en el siguiente ciclo.
   botón "Probar alarma". Con No molestar en "Silencio total" ni las alarmas suenan.
 - **Borrados del GNC:** notificación normal, que respeta el volumen y el modo del celular.
 
+## Exploración de luces (en prueba)
+
+Objetivo: que la app avise si vas a más de cierta velocidad con las luces bajas apagadas.
+Las luces no son un dato OBD-II estándar, así que primero hay que encontrar en la red CAN
+del auto el mensaje que las informa. El adaptador ELM327 común solo llega a la HS-CAN; si
+el dato está solo en la MS-CAN (donde suele estar el módulo de carrocería de Ford), hará
+falta un adaptador con llave HS/MS.
+
+Botón **Luces** (arriba a la derecha):
+
+- **Grabar en cada revisión** (activado de fábrica): en cada revisión escucha la red unos
+  30 segundos y guarda los mensajes junto con la velocidad y las RPM. Solo escucha: el
+  modo monitor del ELM327 (`ATMA`) no manda nada al auto.
+- **Grabación guiada:** con el auto quieto, grabar con luces apagadas, después con luces
+  bajas, y repetir. La app muestra los bits que cambian siempre igual con las luces.
+- Las grabaciones se mandan con **Compartir** (archivo `exploracion.jsonl`).
+
 ## Compartir el registro
 
 En **Historial → Compartir** se genera un `.txt` con los ajustes, el estado, el historial

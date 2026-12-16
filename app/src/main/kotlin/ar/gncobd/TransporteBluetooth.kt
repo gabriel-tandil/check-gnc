@@ -41,6 +41,45 @@ class TransporteBluetooth private constructor(private val socket: BluetoothSocke
         }
     }
 
+    override fun monitorear(comando: String, duracionMs: Long): String {
+        while (entrada.available() > 0) entrada.read()
+        salida.write("$comando\r".toByteArray(Charsets.US_ASCII))
+        salida.flush()
+
+        val texto = StringBuilder()
+        val fin = SystemClock.elapsedRealtime() + duracionMs
+        // Junta lo que llega. Si el adaptador corta solo (por ejemplo, "BUFFER FULL"),
+        // aparece el prompt '>' y no hay que mandarle nada: un CR repetiría el ATMA.
+        while (SystemClock.elapsedRealtime() < fin) {
+            if (entrada.available() > 0) {
+                val c = entrada.read()
+                if (c < 0) throw IOException("El adaptador cerró la conexión")
+                if (c == '>'.code) return texto.toString()
+                if (c != 0) texto.append(c.toChar())
+            } else {
+                Thread.sleep(5)
+            }
+        }
+        // Cualquier caracter corta el monitoreo. Un espacio, porque el ELM327 ignora los
+        // espacios si llegara a quedar delante del próximo comando.
+        for (intento in 1..2) {
+            salida.write(" ".toByteArray(Charsets.US_ASCII))
+            salida.flush()
+            val limite = SystemClock.elapsedRealtime() + 2_000
+            while (SystemClock.elapsedRealtime() < limite) {
+                if (entrada.available() > 0) {
+                    val c = entrada.read()
+                    if (c < 0) throw IOException("El adaptador cerró la conexión")
+                    if (c == '>'.code) return texto.toString()
+                    if (c != 0) texto.append(c.toChar())
+                } else {
+                    Thread.sleep(5)
+                }
+            }
+        }
+        throw IOException("El adaptador no dejó de monitorear")
+    }
+
     override fun close() {
         try {
             socket.close()

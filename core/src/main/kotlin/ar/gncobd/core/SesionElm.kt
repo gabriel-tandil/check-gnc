@@ -6,6 +6,13 @@ package ar.gncobd.core
  */
 interface TransporteElm {
     fun enviar(comando: String, timeoutMs: Long = 5_000): String
+
+    /**
+     * Manda un comando de monitoreo (ATMA), junta lo que llega durante [duracionMs] y lo
+     * corta. Devuelve todo lo recibido.
+     */
+    fun monitorear(comando: String, duracionMs: Long): String =
+        throw ObdException("Este adaptador no permite monitorear")
 }
 
 /** Resultado de una revisión completa. */
@@ -36,6 +43,26 @@ class TransporteRegistrado(
             val r = transporte.enviar(comando, timeoutMs)
             val limpio = r.split('\r', '\n').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" | ")
             anotar("> $comando  < $limpio  (${reloj() - inicio} ms)")
+            return r
+        } catch (e: Exception) {
+            anotar("> $comando  ✗ ${e.javaClass.simpleName}: ${e.message}  (${reloj() - inicio} ms)")
+            throw e
+        }
+    }
+
+    // Lo monitoreado puede ser mucho: se anota solo el resumen.
+    override fun monitorear(comando: String, duracionMs: Long): String {
+        val inicio = reloj()
+        try {
+            val r = transporte.monitorear(comando, duracionMs)
+            val tramas = MonitorCan.parsear(r)
+            val avisos = r.uppercase().split('\r', '\n').map { it.trim() }
+                .filter { it.isNotEmpty() && MonitorCan.parsear(it).isEmpty() }.distinct().take(3)
+            anotar(
+                "> $comando  < ${tramas.size} tramas, ${tramas.map { it.id }.distinct().size} IDs" +
+                    (if (avisos.isNotEmpty()) " | " + avisos.joinToString(" | ") else "") +
+                    "  (${reloj() - inicio} ms)",
+            )
             return r
         } catch (e: Exception) {
             anotar("> $comando  ✗ ${e.javaClass.simpleName}: ${e.message}  (${reloj() - inicio} ms)")
@@ -83,6 +110,20 @@ class SesionElm(
         // "A6" = automático, protocolo 6.
         return linea.removePrefix("A").takeLast(1).toIntOrNull(16)
     }
+
+    /** Datos de un PID del modo 01 (sin el 41 ni el número de PID), o null si no contestó. */
+    fun leerPid(pid: Int): List<Int>? = try {
+        RespuestaObd.mensajes(transporte.enviar("01%02X".format(pid), 5_000))
+            .firstOrNull { it.size >= 2 && it[0] == 0x41 && it[1] == pid }?.drop(2)
+    } catch (e: ObdException) {
+        null
+    }
+
+    /** Velocidad en km/h (PID 0D), o null si no contestó. */
+    fun leerVelocidad(): Int? = leerPid(0x0D)?.firstOrNull()
+
+    /** RPM del motor (PID 0C), o null si no contestó. */
+    fun leerRpm(): Int? = leerPid(0x0C)?.takeIf { it.size >= 2 }?.let { (it[0] * 256 + it[1]) / 4 }
 
     /** Códigos confirmados (modo 03): son los que prenden la luz de Check Engine. */
     fun leerConfirmados(): List<String> =

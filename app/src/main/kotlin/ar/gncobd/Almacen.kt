@@ -23,6 +23,8 @@ data class Ajustes(
     val mantenerActiva: Boolean = true,
     /** Las fallas que no son del GNC suenan como alarma, aunque el celular esté en silencio. */
     val alarmaDesconocidas: Boolean = true,
+    /** Graba el tráfico de la red del auto en cada revisión, para buscar el dato de las luces. */
+    val exploracionActiva: Boolean = true,
 ) {
     /** El servicio tiene que estar revisando: monitoreo fijo, o auto conectado. */
     val debeMonitorear: Boolean get() = monitoreoActivo || (direccionAuto != null && autoConectado)
@@ -39,6 +41,21 @@ enum class TipoEvento(val titulo: String) {
     INFO("Info"),
 }
 
+/** Una grabación de la red CAN, con la etiqueta de cómo estaban las luces. */
+data class Grabacion(
+    val momento: Long,
+    val etiqueta: String,
+    val captura: ar.gncobd.core.Captura,
+    val velocidad: Int? = null,
+    val rpm: Int? = null,
+) {
+    companion object {
+        const val AUTOMATICA = "automatica"
+        const val APAGADAS = "luces_apagadas"
+        const val BAJAS = "luces_bajas"
+    }
+}
+
 data class Evento(val momento: Long, val tipo: TipoEvento, val codigos: List<String>, val texto: String)
 
 /** Ajustes (SharedPreferences) e historial (archivo JSON en la memoria interna de la app). */
@@ -46,6 +63,7 @@ class Almacen(context: Context) {
     private val prefs = context.getSharedPreferences("gncobd", Context.MODE_PRIVATE)
     private val archivo = File(context.filesDir, "historial.json")
     private val tecnico = File(context.filesDir, "tecnico.log")
+    private val exploracion = File(context.filesDir, "exploracion.jsonl")
     private val horaTecnico = SimpleDateFormat("dd/MM HH:mm:ss.SSS", Locale.US)
 
     fun leerAjustes() = Ajustes(
@@ -59,6 +77,7 @@ class Almacen(context: Context) {
         autoConectado = prefs.getBoolean("autoConectado", false),
         mantenerActiva = prefs.getBoolean("mantenerActiva", true),
         alarmaDesconocidas = prefs.getBoolean("alarmaDesconocidas", true),
+        exploracionActiva = prefs.getBoolean("exploracionActiva", true),
     )
 
     fun guardarAjustes(a: Ajustes) {
@@ -73,6 +92,7 @@ class Almacen(context: Context) {
             .putBoolean("autoConectado", a.autoConectado)
             .putBoolean("mantenerActiva", a.mantenerActiva)
             .putBoolean("alarmaDesconocidas", a.alarmaDesconocidas)
+            .putBoolean("exploracionActiva", a.exploracionActiva)
             .apply()
     }
 
@@ -128,6 +148,64 @@ class Almacen(context: Context) {
         }
     }
 
+    /** Agrega una grabación de la red CAN (una línea JSON por grabación). Guarda como máximo ~2 MB. */
+    @Synchronized
+    fun agregarGrabacion(g: Grabacion) {
+        try {
+            val tramas = JSONObject()
+            for ((id, lista) in g.captura.tramas) {
+                tramas.put(id, JSONArray(lista.map { d -> d.joinToString(" ") { "%02X".format(it) } }.distinct()))
+            }
+            val o = JSONObject()
+                .put("momento", g.momento)
+                .put("etiqueta", g.etiqueta)
+                .put("velocidad", g.velocidad ?: JSONObject.NULL)
+                .put("rpm", g.rpm ?: JSONObject.NULL)
+                .put("tramas", tramas)
+            exploracion.appendText(o.toString() + "\n")
+            if (exploracion.length() > MAXIMO_EXPLORACION) {
+                // Recorta las automáticas más viejas; las guiadas (con etiqueta de luces) se conservan.
+                val lineas = exploracion.readLines()
+                val guiadas = lineas.filter { !it.contains("\"etiqueta\":\"${Grabacion.AUTOMATICA}\"") }
+                val automaticas = lineas - guiadas.toSet()
+                exploracion.writeText((guiadas + automaticas.takeLast(automaticas.size / 2)).joinToString("\n") + "\n")
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    @Synchronized
+    fun leerGrabaciones(soloGuiadas: Boolean = true): List<Grabacion> {
+        if (!exploracion.exists()) return emptyList()
+        return exploracion.readLines().mapNotNull { linea ->
+            try {
+                val o = JSONObject(linea)
+                val etiqueta = o.getString("etiqueta")
+                if (soloGuiadas && etiqueta == Grabacion.AUTOMATICA) return@mapNotNull null
+                val t = o.getJSONObject("tramas")
+                val mapa = t.keys().asSequence().associateWith { id ->
+                    val arr = t.getJSONArray(id)
+                    (0 until arr.length()).map { i ->
+                        arr.getString(i).split(' ').filter { it.isNotEmpty() }.map { it.toInt(16) }
+                    }
+                }
+                Grabacion(
+                    o.getLong("momento"), etiqueta, ar.gncobd.core.Captura(mapa),
+                    o.optInt("velocidad", -1).takeIf { it >= 0 }, o.optInt("rpm", -1).takeIf { it >= 0 },
+                )
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+
+    fun archivoExploracion(): File = exploracion
+
+    @Synchronized
+    fun borrarGrabaciones() {
+        exploracion.delete()
+    }
+
     @Synchronized
     fun leerTecnico(): String = if (tecnico.exists()) tecnico.readText() else ""
 
@@ -150,5 +228,6 @@ class Almacen(context: Context) {
     companion object {
         const val MAXIMO = 1000
         const val MAXIMO_TECNICO = 400_000
+        const val MAXIMO_EXPLORACION = 2_000_000
     }
 }

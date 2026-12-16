@@ -79,6 +79,10 @@ class ServicioMonitor : Service() {
 
             ACCION_BORRAR_TODO -> tarea { Monitor.revisar(this, "pedida desde la app", borrarTodo = true) }
 
+            ACCION_GRABAR_LUCES -> tarea {
+                Monitor.revisar(this, "pedida desde la app", grabarLuces = intent.getStringExtra(EXTRA_MOTIVO))
+            }
+
             ACCION_AUTO_CONECTADO ->
                 // Si ya estaba revisando (monitoreo fijo), revisa enseguida en vez de esperar el intervalo.
                 if (ciclo?.isActive == true) tarea { Monitor.revisar(this, "conexión con el auto") } else actualizar()
@@ -162,6 +166,8 @@ class ServicioMonitor : Service() {
         const val ACCION_REVISAR_AHORA = "ar.gncobd.REVISAR_AHORA"
         const val ACCION_BORRAR_TODO = "ar.gncobd.BORRAR_TODO"
         const val ACCION_AUTO_CONECTADO = "ar.gncobd.AUTO_CONECTADO"
+        /** Grabación guiada de la red; EXTRA_MOTIVO lleva la etiqueta (luces apagadas o bajas). */
+        const val ACCION_GRABAR_LUCES = "ar.gncobd.GRABAR_LUCES"
         const val EXTRA_MOTIVO = "motivo"
 
         private const val REINTENTOS_RAPIDOS = 3

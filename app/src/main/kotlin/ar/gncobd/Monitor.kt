@@ -2,7 +2,10 @@ package ar.gncobd
 
 import android.content.Context
 import android.os.PowerManager
+import ar.gncobd.core.AnalisisLuces
+import ar.gncobd.core.Candidato
 import ar.gncobd.core.Decision
+import ar.gncobd.core.ExploradorCan
 import ar.gncobd.core.Dtc
 import ar.gncobd.core.ObdException
 import ar.gncobd.core.SesionElm
@@ -26,6 +29,13 @@ data class Estado(
     val desconocidas: List<String> = emptyList(),
 )
 
+/** Resumen de las grabaciones para encontrar el dato de las luces. */
+data class EstadoExploracion(
+    val apagadas: Int = 0,
+    val bajas: Int = 0,
+    val candidatos: List<Candidato> = emptyList(),
+)
+
 /** Estado compartido entre la pantalla y el servicio, y la revisión en sí. */
 object Monitor {
     private lateinit var almacen: Almacen
@@ -37,6 +47,9 @@ object Monitor {
     private val _ajustes = MutableStateFlow(Ajustes())
     val ajustes: StateFlow<Ajustes> = _ajustes.asStateFlow()
 
+    private val _exploracion = MutableStateFlow(EstadoExploracion())
+    val exploracion: StateFlow<EstadoExploracion> = _exploracion.asStateFlow()
+
     private val _historial = MutableStateFlow<List<Evento>>(emptyList())
     val historial: StateFlow<List<Evento>> = _historial.asStateFlow()
 
@@ -46,6 +59,7 @@ object Monitor {
         almacen = Almacen(context.applicationContext)
         _ajustes.value = almacen.leerAjustes()
         _historial.value = almacen.leerHistorial()
+        recalcularExploracion()
         _estado.update { it.copy(desconocidas = almacen.ultimasDesconocidas.sorted()) }
         Notificaciones.crearCanales(context)
     }
@@ -80,13 +94,25 @@ object Monitor {
      * Se conecta al adaptador y revisa los códigos.
      * @param motivo por qué se revisa (para el registro técnico).
      * @param borrarTodo true para el borrado manual: borra aunque haya fallas desconocidas.
+     * @param grabarLuces si no es null, en lugar de revisar códigos hace una grabación guiada
+     *   de la red con esa etiqueta ([Grabacion.APAGADAS] o [Grabacion.BAJAS]).
      * @return true si el auto contestó; false si no se pudo conectar o el auto no respondió.
      */
-    suspend fun revisar(context: Context, motivo: String, borrarTodo: Boolean = false): Boolean = withContext(Dispatchers.IO) {
+    suspend fun revisar(
+        context: Context,
+        motivo: String,
+        borrarTodo: Boolean = false,
+        grabarLuces: String? = null,
+    ): Boolean = withContext(Dispatchers.IO) {
         candado.withLock {
             val ajustes = _ajustes.value
             val direccion = ajustes.direccionAdaptador
-            tecnico("=== Revisión ($motivo)${if (borrarTodo) " con borrado manual" else ""} ===")
+            val extra = when {
+                grabarLuces != null -> " grabación guiada $grabarLuces"
+                borrarTodo -> " con borrado manual"
+                else -> ""
+            }
+            tecnico("=== Revisión ($motivo)$extra ===")
             if (direccion == null) {
                 tecnico("Sin adaptador elegido")
                 _estado.update { it.copy(mensaje = "Elegí el adaptador OBD en la lista") }
@@ -104,7 +130,21 @@ object Monitor {
                     val sesion = SesionElm(TransporteRegistrado(t) { tecnico(it) })
                     sesion.inicializar()
                     tecnico("Adaptador: ${sesion.version.ifEmpty { "?" }}, protocolo ${sesion.protocolo ?: "?"}")
-                    if (borrarTodo) borrarManual(context, sesion) else revisarYActuar(context, sesion, ajustes.conocidos)
+                    when {
+                        grabarLuces != null -> grabar(sesion, t, grabarLuces)
+                        borrarTodo -> borrarManual(context, sesion)
+                        else -> {
+                            revisarYActuar(context, sesion, ajustes.conocidos)
+                            if (_ajustes.value.exploracionActiva) {
+                                // Que una falla de la exploración no afecte el resultado de la revisión.
+                                try {
+                                    grabar(sesion, t, Grabacion.AUTOMATICA)
+                                } catch (e: Exception) {
+                                    tecnico("Exploración: ${e.javaClass.simpleName}: ${e.message}")
+                                }
+                            }
+                        }
+                    }
                 }
                 true
             } catch (e: ObdException) {
@@ -130,6 +170,36 @@ object Monitor {
             }
         }
     }
+
+    /** Graba el tráfico de la red CAN, con la velocidad y las RPM de ese momento. */
+    private fun grabar(sesion: SesionElm, transporte: ar.gncobd.core.TransporteElm, etiqueta: String) {
+        val guiada = etiqueta != Grabacion.AUTOMATICA
+        if (guiada) _estado.update { it.copy(mensaje = "Grabando la red del auto… no toques las luces") }
+        val velocidad = sesion.leerVelocidad()
+        val rpm = sesion.leerRpm()
+        val captura = ExploradorCan(TransporteRegistrado(transporte) { tecnico(it) }).barrido()
+        almacen.agregarGrabacion(Grabacion(System.currentTimeMillis(), etiqueta, captura, velocidad, rpm))
+        tecnico("Exploración ($etiqueta): ${captura.ids.size} IDs, velocidad ${velocidad ?: "?"} km/h, ${rpm ?: "?"} rpm")
+        if (guiada) {
+            recalcularExploracion()
+            val texto = if (etiqueta == Grabacion.BAJAS) "luces bajas" else "luces apagadas"
+            terminar("Grabación con $texto guardada: ${captura.ids.size} mensajes distintos en la red")
+        }
+    }
+
+    private fun recalcularExploracion() {
+        val guiadas = almacen.leerGrabaciones(soloGuiadas = true)
+        val apagadas = guiadas.filter { it.etiqueta == Grabacion.APAGADAS }.map { it.captura }
+        val bajas = guiadas.filter { it.etiqueta == Grabacion.BAJAS }.map { it.captura }
+        _exploracion.value = EstadoExploracion(apagadas.size, bajas.size, AnalisisLuces.candidatos(apagadas, bajas))
+    }
+
+    fun borrarGrabaciones() {
+        almacen.borrarGrabaciones()
+        _exploracion.value = EstadoExploracion()
+    }
+
+    fun archivoExploracion() = almacen.archivoExploracion()
 
     private fun revisarYActuar(context: Context, sesion: SesionElm, conocidos: Set<String>) {
         val r = sesion.revisar(conocidos)

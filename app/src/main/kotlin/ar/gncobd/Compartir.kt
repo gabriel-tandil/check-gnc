@@ -46,6 +46,14 @@ object Compartir {
                 append("  ").appendLine(ev.texto)
             }
             appendLine()
+            val ex = Monitor.exploracion.value
+            appendLine("== Exploración de luces ==")
+            appendLine("Grabación automática: ${if (a.exploracionActiva) "sí" else "no"}")
+            appendLine("Grabaciones guiadas: ${ex.apagadas} con luces apagadas, ${ex.bajas} con luces bajas")
+            if (ex.candidatos.isEmpty()) appendLine("Candidatos: ninguno todavía")
+            ex.candidatos.take(30).forEach { appendLine("Candidato: $it") }
+            appendLine("(Las grabaciones completas van en el archivo exploracion.jsonl)")
+            appendLine()
             appendLine("== Registro técnico ==")
             append(Monitor.leerTecnico().ifEmpty { "(vacío)\n" })
         }
@@ -56,9 +64,20 @@ object Compartir {
         val archivo = File(carpeta, nombre).apply { writeText(texto) }
         val uri = FileProvider.getUriForFile(context, context.packageName + ".archivos", archivo)
 
-        val enviar = Intent(Intent.ACTION_SEND)
+        val uris = arrayListOf(uri)
+        val exploracion = Monitor.archivoExploracion()
+        if (exploracion.exists() && exploracion.length() > 0) {
+            val copia = File(carpeta, "exploracion.jsonl")
+            exploracion.copyTo(copia, overwrite = true)
+            uris += FileProvider.getUriForFile(context, context.packageName + ".archivos", copia)
+        }
+
+        val enviar = Intent(if (uris.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND)
             .setType("text/plain")
-            .putExtra(Intent.EXTRA_STREAM, uri)
+            .apply {
+                if (uris.size > 1) putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                else putExtra(Intent.EXTRA_STREAM, uri)
+            }
             .putExtra(Intent.EXTRA_SUBJECT, "Registro de Check GNC")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivity(Intent.createChooser(enviar, "Compartir historial"))
