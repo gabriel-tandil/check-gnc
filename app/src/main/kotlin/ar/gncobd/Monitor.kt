@@ -56,6 +56,7 @@ object Monitor {
     }
 
     fun agregarConocido(codigo: String) {
+        if (codigo in _ajustes.value.conocidos) return // Doble toque: ya estaba marcado.
         cambiarAjustes { it.copy(conocidos = it.conocidos + codigo) }
         // Si era una de las desconocidas, deja de serlo.
         _estado.update { it.copy(desconocidas = it.desconocidas - codigo) }
