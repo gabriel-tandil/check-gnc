@@ -12,15 +12,29 @@ android {
         applicationId = "ar.gncobd"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
+    }
+
+    // Firma fija: Android solo instala una actualización encima si tiene la misma firma.
+    // En GitHub Actions sale de los secretos FIRMA_*; en una compilación local se pueden
+    // definir las mismas variables de entorno. Sin ellas se firma con la clave de depuración.
+    val almacenFirma = System.getenv("FIRMA_ALMACEN")?.takeIf { it.isNotBlank() }
+    signingConfigs {
+        if (almacenFirma != null) {
+            create("fija") {
+                storeFile = file(almacenFirma)
+                storePassword = System.getenv("FIRMA_CLAVE")
+                keyAlias = System.getenv("FIRMA_ALIAS")
+                keyPassword = System.getenv("FIRMA_CLAVE")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Firmado con la clave de depuración para poder instalarlo directo en el celular.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("fija") ?: signingConfigs.getByName("debug")
         }
     }
 

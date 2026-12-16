@@ -19,9 +19,16 @@ data class Ajustes(
     val nombreAuto: String? = null,
     /** El celular está conectado al Bluetooth del auto en este momento. */
     val autoConectado: Boolean = false,
+    /** El servicio queda corriendo siempre (desde que se prende el celular), aunque no revise. */
+    val mantenerActiva: Boolean = true,
+    /** Las fallas que no son del GNC suenan como alarma, aunque el celular esté en silencio. */
+    val alarmaDesconocidas: Boolean = true,
 ) {
     /** El servicio tiene que estar revisando: monitoreo fijo, o auto conectado. */
     val debeMonitorear: Boolean get() = monitoreoActivo || (direccionAuto != null && autoConectado)
+
+    /** El servicio tiene que estar corriendo, revise o no. */
+    val servicioNecesario: Boolean get() = mantenerActiva || debeMonitorear
 }
 
 enum class TipoEvento(val titulo: String) {
@@ -50,6 +57,8 @@ class Almacen(context: Context) {
         direccionAuto = prefs.getString("direccionAuto", null),
         nombreAuto = prefs.getString("nombreAuto", null),
         autoConectado = prefs.getBoolean("autoConectado", false),
+        mantenerActiva = prefs.getBoolean("mantenerActiva", true),
+        alarmaDesconocidas = prefs.getBoolean("alarmaDesconocidas", true),
     )
 
     fun guardarAjustes(a: Ajustes) {
@@ -62,6 +71,8 @@ class Almacen(context: Context) {
             .putString("direccionAuto", a.direccionAuto)
             .putString("nombreAuto", a.nombreAuto)
             .putBoolean("autoConectado", a.autoConectado)
+            .putBoolean("mantenerActiva", a.mantenerActiva)
+            .putBoolean("alarmaDesconocidas", a.alarmaDesconocidas)
             .apply()
     }
 

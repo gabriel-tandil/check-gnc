@@ -24,13 +24,31 @@ jobs:
       - name: Pruebas del núcleo OBD
         run: ./gradlew :core:test
 
+      # Clave de firma fija (secretos del repositorio). Sin ella el APK sale firmado con una
+      # clave de depuración nueva en cada compilación y no se puede instalar como actualización.
+      - name: Preparar la firma
+        env:
+          FIRMA_ALMACEN_BASE64: ${{ secrets.FIRMA_ALMACEN_BASE64 }}
+        run: |
+          if [ -n "$FIRMA_ALMACEN_BASE64" ]; then
+            echo "$FIRMA_ALMACEN_BASE64" | base64 -d > "$RUNNER_TEMP/firma.jks"
+            echo "FIRMA_ALMACEN=$RUNNER_TEMP/firma.jks" >> "$GITHUB_ENV"
+            echo "FIRMA=fija" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Sin los secretos FIRMA_*: el APK se firma con una clave de depuración temporal"
+            echo "FIRMA=temporal" >> "$GITHUB_ENV"
+          fi
+
       - name: Compilar APK
-        run: ./gradlew :app:assembleDebug :app:lintDebug
+        env:
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+          FIRMA_ALIAS: ${{ secrets.FIRMA_ALIAS }}
+        run: ./gradlew :app:assembleRelease :app:lintDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: check-gnc-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/release/app-release.apk
 
       # En main, publica el APK en la release "ultima" (se reemplaza en cada push).
       - name: Publicar release
@@ -38,11 +56,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk check-gnc.apk
+          cp app/build/outputs/apk/release/app-release.apk check-gnc.apk
           gh release delete ultima --cleanup-tag --yes || true
           gh release create ultima check-gnc.apk --target "$GITHUB_SHA" --latest \
             --title "Check GNC (última versión)" \
-            --notes "Compilada desde ${GITHUB_SHA::7}. Instalá check-gnc.apk en el celular."
+            --notes "Compilada desde ${GITHUB_SHA::7}, firma ${FIRMA}. Instalá check-gnc.apk en el celular."
 
       - uses: actions/upload-artifact@v4
         if: always()

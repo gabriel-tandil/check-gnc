@@ -79,6 +79,21 @@ en el siguiente ciclo.
 - **Ahorro de batería del celular:** si Android cierra el servicio, excluí la app de la
   optimización de batería (Ajustes → Apps → Check GNC → Batería → Sin restricciones).
 
+## Segundo plano y avisos
+
+- **Mantener activa siempre** (activada de fábrica): la app arranca al prender el celular
+  y queda esperando la conexión con el auto, con una notificación fija "Check GNC
+  activo". Solo revisa cuando el celular está conectado al SYNC o con el monitoreo
+  siempre activo.
+- **Quitar el ahorro de batería:** pide a Android que no cierre la app. En Xiaomi,
+  Huawei u Oppo además hay que activar "Inicio automático" en los ajustes del celular.
+- **Alarma para fallas que no son del GNC** (activada de fábrica): suena por el canal de
+  alarma y vibra durante 10 segundos, aunque el celular esté en silencio, en No molestar
+  o con las notificaciones de la app desactivadas. Si el volumen de alarma está muy bajo,
+  lo sube mientras suena y después lo deja como estaba. Se corta al abrir la app. Hay un
+  botón "Probar alarma". Con No molestar en "Silencio total" ni las alarmas suenan.
+- **Borrados del GNC:** notificación normal, que respeta el volumen y el modo del celular.
+
 ## Compartir el registro
 
 En **Historial → Compartir** se genera un `.txt` con los ajustes, el estado, el historial
@@ -97,9 +112,15 @@ app/    App Android (Jetpack Compose): Bluetooth, servicio en segundo plano,
 
 ## Compilar
 
-- **Desde GitHub:** cada push compila el APK en GitHub Actions. Bajalo de la pestaña
-  *Actions* → la última ejecución → artefacto `check-gnc-apk`. Para instalarlo hay que
-  permitir "instalar apps desconocidas".
+- **Desde GitHub:** cada push a `main` compila el APK y lo publica en la release
+  **"ultima"** (`check-gnc.apk`). Para instalarlo hay que permitir "instalar apps
+  desconocidas".
+- **Firma:** para que cada versión se instale encima de la anterior, todas tienen que
+  estar firmadas con la misma clave. GitHub Actions la toma de tres secretos del
+  repositorio: `FIRMA_ALMACEN_BASE64` (el archivo `.jks` en base64), `FIRMA_CLAVE` y
+  `FIRMA_ALIAS`. Sin ellos firma con una clave temporal distinta en cada compilación.
+  **Guardá una copia de la clave:** si se pierde, la próxima versión no se va a poder
+  instalar encima y habrá que desinstalar la app (se pierde el historial).
 - **Local**, con Android Studio o con el SDK de Android instalado:
 
   ```bash

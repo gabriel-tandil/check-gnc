@@ -3,6 +3,9 @@
 package ar.gncobd
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.net.Uri
+import android.os.PowerManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -59,6 +62,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.gncobd.core.Dtc
 import java.text.SimpleDateFormat
@@ -66,6 +71,12 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+    override fun onResume() {
+        super.onResume()
+        // Si estaba sonando la alarma, al abrir la app ya se enteró: se corta.
+        Alarma.detener(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -105,7 +116,7 @@ private fun Pantalla() {
     LaunchedEffect(Unit) {
         if (!permisosOk) pedirPermisos.launch(permisosNecesarios())
         // Si el monitoreo estaba activo (por ejemplo, el sistema cerró la app) lo retoma.
-        else if (ajustes.debeMonitorear) ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_INICIAR)
+        else if (ajustes.servicioNecesario) ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_INICIAR)
     }
 
     var dispositivos by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
@@ -132,7 +143,7 @@ private fun Pantalla() {
                             OutlinedButton(onClick = {
                                 ctx.startActivity(
                                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                                        .setData(android.net.Uri.fromParts("package", ctx.packageName, null)),
+                                        .setData(Uri.fromParts("package", ctx.packageName, null)),
                                 )
                             }) { Text("Ajustes") }
                         }
@@ -145,6 +156,8 @@ private fun Pantalla() {
             item { TarjetaAdaptador(ajustes, permisosOk, dispositivos) { dispositivos = TransporteBluetooth.emparejados(ctx) } }
 
             item { TarjetaAuto(ajustes, dispositivos) }
+
+            item { TarjetaSegundoPlano(ajustes, permisosOk) }
 
             item { TarjetaConocidos(ajustes) }
 
@@ -264,10 +277,8 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
                             ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_INICIAR)
                         } else {
                             Monitor.cambiarAjustes { it.copy(monitoreoActivo = false) }
-                            // Si el auto está conectado, el servicio sigue por la conexión con el SYNC.
-                            if (!Monitor.ajustes.value.debeMonitorear) {
-                                ctx.stopService(Intent(ctx, ServicioMonitor::class.java))
-                            }
+                            // Si el auto está conectado, sigue revisando por la conexión con el SYNC.
+                            ServicioMonitor.ajustesCambiados(ctx)
                         }
                     },
                 )
@@ -376,8 +387,8 @@ private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String
                         }
                         if (yaConectado) {
                             ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_AUTO_CONECTADO)
-                        } else if (!Monitor.ajustes.value.debeMonitorear) {
-                            ctx.stopService(Intent(ctx, ServicioMonitor::class.java))
+                        } else {
+                            ServicioMonitor.ajustesCambiados(ctx)
                         }
                     },
                 )
@@ -397,6 +408,80 @@ private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+    }
+}
+
+@Composable
+private fun TarjetaSegundoPlano(ajustes: Ajustes, permisosOk: Boolean) {
+    val ctx = LocalContext.current
+    val energia = remember { ctx.getSystemService(PowerManager::class.java) }
+    var sinOptimizar by remember { mutableStateOf(energia.isIgnoringBatteryOptimizations(ctx.packageName)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        sinOptimizar = energia.isIgnoringBatteryOptimizations(ctx.packageName)
+    }
+
+    Tarjeta("Segundo plano y avisos") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Mantener activa siempre")
+                Text(
+                    "Arranca al prender el celular y queda esperando la conexión con el auto. Solo revisa cuando corresponde.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Switch(
+                checked = ajustes.mantenerActiva,
+                enabled = permisosOk,
+                onCheckedChange = { activa ->
+                    Monitor.cambiarAjustes { it.copy(mantenerActiva = activa) }
+                    ServicioMonitor.ajustesCambiados(ctx)
+                },
+            )
+        }
+
+        if (sinOptimizar) {
+            Text("✓ Android no la cierra por ahorro de batería.", style = MaterialTheme.typography.bodySmall)
+        } else {
+            Text(
+                "Android puede cerrarla para ahorrar batería. Permitile funcionar sin restricciones:",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            OutlinedButton(onClick = { pedirSinOptimizacion(ctx) }) { Text("Quitar el ahorro de batería") }
+        }
+        Text(
+            "En Xiaomi, Huawei u Oppo además hay que activar \"Inicio automático\" para la app en los ajustes del celular.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+
+        HorizontalDivider()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Alarma para fallas que no son del GNC")
+                Text(
+                    "Suena como alarma y vibra aunque el celular esté en silencio o en No molestar. Los borrados del GNC usan una notificación normal.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Switch(
+                checked = ajustes.alarmaDesconocidas,
+                onCheckedChange = { activa -> Monitor.cambiarAjustes { it.copy(alarmaDesconocidas = activa) } },
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { Alarma.sonar(ctx) }) { Text("Probar alarma") }
+            TextButton(onClick = { Alarma.detener(ctx) }) { Text("Cortar") }
+        }
+    }
+}
+
+@SuppressLint("BatteryLife") // App de uso personal: el servicio tiene que seguir vivo para detectar el auto.
+private fun pedirSinOptimizacion(context: Context) {
+    try {
+        context.startActivity(
+            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName)),
+        )
+    } catch (_: Exception) {
+        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     }
 }
 

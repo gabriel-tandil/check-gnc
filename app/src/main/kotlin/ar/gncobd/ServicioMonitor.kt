@@ -13,6 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -20,8 +21,10 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Servicio en primer plano: revisa cada N minutos mientras el monitoreo está activo,
- * y también hace las revisiones y los borrados pedidos desde la pantalla.
+ * Servicio en primer plano. Puede estar:
+ *  - residente: corriendo sin revisar, esperando la conexión con el auto ("mantener activa");
+ *  - revisando: cada N minutos, mientras el auto está conectado o el monitoreo fijo está activo.
+ * También hace las revisiones y los borrados pedidos desde la pantalla.
  */
 class ServicioMonitor : Service() {
 
@@ -34,11 +37,16 @@ class ServicioMonitor : Service() {
     override fun onCreate() {
         super.onCreate()
         Monitor.iniciar(this)
-        // La notificación fija muestra el último resultado.
+        // La notificación fija muestra si está revisando o esperando, y el último resultado.
         alcance.launch {
-            Monitor.estado.collect { e ->
+            combine(Monitor.estado, Monitor.ajustes) { e, a -> e to a }.collect { (e, a) ->
                 val hora = e.ultimaRevision?.let { " (" + HORA.format(Date(it)) + ")" } ?: ""
-                Notificaciones.actualizarServicio(this@ServicioMonitor, e.mensaje + hora)
+                val texto = if (a.debeMonitorear || e.revisando) {
+                    e.mensaje + hora
+                } else {
+                    "Esperando la conexión con el auto" + (e.ultimaRevision?.let { ". Último: ${e.mensaje}$hora" } ?: "")
+                }
+                Notificaciones.actualizarServicio(this@ServicioMonitor, texto, a.debeMonitorear)
             }
         }
     }
@@ -47,7 +55,7 @@ class ServicioMonitor : Service() {
         try {
             ServiceCompat.startForeground(
                 this, Notificaciones.ID_SERVICIO,
-                Notificaciones.servicio(this, Monitor.estado.value.mensaje),
+                Notificaciones.servicio(this, Monitor.estado.value.mensaje, Monitor.ajustes.value.debeMonitorear),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
             )
         } catch (e: Exception) {
@@ -60,31 +68,40 @@ class ServicioMonitor : Service() {
         Monitor.tecnico("Servicio: ${intent?.action?.substringAfterLast('.') ?: "reiniciado por Android"}")
         when (intent?.action) {
             ACCION_DETENER -> {
-                // Se retoma la próxima vez que el celular se conecte al auto.
+                // Deja de revisar hasta la próxima vez que el celular se conecte al auto.
                 Monitor.cambiarAjustes { it.copy(monitoreoActivo = false, autoConectado = false) }
-                ciclo?.cancel()
-                ciclo = null
-                if (tareasSueltas == 0) detener()
+                actualizar()
             }
 
             ACCION_REVISAR_AHORA -> tarea {
                 Monitor.revisar(this, intent.getStringExtra(EXTRA_MOTIVO) ?: "pedida desde la app")
             }
+
             ACCION_BORRAR_TODO -> tarea { Monitor.revisar(this, "pedida desde la app", borrarTodo = true) }
+
             ACCION_AUTO_CONECTADO ->
                 // Si ya estaba revisando (monitoreo fijo), revisa enseguida en vez de esperar el intervalo.
-                if (ciclo?.isActive == true) tarea { Monitor.revisar(this, "conexión con el auto") } else iniciarCiclo()
-            // ACCION_INICIAR, o reinicio del servicio por el sistema (intent null)
-            else -> iniciarCiclo()
+                if (ciclo?.isActive == true) tarea { Monitor.revisar(this, "conexión con el auto") } else actualizar()
+
+            // ACCION_ACTUALIZAR, ACCION_INICIAR, o reinicio del servicio por Android (intent null)
+            else -> actualizar()
         }
-        return if (Monitor.ajustes.value.debeMonitorear) START_STICKY else START_NOT_STICKY
+        return if (Monitor.ajustes.value.servicioNecesario) START_STICKY else START_NOT_STICKY
+    }
+
+    /** Arranca o corta el ciclo de revisión según los ajustes, y detiene el servicio si ya no hace falta. */
+    private fun actualizar() {
+        if (Monitor.ajustes.value.debeMonitorear) {
+            iniciarCiclo()
+        } else if (ciclo != null) {
+            Monitor.tecnico("Servicio: fin del ciclo de monitoreo")
+            ciclo?.cancel()
+            ciclo = null
+        }
+        detenerSiNoHaceFalta()
     }
 
     private fun iniciarCiclo() {
-        if (!Monitor.ajustes.value.debeMonitorear) {
-            if (tareasSueltas == 0 && ciclo == null) detener()
-            return
-        }
         if (ciclo?.isActive == true) return
         ciclo = alcance.launch {
             var reintentos = 0
@@ -104,13 +121,10 @@ class ServicioMonitor : Service() {
                 delay(espera)
                 if (!Monitor.ajustes.value.debeMonitorear) break
             }
-            Monitor.tecnico("Servicio: fin del ciclo de monitoreo")
             val yo = coroutineContext[Job]
             launch(Dispatchers.Main) {
                 if (ciclo === yo) ciclo = null
-                // Si mientras tanto se volvió a pedir el monitoreo, arranca un ciclo nuevo.
-                if (Monitor.ajustes.value.debeMonitorear) iniciarCiclo()
-                else if (tareasSueltas == 0 && ciclo == null) detener()
+                actualizar()
             }
         }
     }
@@ -123,13 +137,14 @@ class ServicioMonitor : Service() {
             } finally {
                 launch(Dispatchers.Main) {
                     tareasSueltas--
-                    if (tareasSueltas == 0 && ciclo == null) detener()
+                    detenerSiNoHaceFalta()
                 }
             }
         }
     }
 
-    private fun detener() {
+    private fun detenerSiNoHaceFalta() {
+        if (Monitor.ajustes.value.servicioNecesario || tareasSueltas > 0 || ciclo != null) return
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -142,6 +157,7 @@ class ServicioMonitor : Service() {
 
     companion object {
         const val ACCION_INICIAR = "ar.gncobd.INICIAR"
+        const val ACCION_ACTUALIZAR = "ar.gncobd.ACTUALIZAR"
         const val ACCION_DETENER = "ar.gncobd.DETENER"
         const val ACCION_REVISAR_AHORA = "ar.gncobd.REVISAR_AHORA"
         const val ACCION_BORRAR_TODO = "ar.gncobd.BORRAR_TODO"
@@ -157,6 +173,22 @@ class ServicioMonitor : Service() {
             val intent = Intent(context, ServicioMonitor::class.java).setAction(accion)
             if (motivo != null) intent.putExtra(EXTRA_MOTIVO, motivo)
             ContextCompat.startForegroundService(context, intent)
+        }
+
+        /**
+         * Avisa que cambiaron los ajustes: el servicio arranca o corta la revisión, y se
+         * detiene si ya no hace falta. Si no hace falta, no lo inicia.
+         */
+        fun ajustesCambiados(context: Context) {
+            try {
+                if (Monitor.ajustes.value.servicioNecesario) {
+                    enviar(context, ACCION_ACTUALIZAR)
+                } else {
+                    context.stopService(Intent(context, ServicioMonitor::class.java))
+                }
+            } catch (e: Exception) {
+                Monitor.tecnico("Servicio: no se pudo actualizar: ${e.javaClass.simpleName}: ${e.message}")
+            }
         }
     }
 }

@@ -40,9 +40,9 @@ class ConexionAutoReceiver : BroadcastReceiver() {
             } catch (e: Exception) {
                 Monitor.registrarInfo("Android no dejó arrancar el monitoreo al conectar con el auto: ${e.message}")
             }
-        } else if (!ajustes.monitoreoActivo) {
-            // Si el servicio no está corriendo no hay nada que detener.
-            context.stopService(Intent(context, ServicioMonitor::class.java))
+        } else {
+            // Corta la revisión; el servicio sigue si está en "mantener activa".
+            ServicioMonitor.ajustesCambiados(context)
         }
     }
 }

@@ -177,6 +177,10 @@ object Monitor {
                     }
                     registrar(TipoEvento.FALLA_NUEVA, (r.confirmados + r.pendientes).distinct(), txt)
                     Notificaciones.fallaDesconocida(context, d.desconocidas)
+                    if (_ajustes.value.alarmaDesconocidas) {
+                        tecnico("Alarma sonando por falla desconocida")
+                        Alarma.sonar(context)
+                    }
                 }
                 terminar(
                     "Falla desconocida: ${d.desconocidas.joinToString()}. No se borró nada.",

@@ -16,7 +16,9 @@ import androidx.core.content.ContextCompat
 object Notificaciones {
     private const val CANAL_SERVICIO = "servicio"
     private const val CANAL_FALLAS = "fallas"
-    private const val CANAL_BORRADOS = "borrados"
+    // Un canal no puede cambiar de importancia una vez creado: el borrado del GNC pasó de
+    // silencioso ("borrados") a notificación normal, así que usa un canal nuevo.
+    private const val CANAL_BORRADOS = "borrados_gnc"
 
     const val ID_SERVICIO = 1
     private const val ID_FALLA = 2
@@ -25,11 +27,13 @@ object Notificaciones {
 
     fun crearCanales(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
+        nm.deleteNotificationChannel("borrados")
         nm.createNotificationChannels(
             listOf(
                 NotificationChannel(CANAL_SERVICIO, "Monitoreo en segundo plano", NotificationManager.IMPORTANCE_LOW),
                 NotificationChannel(CANAL_FALLAS, "Fallas desconocidas y errores", NotificationManager.IMPORTANCE_HIGH),
-                NotificationChannel(CANAL_BORRADOS, "Borrados del código del GNC", NotificationManager.IMPORTANCE_LOW),
+                // Normal: suena y vibra según la configuración del celular (silencio, No molestar, volumen).
+                NotificationChannel(CANAL_BORRADOS, "Borrados del código del GNC", NotificationManager.IMPORTANCE_DEFAULT),
             ),
         )
     }
@@ -41,24 +45,25 @@ object Notificaciones {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    fun servicio(context: Context, texto: String): Notification {
+    fun servicio(context: Context, texto: String, revisando: Boolean): Notification {
         val detener = PendingIntent.getService(
             context, 1,
             Intent(context, ServicioMonitor::class.java).setAction(ServicioMonitor.ACCION_DETENER),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        return NotificationCompat.Builder(context, CANAL_SERVICIO)
+        val n = NotificationCompat.Builder(context, CANAL_SERVICIO)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle("Vigilando el Check Engine")
+            .setContentTitle(if (revisando) "Vigilando el Check Engine" else "Check GNC activo")
             .setContentText(texto)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(abrirApp(context))
-            .addAction(0, "Detener", detener)
-            .build()
+        if (revisando) n.addAction(0, "Dejar de revisar", detener)
+        return n.build()
     }
 
-    fun actualizarServicio(context: Context, texto: String) = mostrar(context, ID_SERVICIO, servicio(context, texto))
+    fun actualizarServicio(context: Context, texto: String, revisando: Boolean) =
+        mostrar(context, ID_SERVICIO, servicio(context, texto, revisando))
 
     fun fallaDesconocida(context: Context, codigos: List<String>) {
         val detalle = codigos.joinToString("\n") { Monitor.conDescripcion(it) }
