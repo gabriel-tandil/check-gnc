@@ -17,6 +17,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,6 +58,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -340,6 +342,35 @@ private fun FilaCodigo(codigo: String, conocido: Boolean) {
     }
 }
 
+/**
+ * Tarjeta que se abre y se cierra tocando el encabezado. Cerrada muestra solo el título y
+ * [resumen] (por ejemplo, el dispositivo elegido).
+ */
+@Composable
+private fun TarjetaPlegable(
+    titulo: String,
+    resumen: String,
+    abierta: Boolean,
+    onAlternar: () -> Unit,
+    contenido: @Composable () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onAlternar),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(titulo, style = MaterialTheme.typography.titleMedium)
+                    if (!abierta) Text(resumen, style = MaterialTheme.typography.bodyMedium)
+                }
+                Text(if (abierta) "▲" else "▼", style = MaterialTheme.typography.titleMedium)
+            }
+            if (abierta) contenido()
+        }
+    }
+}
+
 @Composable
 private fun TarjetaAdaptador(
     ajustes: Ajustes,
@@ -347,7 +378,14 @@ private fun TarjetaAdaptador(
     dispositivos: List<Pair<String, String>>,
     onActualizar: () -> Unit,
 ) {
-    Tarjeta("Adaptador OBD") {
+    // Cerrada si ya hay un adaptador elegido; se puede abrir para cambiarlo.
+    var abierta by rememberSaveable { mutableStateOf(ajustes.direccionAdaptador == null) }
+    TarjetaPlegable(
+        titulo = "Adaptador OBD",
+        resumen = ajustes.nombreAdaptador ?: ajustes.direccionAdaptador ?: "Sin elegir",
+        abierta = abierta,
+        onAlternar = { abierta = !abierta },
+    ) {
         Text(
             "Emparejalo primero desde los ajustes de Bluetooth del celular (PIN habitual: 1234 o 0000). Suele llamarse OBDII, OBD2 o V-LINK.",
             style = MaterialTheme.typography.bodySmall,
@@ -361,6 +399,7 @@ private fun TarjetaAdaptador(
                     selected = ajustes.direccionAdaptador == direccion,
                     onClick = {
                         Monitor.cambiarAjustes { it.copy(direccionAdaptador = direccion, nombreAdaptador = nombre) }
+                        abierta = false
                     },
                 )
                 Column {
@@ -378,17 +417,27 @@ private fun TarjetaAdaptador(
 @Composable
 private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String>>) {
     val ctx = LocalContext.current
-    Tarjeta("Arrancar con el auto (SYNC)") {
+    var abierta by rememberSaveable { mutableStateOf(ajustes.direccionAuto == null) }
+    val estadoAuto = when {
+        ajustes.direccionAuto == null -> null
+        ajustes.autoConectado -> "Conectado al auto: revisando"
+        else -> "Esperando que el celular se conecte al auto"
+    }
+    TarjetaPlegable(
+        titulo = "Arrancar con el auto (SYNC)",
+        resumen = if (ajustes.direccionAuto == null) {
+            "Ninguno: no arranca sola al subir al auto"
+        } else {
+            (ajustes.nombreAuto ?: ajustes.direccionAuto) + " · " + estadoAuto
+        },
+        abierta = abierta,
+        onAlternar = { abierta = !abierta },
+    ) {
         Text(
             "Elegí el Bluetooth del auto. Cuando el celular se conecte, empieza a revisar cada ${ajustes.intervaloMin} min, y al desconectarse se detiene.",
             style = MaterialTheme.typography.bodySmall,
         )
-        if (ajustes.direccionAuto != null) {
-            Text(
-                if (ajustes.autoConectado) "Conectado al auto: revisando" else "Esperando que el celular se conecte al auto",
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
+        if (estadoAuto != null) Text(estadoAuto, fontWeight = FontWeight.SemiBold)
         val opciones = listOf<Pair<String, String>?>(null) +
             dispositivos.filter { it.second != ajustes.direccionAdaptador }
         for (op in opciones) {
@@ -405,6 +454,7 @@ private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String
                         } else {
                             ServicioMonitor.ajustesCambiados(ctx)
                         }
+                        if (op != null) abierta = false
                     },
                 )
                 if (op == null) {
