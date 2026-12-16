@@ -151,6 +151,7 @@ private fun Pantalla() {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Historial", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { Compartir.historial(ctx) }) { Text("Compartir") }
                     if (historial.isNotEmpty()) TextButton(onClick = { confirmarVaciar = true }) { Text("Vaciar") }
                 }
             }
@@ -181,6 +182,7 @@ private fun Pantalla() {
         AlertDialog(
             onDismissRequest = { confirmarVaciar = false },
             title = { Text("¿Vaciar el historial?") },
+            text = { Text("También se borra el registro técnico. Si querés guardarlo, compartilo antes.") },
             confirmButton = {
                 TextButton(onClick = { confirmarVaciar = false; Monitor.vaciarHistorial() }) { Text("Vaciar") }
             },
@@ -227,11 +229,12 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
                     FilaCodigo(c, conocido = c in ajustes.conocidos)
                 }
             }
-            if (estado.pendientes.isNotEmpty()) {
-                Text(
-                    "Pendientes (detectados, todavía sin prender la luz): ${estado.pendientes.joinToString()}",
-                    style = MaterialTheme.typography.bodySmall,
-                )
+            val soloPendientes = estado.pendientes.filter { it !in estado.confirmados }
+            if (soloPendientes.isNotEmpty()) {
+                Text("Pendientes (detectados, todavía no prenden la luz):", style = MaterialTheme.typography.labelLarge)
+                for (c in soloPendientes) {
+                    FilaCodigo(c, conocido = c in ajustes.conocidos)
+                }
             }
             if (hayDesconocidas) {
                 Text(
@@ -287,8 +290,17 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
     }
 }
 
+/** Agrega el código a los del GNC y revisa enseguida, para borrarlo sin esperar al próximo ciclo. */
+private fun marcarDelGnc(context: Context, codigo: String) {
+    Monitor.agregarConocido(codigo)
+    if (Monitor.ajustes.value.direccionAdaptador != null && tienePermisos(context)) {
+        ServicioMonitor.enviar(context, ServicioMonitor.ACCION_REVISAR_AHORA, "código $codigo marcado como del GNC")
+    }
+}
+
 @Composable
 private fun FilaCodigo(codigo: String, conocido: Boolean) {
+    val ctx = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
@@ -298,7 +310,7 @@ private fun FilaCodigo(codigo: String, conocido: Boolean) {
             )
             Dtc.descripcion(codigo)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
-        if (!conocido) TextButton(onClick = { Monitor.agregarConocido(codigo) }) { Text("Es del GNC") }
+        if (!conocido) TextButton(onClick = { marcarDelGnc(ctx, codigo) }) { Text("Es del GNC") }
     }
 }
 
@@ -390,6 +402,7 @@ private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String
 
 @Composable
 private fun TarjetaConocidos(ajustes: Ajustes) {
+    val ctx = LocalContext.current
     var nuevo by remember { mutableStateOf("") }
     val valido = Dtc.normalizar(nuevo)
     Tarjeta("Códigos del GNC (se borran solos)") {
@@ -419,7 +432,7 @@ private fun TarjetaConocidos(ajustes: Ajustes) {
             )
             Spacer(Modifier.width(8.dp))
             Button(onClick = {
-                valido?.let { Monitor.cambiarAjustes { a -> a.copy(conocidos = a.conocidos + it) } }
+                valido?.let { marcarDelGnc(ctx, it) }
                 nuevo = ""
             }, enabled = valido != null) { Text("Agregar") }
         }

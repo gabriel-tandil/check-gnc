@@ -52,10 +52,12 @@ class ServicioMonitor : Service() {
             )
         } catch (e: Exception) {
             // Sin permiso de Bluetooth Android no deja iniciar este tipo de servicio.
+            Monitor.tecnico("Servicio: Android no dejó pasarlo a primer plano: ${e.javaClass.simpleName}: ${e.message}")
             stopSelf()
             return START_NOT_STICKY
         }
 
+        Monitor.tecnico("Servicio: ${intent?.action?.substringAfterLast('.') ?: "reiniciado por Android"}")
         when (intent?.action) {
             ACCION_DETENER -> {
                 // Se retoma la próxima vez que el celular se conecte al auto.
@@ -65,11 +67,13 @@ class ServicioMonitor : Service() {
                 if (tareasSueltas == 0) detener()
             }
 
-            ACCION_REVISAR_AHORA -> tarea { Monitor.revisar(this) }
-            ACCION_BORRAR_TODO -> tarea { Monitor.revisar(this, borrarTodo = true) }
+            ACCION_REVISAR_AHORA -> tarea {
+                Monitor.revisar(this, intent.getStringExtra(EXTRA_MOTIVO) ?: "pedida desde la app")
+            }
+            ACCION_BORRAR_TODO -> tarea { Monitor.revisar(this, "pedida desde la app", borrarTodo = true) }
             ACCION_AUTO_CONECTADO ->
                 // Si ya estaba revisando (monitoreo fijo), revisa enseguida en vez de esperar el intervalo.
-                if (ciclo?.isActive == true) tarea { Monitor.revisar(this) } else iniciarCiclo()
+                if (ciclo?.isActive == true) tarea { Monitor.revisar(this, "conexión con el auto") } else iniciarCiclo()
             // ACCION_INICIAR, o reinicio del servicio por el sistema (intent null)
             else -> iniciarCiclo()
         }
@@ -84,8 +88,9 @@ class ServicioMonitor : Service() {
         if (ciclo?.isActive == true) return
         ciclo = alcance.launch {
             var reintentos = 0
+            var motivo = "inicio del monitoreo"
             while (isActive) {
-                val contesto = Monitor.revisar(this@ServicioMonitor)
+                val contesto = Monitor.revisar(this@ServicioMonitor, motivo)
                 // Al subir al auto puede que el motor o el adaptador tarden: reintenta pronto unas veces.
                 val espera = if (!contesto && reintentos < REINTENTOS_RAPIDOS) {
                     reintentos++
@@ -94,9 +99,12 @@ class ServicioMonitor : Service() {
                     if (contesto) reintentos = 0
                     Monitor.ajustes.value.intervaloMin * 60_000L
                 }
+                motivo = if (espera == ESPERA_REINTENTO_MS) "reintento $reintentos de $REINTENTOS_RAPIDOS" else "periódica"
+                Monitor.tecnico("Próxima revisión en ${espera / 1000} s")
                 delay(espera)
                 if (!Monitor.ajustes.value.debeMonitorear) break
             }
+            Monitor.tecnico("Servicio: fin del ciclo de monitoreo")
             val yo = coroutineContext[Job]
             launch(Dispatchers.Main) {
                 if (ciclo === yo) ciclo = null
@@ -127,6 +135,7 @@ class ServicioMonitor : Service() {
     }
 
     override fun onDestroy() {
+        Monitor.tecnico("Servicio: detenido")
         alcance.cancel()
         super.onDestroy()
     }
@@ -137,16 +146,17 @@ class ServicioMonitor : Service() {
         const val ACCION_REVISAR_AHORA = "ar.gncobd.REVISAR_AHORA"
         const val ACCION_BORRAR_TODO = "ar.gncobd.BORRAR_TODO"
         const val ACCION_AUTO_CONECTADO = "ar.gncobd.AUTO_CONECTADO"
+        const val EXTRA_MOTIVO = "motivo"
 
         private const val REINTENTOS_RAPIDOS = 3
         private const val ESPERA_REINTENTO_MS = 30_000L
 
         private val HORA = SimpleDateFormat("HH:mm", Locale.getDefault())
 
-        fun enviar(context: Context, accion: String) {
-            ContextCompat.startForegroundService(
-                context, Intent(context, ServicioMonitor::class.java).setAction(accion),
-            )
+        fun enviar(context: Context, accion: String, motivo: String? = null) {
+            val intent = Intent(context, ServicioMonitor::class.java).setAction(accion)
+            if (motivo != null) intent.putExtra(EXTRA_MOTIVO, motivo)
+            ContextCompat.startForegroundService(context, intent)
         }
     }
 }

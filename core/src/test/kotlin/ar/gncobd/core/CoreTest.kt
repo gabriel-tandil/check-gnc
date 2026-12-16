@@ -105,6 +105,21 @@ class PoliticaTest {
     }
 
     @Test
+    fun pendientesConocidosSeBorran() {
+        assertEquals(Decision.BorrarConocidas(listOf("P0171")), Politica.decidir(emptyList(), listOf("P0171"), conocidos))
+        assertEquals(
+            Decision.BorrarConocidas(listOf("P0171", "P0174")),
+            Politica.decidir(listOf("P0171"), listOf("P0171", "P0174"), conocidos),
+        )
+    }
+
+    @Test
+    fun pendienteDesconocidoFrenaElBorrado() {
+        val d = Politica.decidir(listOf("P0171"), listOf("P0420"), conocidos)
+        assertEquals(Decision.HayDesconocidas(listOf("P0420"), listOf("P0171"), listOf("P0420")), d)
+    }
+
+    @Test
     fun sinConocidosTodoEsDesconocido() {
         assertIs<Decision.HayDesconocidas>(Politica.decidir(listOf("P0171"), emptySet()))
     }
@@ -177,6 +192,42 @@ class SesionElmTest {
         s.inicializar()
         assertEquals(Decision.SinFallas, s.revisar(setOf("P0171")).decision)
         assertFalse("04" in falso.enviados)
+    }
+
+    @Test
+    fun borraCuandoSoloHayPendienteDelGnc() {
+        val falso = elm("03" to listOf("43 00 \r\r"), "07" to listOf("47 01 01 71 \r\r", "47 00 \r\r"), "04" to listOf("44 \r\r"))
+        val s = SesionElm(falso) {}
+        s.inicializar()
+        val r = s.revisar(setOf("P0171"))
+        assertTrue(r.borrado)
+        assertEquals(listOf("P0171"), r.pendientes)
+        assertEquals(emptyList(), r.pendientesDespues)
+    }
+
+    @Test
+    fun noBorraSiHayPendienteDesconocido() {
+        val falso = elm("03" to listOf("43 01 01 71 \r\r"), "07" to listOf("47 01 04 20 \r\r"))
+        val s = SesionElm(falso) {}
+        s.inicializar()
+        val r = s.revisar(setOf("P0171"))
+        assertFalse(r.borrado)
+        assertFalse("04" in falso.enviados)
+    }
+
+    @Test
+    fun registraComandosYErrores() {
+        val lineas = mutableListOf<String>()
+        var t = 0L
+        val falso = elm("03" to listOf("43 01 01 71 \r\r"))
+        val reg = TransporteRegistrado(falso, { t += 5; t }) { lineas += it }
+        reg.enviar("03", 1000)
+        assertEquals("> 03  < 43 01 01 71  (5 ms)", lineas.single())
+        val roto = TransporteRegistrado(object : TransporteElm {
+            override fun enviar(comando: String, timeoutMs: Long): String = throw java.io.IOException("sin respuesta")
+        }, { 0L }) { lineas += it }
+        assertFailsWith<java.io.IOException> { roto.enviar("ATZ", 1000) }
+        assertEquals("> ATZ  ✗ IOException: sin respuesta  (0 ms)", lineas.last())
     }
 
     @Test

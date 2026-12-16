@@ -4,6 +4,9 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 data class Ajustes(
     val direccionAdaptador: String? = null,
@@ -35,6 +38,8 @@ data class Evento(val momento: Long, val tipo: TipoEvento, val codigos: List<Str
 class Almacen(context: Context) {
     private val prefs = context.getSharedPreferences("gncobd", Context.MODE_PRIVATE)
     private val archivo = File(context.filesDir, "historial.json")
+    private val tecnico = File(context.filesDir, "tecnico.log")
+    private val horaTecnico = SimpleDateFormat("dd/MM HH:mm:ss.SSS", Locale.US)
 
     fun leerAjustes() = Ajustes(
         direccionAdaptador = prefs.getString("direccion", null),
@@ -94,7 +99,26 @@ class Almacen(context: Context) {
     }
 
     @Synchronized
-    fun vaciarHistorial() = escribir(emptyList())
+    fun vaciarHistorial() {
+        escribir(emptyList())
+        tecnico.delete()
+    }
+
+    /** Agrega una línea al registro técnico, con fecha y hora. Guarda como máximo ~400 KB. */
+    @Synchronized
+    fun anotarTecnico(linea: String) {
+        try {
+            tecnico.appendText(horaTecnico.format(Date()) + "  " + linea + "\n")
+            if (tecnico.length() > MAXIMO_TECNICO) {
+                val resto = tecnico.readText().takeLast(MAXIMO_TECNICO / 2)
+                tecnico.writeText("(…registro anterior recortado…)\n" + resto.substringAfter('\n'))
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    @Synchronized
+    fun leerTecnico(): String = if (tecnico.exists()) tecnico.readText() else ""
 
     private fun escribir(lista: List<Evento>) {
         val arr = JSONArray()
@@ -114,5 +138,6 @@ class Almacen(context: Context) {
 
     companion object {
         const val MAXIMO = 1000
+        const val MAXIMO_TECNICO = 400_000
     }
 }

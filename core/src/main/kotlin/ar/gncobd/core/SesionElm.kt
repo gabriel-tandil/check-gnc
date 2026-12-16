@@ -17,7 +17,32 @@ data class Revision(
     val borrado: Boolean = false,
     /** Códigos confirmados que siguen presentes después de borrar (debería estar vacío). */
     val despuesDeBorrar: List<String> = emptyList(),
+    /** Códigos pendientes leídos después de borrar (informativo). */
+    val pendientesDespues: List<String> = emptyList(),
 )
+
+/**
+ * Envuelve un transporte y anota cada comando, su respuesta y cuánto tardó,
+ * para el registro técnico que se comparte desde la app.
+ */
+class TransporteRegistrado(
+    private val transporte: TransporteElm,
+    private val reloj: () -> Long = System::currentTimeMillis,
+    private val anotar: (String) -> Unit,
+) : TransporteElm {
+    override fun enviar(comando: String, timeoutMs: Long): String {
+        val inicio = reloj()
+        try {
+            val r = transporte.enviar(comando, timeoutMs)
+            val limpio = r.split('\r', '\n').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" | ")
+            anotar("> $comando  < $limpio  (${reloj() - inicio} ms)")
+            return r
+        } catch (e: Exception) {
+            anotar("> $comando  ✗ ${e.javaClass.simpleName}: ${e.message}  (${reloj() - inicio} ms)")
+            throw e
+        }
+    }
+}
 
 /** Diálogo OBD-II con el ELM327: inicialización, lectura y borrado de códigos. */
 class SesionElm(
@@ -79,19 +104,22 @@ class SesionElm(
      */
     fun revisar(conocidos: Set<String>, permitirBorrar: Boolean = true): Revision {
         val confirmados = leerConfirmados()
-        val pendientes = try {
-            leerPendientes()
-        } catch (e: ObdException) {
-            emptyList() // Hay ECU que no aceptan el modo 07; no es motivo para cortar.
-        }
-        val decision = Politica.decidir(confirmados, conocidos)
+        val pendientes = leerPendientesSinFallar()
+        val decision = Politica.decidir(confirmados, pendientes, conocidos)
         if (decision !is Decision.BorrarConocidas || !permitirBorrar) {
             return Revision(confirmados, pendientes, decision)
         }
         val aceptado = borrarCodigos()
         esperar(1_000)
-        val despues = if (aceptado) leerConfirmados() else confirmados
-        return Revision(confirmados, pendientes, decision, aceptado, despues)
+        if (!aceptado) return Revision(confirmados, pendientes, decision, false, confirmados, pendientes)
+        return Revision(confirmados, pendientes, decision, true, leerConfirmados(), leerPendientesSinFallar())
+    }
+
+    /** Hay ECU que no aceptan el modo 07; no es motivo para cortar la revisión. */
+    private fun leerPendientesSinFallar(): List<String> = try {
+        leerPendientes()
+    } catch (e: ObdException) {
+        emptyList()
     }
 
     /** Borrado manual pedido por el usuario aunque haya códigos desconocidos. */

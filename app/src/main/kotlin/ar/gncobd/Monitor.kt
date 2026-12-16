@@ -6,6 +6,7 @@ import ar.gncobd.core.Decision
 import ar.gncobd.core.Dtc
 import ar.gncobd.core.ObdException
 import ar.gncobd.core.SesionElm
+import ar.gncobd.core.TransporteRegistrado
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,6 +65,11 @@ object Monitor {
 
     fun quitarConocido(codigo: String) = cambiarAjustes { it.copy(conocidos = it.conocidos - codigo) }
 
+    /** Anota una línea en el registro técnico (conexiones, comandos, eventos del servicio). */
+    fun tecnico(linea: String) = almacen.anotarTecnico(linea)
+
+    fun leerTecnico(): String = almacen.leerTecnico()
+
     fun vaciarHistorial() {
         almacen.vaciarHistorial()
         _historial.value = emptyList()
@@ -71,26 +77,32 @@ object Monitor {
 
     /**
      * Se conecta al adaptador y revisa los códigos.
+     * @param motivo por qué se revisa (para el registro técnico).
      * @param borrarTodo true para el borrado manual: borra aunque haya fallas desconocidas.
      * @return true si el auto contestó; false si no se pudo conectar o el auto no respondió.
      */
-    suspend fun revisar(context: Context, borrarTodo: Boolean = false): Boolean = withContext(Dispatchers.IO) {
+    suspend fun revisar(context: Context, motivo: String, borrarTodo: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         candado.withLock {
             val ajustes = _ajustes.value
             val direccion = ajustes.direccionAdaptador
+            tecnico("=== Revisión ($motivo)${if (borrarTodo) " con borrado manual" else ""} ===")
             if (direccion == null) {
+                tecnico("Sin adaptador elegido")
                 _estado.update { it.copy(mensaje = "Elegí el adaptador OBD en la lista") }
                 return@withLock false
             }
+            val inicio = System.currentTimeMillis()
             _estado.update { it.copy(revisando = true, mensaje = "Conectando con el adaptador…") }
             val pm = context.getSystemService(PowerManager::class.java)
             val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "gncobd:revision")
             wakeLock.acquire(2 * 60_000L)
             try {
                 TransporteBluetooth.conectar(context, direccion).use { t ->
+                    tecnico("Conectado al adaptador en ${System.currentTimeMillis() - inicio} ms")
                     _estado.update { it.copy(mensaje = "Consultando al auto…") }
-                    val sesion = SesionElm(t)
+                    val sesion = SesionElm(TransporteRegistrado(t) { tecnico(it) })
                     sesion.inicializar()
+                    tecnico("Adaptador: ${sesion.version.ifEmpty { "?" }}, protocolo ${sesion.protocolo ?: "?"}")
                     if (borrarTodo) borrarManual(context, sesion) else revisarYActuar(context, sesion, ajustes.conocidos)
                 }
                 true
@@ -98,12 +110,20 @@ object Monitor {
                 terminar("El auto no responde (¿contacto apagado?): ${e.message}")
                 false
             } catch (e: IOException) {
+                val causa = e.cause?.let { " (${it.javaClass.simpleName}: ${it.message})" } ?: ""
+                tecnico("Error de conexión: ${e.message}$causa")
                 terminar("Adaptador no disponible: ${e.message}")
                 false
             } catch (e: SecurityException) {
                 terminar("Falta el permiso de Bluetooth: abrí la app y aceptalo")
                 false
+            } catch (e: Exception) {
+                // Cualquier otra cosa inesperada: que no tire abajo el servicio y quede registrada.
+                tecnico("Error inesperado: ${e.javaClass.name}: ${e.message}\n" + e.stackTraceToString().take(2000))
+                terminar("Error inesperado: ${e.message}")
+                false
             } finally {
+                tecnico("Resultado: ${_estado.value.mensaje} (${System.currentTimeMillis() - inicio} ms en total)")
                 if (wakeLock.isHeld) wakeLock.release()
                 _estado.update { it.copy(revisando = false) }
             }
@@ -122,9 +142,14 @@ object Monitor {
                 almacen.ultimasDesconocidas = emptySet()
                 when {
                     r.borrado && r.despuesDeBorrar.isEmpty() -> {
-                        registrar(TipoEvento.BORRADO, d.codigos, "Se borró y se apagó el Check Engine")
+                        val txt = if (r.confirmados.isEmpty()) {
+                            "Se borró antes de que se prenda el Check Engine (estaba pendiente)"
+                        } else {
+                            "Se borró y se apagó el Check Engine"
+                        }
+                        registrar(TipoEvento.BORRADO, d.codigos, txt)
                         Notificaciones.borrado(context, d.codigos)
-                        terminar("Se borró ${d.codigos.joinToString()}", emptyList(), r.pendientes, emptyList())
+                        terminar("Se borró ${d.codigos.joinToString()}", emptyList(), r.pendientesDespues, emptyList())
                     }
 
                     r.borrado -> {
@@ -147,8 +172,10 @@ object Monitor {
                 val nuevas = d.desconocidas.toSet()
                 if (nuevas != almacen.ultimasDesconocidas) {
                     almacen.ultimasDesconocidas = nuevas
-                    val txt = "No se borró nada. " + d.desconocidas.joinToString("; ") { conDescripcion(it) }
-                    registrar(TipoEvento.FALLA_NUEVA, r.confirmados, txt)
+                    val txt = "No se borró nada. " + d.desconocidas.joinToString("; ") {
+                        conDescripcion(it) + if (it in d.soloPendientes) " [pendiente, todavía no prende la luz]" else ""
+                    }
+                    registrar(TipoEvento.FALLA_NUEVA, (r.confirmados + r.pendientes).distinct(), txt)
                     Notificaciones.fallaDesconocida(context, d.desconocidas)
                 }
                 terminar(

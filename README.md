@@ -22,16 +22,23 @@ códigos a la vez. Por eso la regla es:
 | Códigos activos | Qué hace la app |
 |---|---|
 | Ninguno | Nada |
-| Solo códigos marcados como "del GNC" | Borra, verifica que la luz se apagó y lo registra |
-| Al menos uno desconocido | Avisa, lo registra y **no borra** |
+| Solo códigos marcados como "del GNC" (confirmados o pendientes) | Borra, verifica que la luz se apagó y lo registra |
+| Al menos uno desconocido, confirmado o pendiente | Avisa, lo registra y **no borra** |
+
+Los *pendientes* son códigos que la computadora detectó pero todavía no confirmó.
+Ford suele confirmar una falla y prender la luz recién en el segundo viaje en que la
+detecta. Si el pendiente es del GNC, borrarlo evita que la luz llegue a prenderse. Si es
+desconocido, no se borra: borrarlo en cada viaje haría que nunca llegue a prender la luz
+y la falla quedaría tapada.
 
 Si después de revisarla decidís que la falla desconocida no importa, la pantalla tiene
 un botón "Borrar todo igual…", que pide confirmación.
 
 ## Cómo aprende cuál es el código del GNC
 
-No hace falta saberlo de antemano. La primera vez que se prenda la luz, la app lo
-muestra como falla desconocida: tocás **"Es del GNC"** y a partir de ahí se borra solo.
+No hace falta saberlo de antemano. La primera vez que aparezca, la app lo muestra como
+falla desconocida: tocás **"Es del GNC"** y se borra en ese momento. De ahí en adelante
+se borra solo.
 También se pueden escribir los códigos a mano o quitarlos de la lista.
 
 Con GNC lo más común es **P0171 / P0174** (mezcla pobre) o **P0300–P0304** (fallos de
@@ -71,6 +78,13 @@ en el siguiente ciclo.
   parado muchos días, desenchufalo.
 - **Ahorro de batería del celular:** si Android cierra el servicio, excluí la app de la
   optimización de batería (Ajustes → Apps → Check GNC → Batería → Sin restricciones).
+
+## Compartir el registro
+
+En **Historial → Compartir** se genera un `.txt` con los ajustes, el estado, el historial
+y el registro técnico, y se puede mandar por WhatsApp, mail, etc. El registro técnico
+anota cada conexión: los avisos del Bluetooth del auto, los comandos enviados al ELM327
+con su respuesta y lo que tardaron, los reintentos y los errores.
 
 ## Estructura
 

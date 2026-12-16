@@ -9,6 +9,7 @@ class ArranqueReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         Monitor.iniciar(context)
+        Monitor.tecnico(if (intent.action == Intent.ACTION_BOOT_COMPLETED) "Celular encendido" else "App actualizada")
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             // Recién prendido el celular todavía no está conectado al auto; avisa el receptor de Bluetooth.
             Monitor.cambiarAjustes { it.copy(autoConectado = false) }
