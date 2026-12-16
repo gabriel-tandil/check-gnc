@@ -1,0 +1,104 @@
+package ar.gncobd
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+data class Ajustes(
+    val direccionAdaptador: String? = null,
+    val nombreAdaptador: String? = null,
+    val conocidos: Set<String> = emptySet(),
+    val intervaloMin: Int = 5,
+    val monitoreoActivo: Boolean = false,
+)
+
+enum class TipoEvento(val titulo: String) {
+    BORRADO("Borrado automático"),
+    BORRADO_MANUAL("Borrado manual"),
+    FALLA_NUEVA("Falla desconocida"),
+    ERROR("Error"),
+    INFO("Info"),
+}
+
+data class Evento(val momento: Long, val tipo: TipoEvento, val codigos: List<String>, val texto: String)
+
+/** Ajustes (SharedPreferences) e historial (archivo JSON en la memoria interna de la app). */
+class Almacen(context: Context) {
+    private val prefs = context.getSharedPreferences("gncobd", Context.MODE_PRIVATE)
+    private val archivo = File(context.filesDir, "historial.json")
+
+    fun leerAjustes() = Ajustes(
+        direccionAdaptador = prefs.getString("direccion", null),
+        nombreAdaptador = prefs.getString("nombre", null),
+        conocidos = prefs.getStringSet("conocidos", emptySet())!!.toSet(),
+        intervaloMin = prefs.getInt("intervalo", 5),
+        monitoreoActivo = prefs.getBoolean("monitoreo", false),
+    )
+
+    fun guardarAjustes(a: Ajustes) {
+        prefs.edit()
+            .putString("direccion", a.direccionAdaptador)
+            .putString("nombre", a.nombreAdaptador)
+            .putStringSet("conocidos", a.conocidos.toSet())
+            .putInt("intervalo", a.intervaloMin)
+            .putBoolean("monitoreo", a.monitoreoActivo)
+            .apply()
+    }
+
+    /** Códigos desconocidos del último aviso, para no repetir la notificación en cada revisión. */
+    var ultimasDesconocidas: Set<String>
+        get() = prefs.getStringSet("ultimasDesconocidas", emptySet())!!.toSet()
+        set(v) = prefs.edit().putStringSet("ultimasDesconocidas", v.toSet()).apply()
+
+    @Synchronized
+    fun leerHistorial(): List<Evento> {
+        if (!archivo.exists()) return emptyList()
+        return try {
+            val arr = JSONArray(archivo.readText())
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                val cods = o.optJSONArray("codigos") ?: JSONArray()
+                Evento(
+                    momento = o.getLong("momento"),
+                    tipo = runCatching { TipoEvento.valueOf(o.getString("tipo")) }.getOrDefault(TipoEvento.INFO),
+                    codigos = (0 until cods.length()).map { cods.getString(it) },
+                    texto = o.optString("texto"),
+                )
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    /** Agrega un evento al principio y devuelve el historial actualizado (máximo [MAXIMO] eventos). */
+    @Synchronized
+    fun agregar(evento: Evento): List<Evento> {
+        val lista = (listOf(evento) + leerHistorial()).take(MAXIMO)
+        escribir(lista)
+        return lista
+    }
+
+    @Synchronized
+    fun vaciarHistorial() = escribir(emptyList())
+
+    private fun escribir(lista: List<Evento>) {
+        val arr = JSONArray()
+        for (e in lista) {
+            arr.put(
+                JSONObject()
+                    .put("momento", e.momento)
+                    .put("tipo", e.tipo.name)
+                    .put("codigos", JSONArray(e.codigos))
+                    .put("texto", e.texto),
+            )
+        }
+        val tmp = File(archivo.parentFile, archivo.name + ".tmp")
+        tmp.writeText(arr.toString())
+        tmp.renameTo(archivo)
+    }
+
+    companion object {
+        const val MAXIMO = 1000
+    }
+}

@@ -1,0 +1,385 @@
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+
+package ar.gncobd
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ar.gncobd.core.Dtc
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        Monitor.iniciar(this)
+        setContent {
+            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+                Pantalla()
+            }
+        }
+    }
+}
+
+private fun permisosNecesarios(): Array<String> = buildList {
+    if (Build.VERSION.SDK_INT >= 31) add(Manifest.permission.BLUETOOTH_CONNECT)
+    if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+}.toTypedArray()
+
+private fun tienePermisos(context: Context) = permisosNecesarios().all {
+    ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+}
+
+private val FECHA = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+private val AMBAR = Color(0xFFF2A900)
+private val ROJO = Color(0xFFD32F2F)
+
+@Composable
+private fun Pantalla() {
+    val ctx = LocalContext.current
+    val estado by Monitor.estado.collectAsStateWithLifecycle()
+    val ajustes by Monitor.ajustes.collectAsStateWithLifecycle()
+    val historial by Monitor.historial.collectAsStateWithLifecycle()
+
+    var permisosOk by remember { mutableStateOf(tienePermisos(ctx)) }
+    val pedirPermisos = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        permisosOk = tienePermisos(ctx)
+    }
+    LaunchedEffect(Unit) {
+        if (!permisosOk) pedirPermisos.launch(permisosNecesarios())
+        // Si el monitoreo estaba activo (por ejemplo, el sistema cerró la app) lo retoma.
+        else if (ajustes.monitoreoActivo) ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_INICIAR)
+    }
+
+    var confirmarBorrado by remember { mutableStateOf(false) }
+    var confirmarVaciar by remember { mutableStateOf(false) }
+
+    Scaffold(topBar = { TopAppBar(title = { Text("Check Engine GNC") }) }) { margen ->
+        LazyColumn(
+            contentPadding = PaddingValues(
+                start = 16.dp, end = 16.dp,
+                top = margen.calculateTopPadding() + 8.dp,
+                bottom = margen.calculateBottomPadding() + 16.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (!permisosOk) {
+                item {
+                    Tarjeta("Faltan permisos") {
+                        Text("La app necesita permiso de Bluetooth (\"dispositivos cercanos\") para hablar con el adaptador, y de notificaciones para avisarte.")
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { pedirPermisos.launch(permisosNecesarios()) }) { Text("Dar permisos") }
+                            OutlinedButton(onClick = {
+                                ctx.startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                        .setData(android.net.Uri.fromParts("package", ctx.packageName, null)),
+                                )
+                            }) { Text("Ajustes") }
+                        }
+                    }
+                }
+            }
+
+            item { TarjetaEstado(estado, ajustes, permisosOk, onBorrarTodo = { confirmarBorrado = true }) }
+
+            item { TarjetaAdaptador(ajustes, permisosOk) }
+
+            item { TarjetaConocidos(ajustes) }
+
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Historial", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    if (historial.isNotEmpty()) TextButton(onClick = { confirmarVaciar = true }) { Text("Vaciar") }
+                }
+            }
+            if (historial.isEmpty()) {
+                item { Text("Sin eventos todavía.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            items(historial) { FilaEvento(it) }
+        }
+    }
+
+    if (confirmarBorrado) {
+        AlertDialog(
+            onDismissRequest = { confirmarBorrado = false },
+            title = { Text("¿Borrar todos los códigos?") },
+            text = {
+                Text("Se borran todos juntos, incluida la falla desconocida, y se apaga el Check Engine. Si la falla es real, va a volver a aparecer. Hacelo solo si ya sabés qué es.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmarBorrado = false
+                    ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_BORRAR_TODO)
+                }) { Text("Borrar todo") }
+            },
+            dismissButton = { TextButton(onClick = { confirmarBorrado = false }) { Text("Cancelar") } },
+        )
+    }
+    if (confirmarVaciar) {
+        AlertDialog(
+            onDismissRequest = { confirmarVaciar = false },
+            title = { Text("¿Vaciar el historial?") },
+            confirmButton = {
+                TextButton(onClick = { confirmarVaciar = false; Monitor.vaciarHistorial() }) { Text("Vaciar") }
+            },
+            dismissButton = { TextButton(onClick = { confirmarVaciar = false }) { Text("Cancelar") } },
+        )
+    }
+}
+
+@Composable
+private fun Tarjeta(titulo: String, contenido: @Composable () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(titulo, style = MaterialTheme.typography.titleMedium)
+            contenido()
+        }
+    }
+}
+
+@Composable
+private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean, onBorrarTodo: () -> Unit) {
+    val ctx = LocalContext.current
+    val hayDesconocidas = estado.desconocidas.isNotEmpty()
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = if (hayDesconocidas) {
+            CardDefaults.cardColors(containerColor = ROJO.copy(alpha = 0.15f))
+        } else {
+            CardDefaults.cardColors()
+        },
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Estado", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                if (estado.revisando) CircularProgressIndicator(Modifier.padding(4.dp))
+            }
+            Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
+            estado.ultimaRevision?.let {
+                Text("Última revisión: ${FECHA.format(Date(it))}", style = MaterialTheme.typography.bodySmall)
+            }
+
+            if (estado.confirmados.isNotEmpty()) {
+                Text("Códigos activos (prenden el Check Engine):", style = MaterialTheme.typography.labelLarge)
+                for (c in estado.confirmados) {
+                    FilaCodigo(c, conocido = c in ajustes.conocidos)
+                }
+            }
+            if (estado.pendientes.isNotEmpty()) {
+                Text(
+                    "Pendientes (detectados, todavía sin prender la luz): ${estado.pendientes.joinToString()}",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            if (hayDesconocidas) {
+                Text(
+                    "Si un código es el que genera el GNC, tocá \"Es del GNC\" y a partir de ahí se va a borrar solo.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedButton(onClick = onBorrarTodo, enabled = permisosOk && !estado.revisando) {
+                    Text("Borrar todo igual…")
+                }
+            }
+
+            HorizontalDivider()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Monitoreo automático")
+                    Text(
+                        "Revisa cada ${ajustes.intervaloMin} min en segundo plano",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Switch(
+                    checked = ajustes.monitoreoActivo,
+                    enabled = permisosOk && ajustes.direccionAdaptador != null,
+                    onCheckedChange = { activo ->
+                        if (activo) {
+                            Monitor.cambiarAjustes { it.copy(monitoreoActivo = true) }
+                            ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_INICIAR)
+                        } else {
+                            Monitor.cambiarAjustes { it.copy(monitoreoActivo = false) }
+                            ctx.stopService(Intent(ctx, ServicioMonitor::class.java))
+                        }
+                    },
+                )
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (m in listOf(2, 5, 10, 15)) {
+                    FilterChip(
+                        selected = ajustes.intervaloMin == m,
+                        onClick = { Monitor.cambiarAjustes { it.copy(intervaloMin = m) } },
+                        label = { Text("$m min") },
+                    )
+                }
+            }
+            Button(
+                onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_REVISAR_AHORA) },
+                enabled = permisosOk && ajustes.direccionAdaptador != null && !estado.revisando,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Revisar ahora") }
+        }
+    }
+}
+
+@Composable
+private fun FilaCodigo(codigo: String, conocido: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                codigo + if (conocido) "  · GNC" else "",
+                fontWeight = FontWeight.Bold,
+                color = if (conocido) AMBAR else ROJO,
+            )
+            Dtc.descripcion(codigo)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
+        if (!conocido) TextButton(onClick = { Monitor.agregarConocido(codigo) }) { Text("Es del GNC") }
+    }
+}
+
+@Composable
+private fun TarjetaAdaptador(ajustes: Ajustes, permisosOk: Boolean) {
+    val ctx = LocalContext.current
+    var dispositivos by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
+    LaunchedEffect(permisosOk) { if (permisosOk) dispositivos = TransporteBluetooth.emparejados(ctx) }
+
+    Tarjeta("Adaptador OBD") {
+        Text(
+            "Emparejalo primero desde los ajustes de Bluetooth del celular (PIN habitual: 1234 o 0000). Suele llamarse OBDII, OBD2 o V-LINK.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        if (dispositivos.isEmpty()) {
+            Text("No hay dispositivos emparejados.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        for ((nombre, direccion) in dispositivos) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                RadioButton(
+                    selected = ajustes.direccionAdaptador == direccion,
+                    onClick = {
+                        Monitor.cambiarAjustes { it.copy(direccionAdaptador = direccion, nombreAdaptador = nombre) }
+                    },
+                )
+                Column {
+                    Text(nombre)
+                    Text(direccion, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        TextButton(onClick = { dispositivos = TransporteBluetooth.emparejados(ctx) }, enabled = permisosOk) {
+            Text("Actualizar lista")
+        }
+    }
+}
+
+@Composable
+private fun TarjetaConocidos(ajustes: Ajustes) {
+    var nuevo by remember { mutableStateOf("") }
+    val valido = Dtc.normalizar(nuevo)
+    Tarjeta("Códigos del GNC (se borran solos)") {
+        if (ajustes.conocidos.isEmpty()) {
+            Text(
+                "Ninguno todavía. Cuando aparezca el código del GNC, marcalo con \"Es del GNC\" o escribilo acá.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        for (c in ajustes.conocidos.sorted()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(c, fontWeight = FontWeight.Bold)
+                    Dtc.descripcion(c)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                }
+                TextButton(onClick = { Monitor.quitarConocido(c) }) { Text("Quitar") }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = nuevo,
+                onValueChange = { nuevo = it.uppercase().take(5) },
+                label = { Text("Código, ej. P0171") },
+                singleLine = true,
+                isError = nuevo.isNotEmpty() && valido == null && nuevo.length == 5,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
+            Button(onClick = {
+                valido?.let { Monitor.cambiarAjustes { a -> a.copy(conocidos = a.conocidos + it) } }
+                nuevo = ""
+            }, enabled = valido != null) { Text("Agregar") }
+        }
+    }
+}
+
+@Composable
+private fun FilaEvento(e: Evento) {
+    val color = when (e.tipo) {
+        TipoEvento.FALLA_NUEVA, TipoEvento.ERROR -> ROJO
+        TipoEvento.BORRADO, TipoEvento.BORRADO_MANUAL -> AMBAR
+        TipoEvento.INFO -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Row {
+            Text(e.tipo.titulo, color = color, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(FECHA.format(Date(e.momento)), style = MaterialTheme.typography.bodySmall)
+        }
+        if (e.codigos.isNotEmpty()) Text(e.codigos.joinToString(), fontWeight = FontWeight.Bold)
+        Text(e.texto, style = MaterialTheme.typography.bodySmall)
+        HorizontalDivider(Modifier.padding(top = 8.dp))
+    }
+}

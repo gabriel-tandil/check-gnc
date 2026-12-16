@@ -1,0 +1,110 @@
+package ar.gncobd
+
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothSocket
+import android.content.Context
+import android.os.SystemClock
+import ar.gncobd.core.TransporteElm
+import java.io.Closeable
+import java.io.IOException
+import java.util.UUID
+
+/** Conexión por Bluetooth clásico (perfil serie SPP) con un adaptador ELM327. */
+class TransporteBluetooth private constructor(private val socket: BluetoothSocket) : TransporteElm, Closeable {
+
+    private val entrada = socket.inputStream
+    private val salida = socket.outputStream
+
+    override fun enviar(comando: String, timeoutMs: Long): String {
+        // Descarta restos de una respuesta anterior.
+        while (entrada.available() > 0) entrada.read()
+
+        salida.write("$comando\r".toByteArray(Charsets.US_ASCII))
+        salida.flush()
+
+        val texto = StringBuilder()
+        val limite = SystemClock.elapsedRealtime() + timeoutMs
+        while (true) {
+            if (entrada.available() > 0) {
+                val c = entrada.read()
+                if (c < 0) throw IOException("El adaptador cerró la conexión")
+                if (c == '>'.code) return texto.toString()
+                if (c != 0) texto.append(c.toChar())
+            } else {
+                if (SystemClock.elapsedRealtime() > limite) {
+                    throw IOException("El adaptador no respondió a $comando")
+                }
+                Thread.sleep(10)
+            }
+        }
+    }
+
+    override fun close() {
+        try {
+            socket.close()
+        } catch (_: IOException) {
+        }
+    }
+
+    companion object {
+        private val SPP: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+
+        /**
+         * Conecta con el adaptador ya emparejado. Prueba tres formas, porque muchos
+         * ELM327 clones solo aceptan alguna de ellas.
+         * @throws IOException si no se pudo conectar.
+         * @throws SecurityException si falta el permiso BLUETOOTH_CONNECT.
+         */
+        @SuppressLint("MissingPermission")
+        fun conectar(context: Context, direccion: String): TransporteBluetooth {
+            val adaptador = context.getSystemService(BluetoothManager::class.java)?.adapter
+                ?: throw IOException("El celular no tiene Bluetooth")
+            if (!adaptador.isEnabled) throw IOException("El Bluetooth del celular está apagado")
+            val dispositivo = adaptador.getRemoteDevice(direccion)
+
+            val formas: List<(BluetoothDevice) -> BluetoothSocket> = listOf(
+                { it.createRfcommSocketToServiceRecord(SPP) },
+                { it.createInsecureRfcommSocketToServiceRecord(SPP) },
+                {
+                    it.javaClass.getMethod("createRfcommSocket", Int::class.javaPrimitiveType)
+                        .invoke(it, 1) as BluetoothSocket
+                },
+            )
+            var ultimoError: Exception? = null
+            for (crear in formas) {
+                val socket = try {
+                    crear(dispositivo)
+                } catch (e: Exception) {
+                    ultimoError = e
+                    continue
+                }
+                try {
+                    socket.connect()
+                    return TransporteBluetooth(socket)
+                } catch (e: IOException) {
+                    ultimoError = e
+                    try {
+                        socket.close()
+                    } catch (_: IOException) {
+                    }
+                }
+            }
+            throw IOException("No se pudo conectar con el adaptador", ultimoError)
+        }
+
+        /** Dispositivos emparejados con el celular (nombre, dirección). */
+        @SuppressLint("MissingPermission")
+        fun emparejados(context: Context): List<Pair<String, String>> {
+            val adaptador = context.getSystemService(BluetoothManager::class.java)?.adapter ?: return emptyList()
+            return try {
+                adaptador.bondedDevices.orEmpty()
+                    .map { (it.name ?: it.address) to it.address }
+                    .sortedBy { it.first.lowercase() }
+            } catch (_: SecurityException) {
+                emptyList()
+            }
+        }
+    }
+}

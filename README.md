@@ -1,0 +1,100 @@
+# Check GNC
+
+App Android que se conecta por Bluetooth a un adaptador OBD-II **ELM327** y controla
+el Check Engine que prende el equipo de GNC.
+
+- Si la **única** falla presente es la conocida del GNC, la borra y apaga la luz.
+  Cada borrado queda registrado en el historial.
+- Si aparece **cualquier otra** falla, te avisa con una notificación y **no borra nada**,
+  así la luz sigue funcionando como alerta.
+- Revisa sola en segundo plano cada 2, 5, 10 o 15 minutos, y también tiene un botón
+  "Revisar ahora".
+
+Pensada para un Ford EcoSport 2014 2.0, que usa OBD-II por CAN, pero sirve para
+cualquier auto con OBD-II.
+
+## Por qué no se borra una falla sola
+
+OBD-II tiene un único comando de borrado (modo 04) y ese comando borra **todos** los
+códigos a la vez. Por eso la regla es:
+
+| Códigos activos | Qué hace la app |
+|---|---|
+| Ninguno | Nada |
+| Solo códigos marcados como "del GNC" | Borra, verifica que la luz se apagó y lo registra |
+| Al menos uno desconocido | Avisa, lo registra y **no borra** |
+
+Si después de revisarla decidís que la falla desconocida no importa, la pantalla tiene
+un botón "Borrar todo igual…", que pide confirmación.
+
+## Cómo aprende cuál es el código del GNC
+
+No hace falta saberlo de antemano. La primera vez que se prenda la luz, la app lo
+muestra como falla desconocida: tocás **"Es del GNC"** y a partir de ahí se borra solo.
+También se pueden escribir los códigos a mano o quitarlos de la lista.
+
+Con GNC lo más común es **P0171 / P0174** (mezcla pobre) o **P0300–P0304** (fallos de
+encendido).
+
+## Uso
+
+1. Enchufá el ELM327 en el conector OBD, debajo del volante.
+2. Emparejalo desde los ajustes de Bluetooth del celular. El PIN suele ser 1234 o 0000.
+3. Abrí la app, aceptá los permisos de "dispositivos cercanos" y de notificaciones,
+   y elegí el adaptador en la lista.
+4. Con el contacto puesto, tocá **Revisar ahora**.
+5. Activá **Monitoreo automático** para que revise sola. Queda una notificación fija
+   con el último resultado y un botón "Detener".
+
+Con el contacto apagado, el adaptador suele seguir con corriente pero la computadora
+del auto no contesta. La app lo muestra como "El auto no responde" y vuelve a probar
+en el siguiente ciclo.
+
+## A tener en cuenta
+
+- **Monitores de preparación (readiness):** cada borrado los reinicia. Algunas
+  verificaciones técnicas los revisan, así que conviene apagar el monitoreo unos días
+  antes de una VTV/RTO para que se completen.
+- **Adaptación de mezcla:** el borrado también reinicia parte de lo que la computadora
+  aprendió sobre la mezcla. Es normal y se recupera andando.
+- **Motor en marcha:** algunas computadoras rechazan el borrado con el motor en marcha.
+  Si pasa, queda registrado como error y vas a ver el aviso.
+- **Batería:** muchos ELM327 siguen consumiendo con el auto apagado. Si el auto queda
+  parado muchos días, desenchufalo.
+- **Ahorro de batería del celular:** si Android cierra el servicio, excluí la app de la
+  optimización de batería (Ajustes → Apps → Check GNC → Batería → Sin restricciones).
+
+## Estructura
+
+```
+core/   Kotlin puro, sin Android: protocolo ELM327, decodificación de códigos y la
+        regla de cuándo borrar. Tiene pruebas con un adaptador simulado.
+app/    App Android (Jetpack Compose): Bluetooth, servicio en segundo plano,
+        notificaciones, historial y pantalla.
+```
+
+## Compilar
+
+- **Desde GitHub:** cada push compila el APK en GitHub Actions. Bajalo de la pestaña
+  *Actions* → la última ejecución → artefacto `check-gnc-apk`. Para instalarlo hay que
+  permitir "instalar apps desconocidas".
+- **Local**, con Android Studio o con el SDK de Android instalado:
+
+  ```bash
+  ./gradlew :core:test           # pruebas del núcleo
+  ./gradlew :app:assembleDebug   # APK en app/build/outputs/apk/debug/
+  ```
+
+  Sin SDK de Android se puede probar solo el núcleo: `./gradlew -PsoloCore :core:test`.
+
+## Detalle del protocolo
+
+Inicialización: `ATZ`, `ATE0`, `ATL0`, `ATS1`, `ATH0`, `ATAT1`, `ATSP0`, después `0100`
+para detectar el protocolo y `ATDPN` para saber cuál es. En cada revisión:
+
+- `03`: códigos confirmados, los que prenden la luz. Son los que deciden.
+- `07`: códigos pendientes. Solo se muestran.
+- `04`: borrado. Después se vuelve a leer `03` para verificar que la luz se apagó.
+
+La lectura entiende respuestas CAN de un cuadro y de varios cuadros, respuestas de
+varias ECU y los protocolos anteriores a CAN.
