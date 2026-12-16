@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,6 +31,18 @@ jobs:
         with:
           name: check-gnc-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      # En main, publica el APK en la release "ultima" (se reemplaza en cada push).
+      - name: Publicar release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk check-gnc.apk
+          gh release delete ultima --cleanup-tag --yes || true
+          gh release create ultima check-gnc.apk --target "$GITHUB_SHA" --latest \
+            --title "Check GNC (última versión)" \
+            --notes "Compilada desde ${GITHUB_SHA::7}. Instalá check-gnc.apk en el celular."
 
       - uses: actions/upload-artifact@v4
         if: always()
