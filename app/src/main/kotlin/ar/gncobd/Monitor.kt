@@ -187,11 +187,18 @@ object Monitor {
                         else -> {
                             revisarYActuar(context, sesion, ajustes.conocidos)
                             if (_ajustes.value.exploracionActiva) {
+                                // La revisión ya terminó: que se vea el resultado y que todavía graba.
+                                val resultado = _estado.value.mensaje
+                                _estado.update {
+                                    it.copy(mensaje = "$resultado. Grabando la red para lo de las luces (unos 20 segundos)…")
+                                }
                                 // Que una falla de la exploración no afecte el resultado de la revisión.
                                 try {
                                     grabar(sesion, t, Grabacion.AUTOMATICA)
                                 } catch (e: Exception) {
                                     tecnico("Exploración: ${e.javaClass.simpleName}: ${e.message}")
+                                } finally {
+                                    _estado.update { it.copy(mensaje = resultado) }
                                 }
                             }
                         }
@@ -284,8 +291,11 @@ object Monitor {
      * Solo con [candado] tomado.
      */
     private fun sigueViva(c: Conexion): Boolean {
+        // ATI ("¿quién sos?") no cambia nada en el adaptador. Cualquier respuesta sirve: lo
+        // que importa es que conteste. (Un "AT" solo, sin comando, lo contesta con "?".)
         val viva = try {
-            c.transporte.enviar("AT", 2_000).contains("OK")
+            c.transporte.enviar("ATI", 2_000)
+            true
         } catch (_: Exception) {
             false
         }
