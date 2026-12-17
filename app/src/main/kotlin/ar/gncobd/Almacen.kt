@@ -25,6 +25,12 @@ data class Ajustes(
     val alarmaDesconocidas: Boolean = true,
     /** Graba el tráfico de la red del auto en cada revisión, para buscar el dato de las luces. */
     val exploracionActiva: Boolean = true,
+    /** Aviso hablado si vas rápido con las luces apagadas. */
+    val avisoLuces: Boolean = true,
+    val velocidadAviso: Int = 80,
+    val segundosAviso: Int = 15,
+    /** Dónde está el dato de las luces (ReglaLuces.guardar()); null mientras no se elija. */
+    val reglaLuces: String? = null,
 ) {
     /** El servicio tiene que estar revisando: monitoreo fijo, o auto conectado. */
     val debeMonitorear: Boolean get() = monitoreoActivo || (direccionAuto != null && autoConectado)
@@ -38,6 +44,7 @@ enum class TipoEvento(val titulo: String) {
     BORRADO_MANUAL("Borrado manual"),
     FALLA_NUEVA("Falla desconocida"),
     ERROR("Error"),
+    LUCES("Luces apagadas"),
     INFO("Info"),
 }
 
@@ -92,6 +99,10 @@ class Almacen(context: Context) {
         mantenerActiva = prefs.getBoolean("mantenerActiva", true),
         alarmaDesconocidas = prefs.getBoolean("alarmaDesconocidas", true),
         exploracionActiva = prefs.getBoolean("exploracionActiva", true),
+        avisoLuces = prefs.getBoolean("avisoLuces", true),
+        velocidadAviso = prefs.getInt("velocidadAviso", 80),
+        segundosAviso = prefs.getInt("segundosAviso", 15),
+        reglaLuces = prefs.getString("reglaLuces", null),
     )
 
     fun guardarAjustes(a: Ajustes) {
@@ -107,6 +118,10 @@ class Almacen(context: Context) {
             .putBoolean("mantenerActiva", a.mantenerActiva)
             .putBoolean("alarmaDesconocidas", a.alarmaDesconocidas)
             .putBoolean("exploracionActiva", a.exploracionActiva)
+            .putBoolean("avisoLuces", a.avisoLuces)
+            .putInt("velocidadAviso", a.velocidadAviso)
+            .putInt("segundosAviso", a.segundosAviso)
+            .putString("reglaLuces", a.reglaLuces)
             .apply()
     }
 

@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 object Notificaciones {
     private const val CANAL_SERVICIO = "servicio"
     private const val CANAL_FALLAS = "fallas"
+    private const val CANAL_LUCES = "luces"
     // Un canal no puede cambiar de importancia una vez creado: el borrado del GNC pasó de
     // silencioso ("borrados") a notificación normal, así que usa un canal nuevo.
     private const val CANAL_BORRADOS = "borrados_gnc"
@@ -24,10 +25,17 @@ object Notificaciones {
     private const val ID_FALLA = 2
     private const val ID_BORRADO = 3
     private const val ID_ERROR = 4
+    private const val ID_LUCES = 5
 
     fun crearCanales(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.deleteNotificationChannel("borrados")
+        // El sonido del aviso de luces es la voz: la notificación en sí es muda.
+        nm.createNotificationChannel(
+            NotificationChannel(CANAL_LUCES, "Luces apagadas", NotificationManager.IMPORTANCE_HIGH).apply {
+                setSound(null, null)
+            },
+        )
         nm.createNotificationChannels(
             listOf(
                 NotificationChannel(CANAL_SERVICIO, "Monitoreo en segundo plano", NotificationManager.IMPORTANCE_LOW),
@@ -80,6 +88,19 @@ object Notificaciones {
                 .build(),
         )
     }
+
+    fun luces(context: Context, velocidad: Int) = mostrar(
+        context, ID_LUCES,
+        NotificationCompat.Builder(context, CANAL_LUCES)
+            .setSmallIcon(R.drawable.ic_notif)
+            .setContentTitle("Encendé las luces")
+            .setContentText("Vas a $velocidad km/h con las luces apagadas")
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setTimeoutAfter(120_000)
+            .setContentIntent(abrirApp(context))
+            .build(),
+    )
 
     fun borrado(context: Context, codigos: List<String>) = mostrar(
         context, ID_BORRADO,

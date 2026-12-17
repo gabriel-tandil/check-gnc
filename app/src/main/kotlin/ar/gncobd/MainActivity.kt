@@ -66,12 +66,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.gncobd.core.Candidato
 import ar.gncobd.core.Dtc
+import ar.gncobd.core.ReglaLuces
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -254,6 +257,14 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
             Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
             estado.ultimaRevision?.let {
                 Text("Última revisión: ${FECHA.format(Date(it))}", style = MaterialTheme.typography.bodySmall)
+            }
+            val vivo by Monitor.vivo.collectAsStateWithLifecycle()
+            vivo?.let { v ->
+                Text(
+                    "En vivo: ${v.velocidad?.let { "$it km/h" } ?: "velocidad sin dato"} · luces ${Monitor.textoLuces(v.lucesPrendidas)}",
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (v.lucesPrendidas == false && (v.velocidad ?: 0) >= ajustes.velocidadAviso) ROJO else Color.Unspecified,
+                )
             }
 
             if (estado.confirmados.isNotEmpty()) {
@@ -492,7 +503,7 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Exploración de luces") },
+                title = { Text("Luces") },
                 navigationIcon = { TextButton(onClick = onCerrar) { Text("← Volver") } },
             )
         },
@@ -508,11 +519,13 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
             ) {
                 item {
                     Text(
-                        "Sirve para encontrar en la red del auto el mensaje que dice si las luces bajas están prendidas. " +
-                            "Con eso, más adelante, la app va a poder avisarte si vas rápido con las luces apagadas.",
+                        "Sirve para encontrar en la red del auto el mensaje que dice si las luces están prendidas, " +
+                            "y con eso avisarte con la voz si vas rápido con las luces apagadas.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
+                item { SeccionAvisoLuces(ajustes) }
+                item { HorizontalDivider() }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -590,7 +603,7 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
                         )
                     }
                 } else {
-                    items(ex.candidatos.take(20)) { c -> FilaCandidato(c) }
+                    items(ex.candidatos.take(20)) { c -> FilaCandidato(c, elegible = true, ajustes = ajustes) }
                 }
                 if (ex.soloPerilla.isNotEmpty()) {
                     item {
@@ -631,14 +644,109 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
 }
 
 @Composable
-private fun FilaCandidato(c: Candidato) {
-    Column {
-        Text("ID ${c.id} · byte ${c.byte} · bits %02X".format(c.mascara), fontWeight = FontWeight.Bold)
-        Text(
-            "Luces prendidas = %02X · %d tramas apagadas, %d prendidas"
-                .format(c.valorEncendidas, c.tramasApagadas, c.tramasEncendidas),
-            style = MaterialTheme.typography.bodySmall,
-        )
+private fun FilaCandidato(c: Candidato, elegible: Boolean = false, ajustes: Ajustes? = null) {
+    val ctx = LocalContext.current
+    val regla = ReglaLuces.de(c)
+    val enUso = ajustes?.reglaLuces == regla.guardar()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                "ID ${c.id} · byte ${c.byte} · bits %02X".format(c.mascara) + if (enUso) "  ✓ en uso" else "",
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                "Luces prendidas = %02X · %d tramas apagadas, %d prendidas"
+                    .format(c.valorEncendidas, c.tramasApagadas, c.tramasEncendidas),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (elegible && !enUso) {
+            TextButton(onClick = {
+                Monitor.cambiarAjustes { it.copy(reglaLuces = regla.guardar()) }
+                Monitor.tecnico("Aviso de luces: se usa $regla")
+                ServicioMonitor.ajustesCambiados(ctx)
+            }) { Text("Usar para el aviso") }
+        }
+    }
+}
+
+/** Configuración del aviso hablado de luces apagadas. */
+@Composable
+private fun SeccionAvisoLuces(ajustes: Ajustes) {
+    val ctx = LocalContext.current
+    var velocidad by rememberSaveable { mutableStateOf(ajustes.velocidadAviso.toString()) }
+    var segundos by rememberSaveable { mutableStateOf(ajustes.segundosAviso.toString()) }
+    val regla = ReglaLuces.leer(ajustes.reglaLuces)
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Aviso de luces apagadas", style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Avisar con la voz")
+                Text(
+                    "Dice \"${Monitor.TEXTO_AVISO_LUCES}\" si vas rápido con las luces apagadas, y lo repite cada minuto. " +
+                        "Suena aunque el celular esté en silencio.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Switch(
+                checked = ajustes.avisoLuces,
+                onCheckedChange = { v ->
+                    Monitor.cambiarAjustes { it.copy(avisoLuces = v) }
+                    ServicioMonitor.ajustesCambiados(ctx)
+                },
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = velocidad,
+                onValueChange = { t ->
+                    velocidad = t.filter(Char::isDigit).take(3)
+                    velocidad.toIntOrNull()?.takeIf { it in 10..250 }?.let { v ->
+                        Monitor.cambiarAjustes { it.copy(velocidadAviso = v) }
+                    }
+                },
+                label = { Text("Desde (km/h)") },
+                singleLine = true,
+                isError = velocidad.toIntOrNull()?.let { it !in 10..250 } ?: true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = segundos,
+                onValueChange = { t ->
+                    segundos = t.filter(Char::isDigit).take(3)
+                    segundos.toIntOrNull()?.takeIf { it in 0..600 }?.let { v ->
+                        Monitor.cambiarAjustes { it.copy(segundosAviso = v) }
+                    }
+                },
+                label = { Text("Durante (segundos)") },
+                singleLine = true,
+                isError = segundos.toIntOrNull()?.let { it !in 0..600 } ?: true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+        }
+        if (regla != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Dato de las luces: $regla", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = {
+                    Monitor.cambiarAjustes { it.copy(reglaLuces = null) }
+                    ServicioMonitor.ajustesCambiados(ctx)
+                }) { Text("Quitar") }
+            }
+            Text(
+                "Vigila mientras el celular está conectado al auto (o con el monitoreo siempre activo).",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        } else {
+            Text(
+                "Todavía no hay dato de las luces: elegí abajo el mensaje con \"Usar para el aviso\". Hasta entonces no avisa.",
+                style = MaterialTheme.typography.bodySmall,
+                color = ROJO,
+            )
+        }
+        OutlinedButton(onClick = { Voz.decir(ctx, Monitor.TEXTO_AVISO_LUCES) }) { Text("Probar la voz") }
     }
 }
 

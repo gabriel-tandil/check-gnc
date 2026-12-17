@@ -5,7 +5,11 @@ import android.os.PowerManager
 import ar.gncobd.core.AnalisisLuces
 import ar.gncobd.core.Candidato
 import ar.gncobd.core.Decision
+import ar.gncobd.core.DetectorLuces
 import ar.gncobd.core.ExploradorCan
+import ar.gncobd.core.LectorLuces
+import ar.gncobd.core.ReglaLuces
+import ar.gncobd.core.TransporteElm
 import ar.gncobd.core.Dtc
 import ar.gncobd.core.ObdException
 import ar.gncobd.core.SesionElm
@@ -44,6 +48,12 @@ data class EstadoExploracion(
     val conLuz get() = bajas + autoEncendidas
 }
 
+/** Última lectura de la vigilancia de luces. */
+data class Vivo(val momento: Long, val velocidad: Int?, val lucesPrendidas: Boolean?)
+
+/** Conexión abierta con el adaptador: el transporte sin registro y la sesión que anota todo. */
+private class Conexion(val transporte: TransporteBluetooth, val sesion: SesionElm, val registrado: TransporteElm)
+
 /** Estado compartido entre la pantalla y el servicio, y la revisión en sí. */
 object Monitor {
     private lateinit var almacen: Almacen
@@ -54,6 +64,23 @@ object Monitor {
 
     private val _ajustes = MutableStateFlow(Ajustes())
     val ajustes: StateFlow<Ajustes> = _ajustes.asStateFlow()
+
+    private val _vivo = MutableStateFlow<Vivo?>(null)
+    val vivo: StateFlow<Vivo?> = _vivo.asStateFlow()
+
+    /** Conexión con el adaptador; solo se usa con [candado] tomado. */
+    private var conexion: Conexion? = null
+
+    /**
+     * Mientras se vigilan las luces la conexión queda abierta entre revisiones: abrirla
+     * cada 5 segundos sería lento. Si no, se cierra al terminar cada revisión.
+     */
+    @Volatile
+    var mantenerConexion = false
+
+    private var detector: DetectorLuces? = null
+    private var detectorConfig: Pair<Int, Int>? = null
+    private var ultimasLuces: Boolean? = null
 
     private val _exploracion = MutableStateFlow(EstadoExploracion())
     val exploracion: StateFlow<EstadoExploracion> = _exploracion.asStateFlow()
@@ -132,12 +159,11 @@ object Monitor {
             val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "gncobd:revision")
             wakeLock.acquire(2 * 60_000L)
             try {
-                TransporteBluetooth.conectar(context, direccion).use { t ->
-                    tecnico("Conectado al adaptador en ${System.currentTimeMillis() - inicio} ms")
-                    _estado.update { it.copy(mensaje = "Consultando al auto…") }
-                    val sesion = SesionElm(TransporteRegistrado(t) { tecnico(it) })
-                    sesion.inicializar()
-                    tecnico("Adaptador: ${sesion.version.ifEmpty { "?" }}, protocolo ${sesion.protocolo ?: "?"}")
+                val c = conexion ?: abrirConexion(context, direccion, inicio)
+                _estado.update { it.copy(mensaje = "Consultando al auto…") }
+                val sesion = c.sesion
+                val t = c.transporte
+                run {
                     when {
                         grabarLuces != null -> grabar(sesion, t, grabarLuces)
                         borrarTodo -> borrarManual(context, sesion)
@@ -156,22 +182,27 @@ object Monitor {
                 }
                 true
             } catch (e: ObdException) {
+                cerrarConexionTomada()
                 terminar("El auto no responde (¿contacto apagado?): ${e.message}")
                 false
             } catch (e: IOException) {
+                cerrarConexionTomada()
                 val causa = e.cause?.let { " (${it.javaClass.simpleName}: ${it.message})" } ?: ""
                 tecnico("Error de conexión: ${e.message}$causa")
                 terminar("Adaptador no disponible: ${e.message}")
                 false
             } catch (e: SecurityException) {
+                cerrarConexionTomada()
                 terminar("Falta el permiso de Bluetooth: abrí la app y aceptalo")
                 false
             } catch (e: Exception) {
+                cerrarConexionTomada()
                 // Cualquier otra cosa inesperada: que no tire abajo el servicio y quede registrada.
                 tecnico("Error inesperado: ${e.javaClass.name}: ${e.message}\n" + e.stackTraceToString().take(2000))
                 terminar("Error inesperado: ${e.message}")
                 false
             } finally {
+                if (!mantenerConexion) cerrarConexionTomada()
                 tecnico("Resultado: ${_estado.value.mensaje} (${System.currentTimeMillis() - inicio} ms en total)")
                 if (wakeLock.isHeld) wakeLock.release()
                 _estado.update { it.copy(revisando = false) }
@@ -179,8 +210,87 @@ object Monitor {
         }
     }
 
+    /** Conecta e inicializa el adaptador. Solo con [candado] tomado. */
+    private fun abrirConexion(context: Context, direccion: String, inicio: Long): Conexion {
+        val t = TransporteBluetooth.conectar(context, direccion)
+        try {
+            tecnico("Conectado al adaptador en ${System.currentTimeMillis() - inicio} ms")
+            val registrado = TransporteRegistrado(t) { tecnico(it) }
+            val sesion = SesionElm(registrado)
+            sesion.inicializar()
+            tecnico("Adaptador: ${sesion.version.ifEmpty { "?" }}, protocolo ${sesion.protocolo ?: "?"}")
+            return Conexion(t, sesion, registrado).also { conexion = it }
+        } catch (e: Exception) {
+            t.close()
+            throw e
+        }
+    }
+
+    /** Solo con [candado] tomado. */
+    private fun cerrarConexionTomada() {
+        conexion?.let {
+            it.transporte.close()
+            tecnico("Conexión con el adaptador cerrada")
+        }
+        conexion = null
+    }
+
+    suspend fun cerrarConexion() = withContext(Dispatchers.IO) {
+        candado.withLock { cerrarConexionTomada() }
+        _vivo.value = null
+    }
+
+    /**
+     * Lee la velocidad y las luces y, si corresponde, avisa con la voz.
+     * @return true si se pudo leer; false si no hay regla, adaptador o el auto no contestó.
+     */
+    suspend fun vigilarLuces(context: Context): Boolean = withContext(Dispatchers.IO) {
+        candado.withLock {
+            val a = _ajustes.value
+            val regla = ReglaLuces.leer(a.reglaLuces) ?: return@withLock false
+            val direccion = a.direccionAdaptador ?: return@withLock false
+            try {
+                val c = conexion ?: abrirConexion(context, direccion, System.currentTimeMillis())
+                // Sin registro: cada 5 segundos llenaría el registro técnico; se anotan solo los cambios.
+                val velocidad = SesionElm(c.transporte).leerVelocidad()
+                val luces = LectorLuces(c.transporte, regla).leer()
+                val ahora = System.currentTimeMillis()
+                _vivo.value = Vivo(ahora, velocidad, luces)
+                if (luces != ultimasLuces) {
+                    tecnico("Luces: ${textoLuces(luces)} (velocidad ${velocidad ?: "?"} km/h)")
+                    ultimasLuces = luces
+                }
+                val config = a.velocidadAviso to a.segundosAviso
+                if (detector == null || detectorConfig != config) {
+                    detector = DetectorLuces(a.velocidadAviso, a.segundosAviso)
+                    detectorConfig = config
+                }
+                if (detector!!.actualizar(ahora, velocidad, luces)) {
+                    tecnico("Aviso de luces: $velocidad km/h con las luces apagadas")
+                    registrar(TipoEvento.LUCES, emptyList(), "Ibas a $velocidad km/h con las luces apagadas")
+                    Voz.decir(context, TEXTO_AVISO_LUCES)
+                    Notificaciones.luces(context, velocidad ?: 0)
+                }
+                true
+            } catch (e: Exception) {
+                tecnico("Vigilancia de luces: ${e.javaClass.simpleName}: ${e.message}")
+                cerrarConexionTomada()
+                _vivo.value = null
+                false
+            }
+        }
+    }
+
+    fun textoLuces(luces: Boolean?) = when (luces) {
+        true -> "prendidas"
+        false -> "apagadas"
+        null -> "sin dato"
+    }
+
+    const val TEXTO_AVISO_LUCES = "Por favor, encender las luces"
+
     /** Graba el tráfico de la red CAN, con la velocidad y las RPM de ese momento. */
-    private fun grabar(sesion: SesionElm, transporte: ar.gncobd.core.TransporteElm, etiqueta: String) {
+    private fun grabar(sesion: SesionElm, transporte: TransporteElm, etiqueta: String) {
         val guiada = etiqueta != Grabacion.AUTOMATICA
         if (guiada) _estado.update { it.copy(mensaje = "Grabando la red del auto… no toques las luces") }
         val velocidad = sesion.leerVelocidad()

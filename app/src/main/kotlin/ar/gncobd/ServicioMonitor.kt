@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
+import android.os.PowerManager
+import ar.gncobd.core.ReglaLuces
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
@@ -30,6 +32,12 @@ class ServicioMonitor : Service() {
 
     private val alcance = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var ciclo: Job? = null
+    private var vigilancia: Job? = null
+    private val bloqueoVigilancia by lazy {
+        getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "gncobd:luces")
+            .apply { setReferenceCounted(false) }
+    }
     private var tareasSueltas = 0
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -102,7 +110,43 @@ class ServicioMonitor : Service() {
             ciclo?.cancel()
             ciclo = null
         }
+        actualizarVigilancia()
         detenerSiNoHaceFalta()
+    }
+
+    /**
+     * Vigilancia de luces: mientras se revisa (auto conectado o monitoreo fijo), con el aviso
+     * activado y el dato de las luces elegido, lee velocidad y luces cada 5 segundos.
+     */
+    private fun actualizarVigilancia() {
+        val a = Monitor.ajustes.value
+        val debe = a.debeMonitorear && a.avisoLuces && ReglaLuces.leer(a.reglaLuces) != null
+        if (debe && vigilancia?.isActive != true) {
+            Monitor.tecnico("Servicio: empieza la vigilancia de luces")
+            Monitor.mantenerConexion = true
+            vigilancia = alcance.launch {
+                while (isActive) {
+                    // Que el celular no se duerma entre lecturas; se renueva en cada vuelta.
+                    bloqueoVigilancia.acquire(60_000)
+                    val leyo = Monitor.vigilarLuces(this@ServicioMonitor)
+                    // Si no se pudo (auto apagado, adaptador fuera de alcance), espera más.
+                    delay(if (leyo) 5_000 else 30_000)
+                }
+            }
+        } else if (!debe && vigilancia != null) {
+            Monitor.tecnico("Servicio: termina la vigilancia de luces")
+            terminarVigilancia()
+        }
+    }
+
+    private fun terminarVigilancia() {
+        vigilancia?.cancel()
+        vigilancia = null
+        Monitor.mantenerConexion = false
+        if (bloqueoVigilancia.isHeld) bloqueoVigilancia.release()
+        Voz.cerrar(this)
+        // Fuera de [alcance], para que se cierre aunque el servicio se esté destruyendo.
+        CoroutineScope(Dispatchers.IO).launch { Monitor.cerrarConexion() }
     }
 
     private fun iniciarCiclo() {
@@ -155,6 +199,7 @@ class ServicioMonitor : Service() {
 
     override fun onDestroy() {
         Monitor.tecnico("Servicio: detenido")
+        if (vigilancia != null) terminarVigilancia()
         alcance.cancel()
         super.onDestroy()
     }

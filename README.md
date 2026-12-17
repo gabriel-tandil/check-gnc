@@ -111,6 +111,17 @@ Botón **Luces** (arriba a la derecha):
   bajas, y repetir. La app muestra los bits que cambian siempre igual con las luces.
 - Las grabaciones se mandan con **Compartir** (archivo `exploracion.jsonl`).
 
+### Aviso de luces apagadas
+
+Una vez elegido el mensaje de las luces (**"Usar para el aviso"** en un candidato), mientras
+el celular está conectado al auto la app deja abierta la conexión con el adaptador y cada
+5 segundos lee la velocidad (PID 0D) y escucha ese mensaje. Si vas a **80 km/h o más**
+durante **15 segundos** con las luces apagadas (las dos cosas se configuran en la
+pantalla Luces), dice con la voz del celular **"Por favor, encender las luces"** y lo
+repite cada minuto mientras siga igual. La voz sale por el canal de alarma: suena aunque
+el celular esté en silencio o en No molestar. Si no se puede leer la velocidad o las
+luces, no avisa.
+
 ## Compartir el registro
 
 En **Historial → Compartir** se genera un `.txt` con los ajustes, el estado, el historial
