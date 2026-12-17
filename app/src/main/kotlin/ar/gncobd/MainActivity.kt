@@ -874,7 +874,7 @@ private fun TarjetaConocidos(ajustes: Ajustes) {
 @Composable
 private fun FilaEvento(e: Evento) {
     val color = when (e.tipo) {
-        TipoEvento.FALLA_NUEVA, TipoEvento.ERROR -> ROJO
+        TipoEvento.FALLA_NUEVA, TipoEvento.ERROR, TipoEvento.LUCES -> ROJO
         TipoEvento.BORRADO, TipoEvento.BORRADO_MANUAL -> AMBAR
         TipoEvento.INFO -> MaterialTheme.colorScheme.onSurfaceVariant
     }
