@@ -81,8 +81,10 @@ object Monitor {
     private var conexion: Conexion? = null
 
     /**
-     * Mientras se vigilan las luces la conexión queda abierta entre revisiones: abrirla
-     * cada 5 segundos sería lento. Si no, se cierra al terminar cada revisión.
+     * Mientras el celular está en el auto la conexión queda abierta entre revisiones:
+     * cerrarla y volver a abrirla enseguida suele dejar al adaptador sin contestar un buen
+     * rato, y para las luces habría que abrirla cada 5 segundos. Si no, se cierra al
+     * terminar cada revisión.
      */
     @Volatile
     var mantenerConexion = false
@@ -171,7 +173,7 @@ object Monitor {
             // Buscar datos en un módulo tarda varios minutos.
             wakeLock.acquire(if (diagnostico != null) 40 * 60_000L else 2 * 60_000L)
             try {
-                val c = conexion ?: abrirConexion(context, direccion, inicio)
+                val c = conexion?.takeIf { sigueViva(it) } ?: abrirConexion(context, direccion, inicio)
                 _estado.update { it.copy(mensaje = "Consultando al auto…") }
                 val sesion = c.sesion
                 val t = c.transporte
@@ -203,7 +205,13 @@ object Monitor {
                 cerrarConexionTomada()
                 val causa = e.cause?.let { " (${it.javaClass.simpleName}: ${it.message})" } ?: ""
                 tecnico("Error de conexión: ${e.message}$causa")
-                terminar("No se encontró el adaptador (¿auto apagado o lejos?)")
+                terminar(
+                    if (e.message.orEmpty().contains("no respondió")) {
+                        "El adaptador no contesta: se conecta por Bluetooth pero no responde"
+                    } else {
+                        "No se encontró el adaptador (¿auto apagado o lejos?)"
+                    },
+                )
                 false
             } catch (e: SecurityException) {
                 cerrarConexionTomada()
@@ -268,6 +276,23 @@ object Monitor {
             }
         }
         throw ultimo ?: IOException("No se pudo conectar con el adaptador")
+    }
+
+    /**
+     * La conexión que quedó abierta sigue andando. Si no, se cierra (y se abre otra).
+     * Solo con [candado] tomado.
+     */
+    private fun sigueViva(c: Conexion): Boolean {
+        val viva = try {
+            c.transporte.enviar("AT", 2_000).contains("OK")
+        } catch (_: Exception) {
+            false
+        }
+        if (!viva) {
+            tecnico("La conexión abierta con el adaptador ya no responde")
+            cerrarConexionTomada()
+        }
+        return viva
     }
 
     /** Solo con [candado] tomado. */
@@ -335,7 +360,7 @@ object Monitor {
 
     private const val LECTURAS_DIAG = 3
     private const val INTENTOS_CONEXION = 3
-    private const val ESPERA_ENTRE_INTENTOS_MS = 3_000L
+    private const val ESPERA_ENTRE_INTENTOS_MS = 10_000L
 
     /** Valor de `diagnostico` en [revisar] para preguntar qué módulos contestan. */
     const val BUSCAR_MODULOS = "modulos"

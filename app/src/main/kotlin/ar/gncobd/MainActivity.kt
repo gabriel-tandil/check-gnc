@@ -754,7 +754,11 @@ private fun SeccionModulos(estado: Estado, ajustes: Ajustes, puedeConsultar: Boo
                 onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_CANCELAR_BUSQUEDA) },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Cortar la búsqueda (se guarda lo encontrado)") }
-        } else if (!estado.revisando && (estado.mensaje.startsWith("Contestan") || estado.mensaje.startsWith("Ningún módulo"))) {
+        } else if (!estado.revisando && (
+                estado.mensaje.startsWith("Contestan") || estado.mensaje.startsWith("Ningún módulo") ||
+                    estado.mensaje.startsWith("El adaptador no contesta") || estado.mensaje.startsWith("No se encontró")
+                )
+        ) {
             Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
         }
     }

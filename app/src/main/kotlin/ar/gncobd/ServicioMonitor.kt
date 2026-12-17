@@ -127,7 +127,16 @@ class ServicioMonitor : Service() {
             ciclo = null
         }
         actualizarVigilancia()
+        actualizarConexion()
         detenerSiNoHaceFalta()
+    }
+
+    /** En el auto la conexión con el adaptador queda abierta; al bajar, se cierra. */
+    private fun actualizarConexion() {
+        val mantener = Monitor.ajustes.value.debeMonitorear
+        if (Monitor.mantenerConexion == mantener) return
+        Monitor.mantenerConexion = mantener
+        if (!mantener) CoroutineScope(Dispatchers.IO).launch { Monitor.cerrarConexion() }
     }
 
     /**
@@ -139,7 +148,6 @@ class ServicioMonitor : Service() {
         val debe = a.debeMonitorear && a.avisoLuces && ReglaLuces.leer(a.reglaLuces) != null
         if (debe && vigilancia?.isActive != true) {
             Monitor.tecnico("Servicio: empieza la vigilancia de luces")
-            Monitor.mantenerConexion = true
             vigilancia = alcance.launch {
                 while (isActive) {
                     // Que el celular no se duerma entre lecturas; se renueva en cada vuelta.
@@ -158,11 +166,8 @@ class ServicioMonitor : Service() {
     private fun terminarVigilancia() {
         vigilancia?.cancel()
         vigilancia = null
-        Monitor.mantenerConexion = false
         if (bloqueoVigilancia.isHeld) bloqueoVigilancia.release()
         Voz.cerrar(this)
-        // Fuera de [alcance], para que se cierre aunque el servicio se esté destruyendo.
-        CoroutineScope(Dispatchers.IO).launch { Monitor.cerrarConexion() }
     }
 
     private fun iniciarCiclo() {
@@ -223,6 +228,9 @@ class ServicioMonitor : Service() {
     override fun onDestroy() {
         Monitor.tecnico("Servicio: detenido")
         if (vigilancia != null) terminarVigilancia()
+        Monitor.mantenerConexion = false
+        // Fuera de [alcance], para que se cierre aunque el servicio se esté destruyendo.
+        CoroutineScope(Dispatchers.IO).launch { Monitor.cerrarConexion() }
         alcance.cancel()
         super.onDestroy()
     }
