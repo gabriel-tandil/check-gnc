@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -28,7 +29,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -66,8 +66,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -132,8 +130,11 @@ private fun Pantalla() {
     var confirmarBorrado by remember { mutableStateOf(false) }
     var confirmarVaciar by remember { mutableStateOf(false) }
 
-    var verExploracion by remember { mutableStateOf(false) }
-    if (verExploracion) DialogoExploracion(estado, ajustes, permisosOk) { verExploracion = false }
+    var verExploracion by rememberSaveable { mutableStateOf(false) }
+    if (verExploracion) {
+        PantallaExploracion(estado, ajustes, permisosOk) { verExploracion = false }
+        return
+    }
 
     Scaffold(
         topBar = {
@@ -477,21 +478,33 @@ private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String
     }
 }
 
-/** Ventana para buscar en la red del auto el dato de las luces bajas. */
+/** Pantalla para buscar en la red del auto el dato de las luces bajas. */
 @Composable
-private fun DialogoExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Boolean, onCerrar: () -> Unit) {
+private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Boolean, onCerrar: () -> Unit) {
     val ctx = LocalContext.current
     val ex by Monitor.exploracion.collectAsStateWithLifecycle()
     var confirmarBorrar by remember { mutableStateOf(false) }
     val puedeGrabar = permisosOk && ajustes.direccionAdaptador != null && !estado.revisando
 
-    Dialog(onDismissRequest = onCerrar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    // Pantalla común (no una ventana superpuesta), así respeta las barras del sistema.
+    BackHandler(onBack = onCerrar)
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Exploración de luces") },
+                navigationIcon = { TextButton(onClick = onCerrar) { Text("← Volver") } },
+            )
+        },
+    ) { margen ->
         Surface(Modifier.fillMaxSize()) {
             LazyColumn(
-                Modifier.padding(16.dp).systemBarsPadding(),
+                contentPadding = PaddingValues(
+                    start = 16.dp, end = 16.dp,
+                    top = margen.calculateTopPadding() + 8.dp,
+                    bottom = margen.calculateBottomPadding() + 24.dp,
+                ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item { Text("Exploración de luces", style = MaterialTheme.typography.headlineSmall) }
                 item {
                     Text(
                         "Sirve para encontrar en la red del auto el mensaje que dice si las luces bajas están prendidas. " +
@@ -586,7 +599,7 @@ private fun DialogoExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Boo
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { confirmarBorrar = true }) { Text("Borrar grabaciones") }
-                        Button(onClick = onCerrar) { Text("Cerrar") }
+                        Button(onClick = onCerrar) { Text("Volver") }
                     }
                 }
             }
