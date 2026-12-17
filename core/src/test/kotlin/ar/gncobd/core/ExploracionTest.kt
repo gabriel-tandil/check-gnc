@@ -72,6 +72,22 @@ class AnalisisLucesTest {
     }
 
     @Test
+    fun descartaMedicionesDeDiagnostico() {
+        // Caso real: 720/411A es una medición que oscila; un bit coincidió con las luces.
+        fun d(v: Int) = cap("720/411A" to listOf(0x02, v))
+        val c = AnalisisLuces.candidatos(listOf(d(0x6A), d(0x57), d(0x7E), d(0x6E)), listOf(d(0x7C), d(0x55)))
+        assertTrue(c.isEmpty())
+    }
+
+    @Test
+    fun grabacionesAlternadas() {
+        assertFalse(AnalisisLuces.alternadas(listOf(false, false, true, true)))
+        assertTrue(AnalisisLuces.alternadas(listOf(false, true, false, true)))
+        assertTrue(AnalisisLuces.alternadas(listOf(false, false, true, true, false)))
+        assertFalse(AnalisisLuces.alternadas(listOf(true)))
+    }
+
+    @Test
     fun ignoraIdsQueNoEstanEnTodas() {
         val c = AnalisisLuces.candidatos(
             listOf(cap("100" to listOf(0)), cap("100" to listOf(0), "300" to listOf(0))),

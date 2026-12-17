@@ -53,6 +53,7 @@ object Compartir {
                 "Grabaciones guiadas: perilla apagado ${ex.apagadas}, perilla bajas ${ex.bajas}, " +
                     "automático apagadas ${ex.autoApagadas}, automático prendidas ${ex.autoEncendidas}",
             )
+            appendLine("Grabaciones alternadas: ${if (ex.alternadas) "sí" else "no"}")
             if (ex.candidatos.isEmpty()) appendLine("Candidatos: ninguno todavía")
             ex.candidatos.take(30).forEach { appendLine("Candidato: $it") }
             ex.soloPerilla.take(15).forEach { appendLine("Solo con la perilla: $it") }

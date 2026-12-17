@@ -25,7 +25,7 @@ object ModulosFord {
     )
 
     /** Los módulos que pueden saber si las luces están prendidas. */
-    val PARA_LUCES = setOf("726", "720")
+    val PARA_LUCES = setOf("726", "720", "7D0")
 
     /**
      * Rangos de datos (DIDs) que se prueban: en Ford, los propios de cada módulo
@@ -122,9 +122,20 @@ class ConsultaDiag(private val transporte: TransporteElm) {
             rapidoAnda = false
             texto = transporte.enviar(pedido, 2_000)
         }
-        val mensajes = IsoTp.mensajes(MonitorCan.parsear(texto).filter { it.id == respuestaDe(codigo) })
-            // 7F xx 78: "esperá, ya contesto". Cuenta la respuesta que viene después.
-            .filterNot { it.size >= 3 && it[0] == 0x7F && it[2] == 0x78 }
+        var todos = IsoTp.mensajes(MonitorCan.parsear(texto).filter { it.id == respuestaDe(codigo) })
+        if (todos.isNotEmpty() && todos.all { esperar(it) }) {
+            // El módulo pidió tiempo (7F xx 78) y el adaptador dejó de escuchar: se repite
+            // esperando más (SYNC es lento para algunos datos).
+            transporte.enviar("ATST FF")
+            try {
+                texto = transporte.enviar(pedido, 5_000)
+            } finally {
+                transporte.enviar("ATST 19")
+            }
+            todos = IsoTp.mensajes(MonitorCan.parsear(texto).filter { it.id == respuestaDe(codigo) })
+        }
+        // 7F xx 78: "esperá, ya contesto". Cuenta la respuesta que viene después.
+        val mensajes = todos.filterNot { esperar(it) }
         val m = mensajes.lastOrNull() ?: return RespuestaDiag.Nada
         val servicio = pedido.take(2).toInt(16)
         return when {
@@ -180,6 +191,8 @@ class ConsultaDiag(private val transporte: TransporteElm) {
         val (codigo, did) = ClaveDiag.separar(clave) ?: return@mapNotNull null
         (leerDid(codigo, did) as? RespuestaDiag.Datos)?.let { Trama(clave, it.bytes) }
     }
+
+    private fun esperar(m: List<Int>) = m.size >= 3 && m[0] == 0x7F && m[2] == 0x78
 
     private fun respuestaDe(codigo: String) = "%03X".format(codigo.toInt(16) + 8)
 }

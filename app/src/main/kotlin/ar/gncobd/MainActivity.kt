@@ -555,7 +555,8 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Grabación guiada", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Con el contacto puesto y el auto quieto (puede estar en marcha), grabá cada caso al menos dos veces, alternando:\n" +
+                            "Con el contacto puesto y el auto detenido (puede estar en marcha), grabá cada caso al menos dos veces, " +
+                                "alternando (apagadas, prendidas, apagadas, prendidas):\n" +
                                 "• Perilla en apagado y perilla en luces bajas.\n" +
                                 "• Perilla en automático con las luces prendidas y con las luces apagadas. De día, para que se prendan, " +
                                 "tapá el sensor de luz (arriba del tablero, junto al parabrisas) y esperá a que se prendan antes de grabar.\n" +
@@ -613,16 +614,21 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
                         )
                     }
                 } else {
-                    if (ex.candidatos.none { it.confiable }) {
+                    if (ex.candidatos.none { ex.usable(it) }) {
                         item {
                             Text(
-                                "Todavía no se pueden usar: hacen falta al menos dos grabaciones de cada caso (luces apagadas " +
-                                    "y prendidas), para descartar lo que coincide por casualidad.",
+                                if (ex.candidatos.none { it.confiable }) {
+                                    "Todavía no se pueden usar: hacen falta al menos dos grabaciones de cada caso (luces " +
+                                        "apagadas y prendidas), para descartar lo que coincide por casualidad."
+                                } else {
+                                    "Todavía no se pueden usar: grabá alternando (apagadas, prendidas, apagadas, prendidas). " +
+                                        "Si no, algo que sube solo con el tiempo, como el odómetro, parece seguir a las luces."
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
                     }
-                    items(ex.candidatos.take(20)) { c -> FilaCandidato(c, elegible = c.confiable, ajustes = ajustes) }
+                    items(ex.candidatos.take(20)) { c -> FilaCandidato(c, elegible = ex.usable(c), ajustes = ajustes) }
                 }
                 if (ex.soloPerilla.isNotEmpty()) {
                     item {
@@ -701,7 +707,8 @@ private fun SeccionModulos(estado: Estado, ajustes: Ajustes, puedeConsultar: Boo
         Text("Preguntar a los módulos", style = MaterialTheme.typography.titleMedium)
         Text(
             "Además de escuchar la red, la app puede hacerle consultas de diagnóstico (solo lectura) a los módulos " +
-                "del auto. El de carrocería maneja las luces: si contesta, se buscan los datos que tiene y después " +
+                "del auto. El de carrocería maneja las luces, y el tablero y SYNC reciben ese dato: en los que contesten se " +
+                "buscan los datos que tienen y después " +
                 "se leen en cada grabación guiada. Hacelo con el contacto puesto y el auto quieto.",
             style = MaterialTheme.typography.bodySmall,
         )
@@ -736,7 +743,7 @@ private fun SeccionModulos(estado: Estado, ajustes: Ajustes, puedeConsultar: Boo
                 onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_BUSCAR_DATOS, codigo) },
                 enabled = puedeConsultar,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Buscar datos en $nombre (unos 10 minutos)") }
+            ) { Text("Buscar datos en $nombre (unos 15 minutos)") }
         }
         if (buscando) {
             Row(verticalAlignment = Alignment.CenterVertically) {

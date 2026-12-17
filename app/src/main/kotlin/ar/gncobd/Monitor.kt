@@ -47,7 +47,12 @@ data class EstadoExploracion(
     val candidatos: List<Candidato> = emptyList(),
     /** Bits que cambian con la perilla (apagado/bajas) pero no siguen al automático. */
     val soloPerilla: List<Candidato> = emptyList(),
+    /** Hay grabaciones con luces después de sin luces y al revés (ver AnalisisLuces.alternadas). */
+    val alternadas: Boolean = false,
 ) {
+    /** Se puede usar para el aviso: dos grabaciones de cada caso y alternadas. */
+    fun usable(c: Candidato) = c.confiable && alternadas
+
     val sinLuz get() = apagadas + autoApagadas
     val conLuz get() = bajas + autoEncendidas
 }
@@ -298,6 +303,8 @@ object Monitor {
 
     const val TEXTO_AVISO_LUCES = "Por favor, encender las luces"
 
+    private const val LECTURAS_DIAG = 3
+
     /** Valor de `diagnostico` en [revisar] para preguntar qué módulos contestan. */
     const val BUSCAR_MODULOS = "modulos"
 
@@ -312,8 +319,14 @@ object Monitor {
         if (guiada && datos.isNotEmpty()) {
             // Además de escuchar la red, se les pregunta a los módulos los datos que contestan.
             _estado.update { it.copy(mensaje = "Leyendo ${datos.size} datos de los módulos… no toques las luces") }
-            val leidos = ConsultaDiag(transporte).usar { leerTodos(datos) }
-            tecnico("Datos de diagnóstico leídos: ${leidos.size} de ${datos.size}")
+            // Tres lecturas separadas: así se ven las mediciones que oscilan solas.
+            val leidos = ConsultaDiag(transporte).usar {
+                (1..LECTURAS_DIAG).flatMap { vez ->
+                    if (vez > 1) Thread.sleep(1_500)
+                    leerTodos(datos)
+                }
+            }
+            tecnico("Datos de diagnóstico leídos: ${leidos.size} de ${datos.size * LECTURAS_DIAG}")
             captura = Captura(captura.tramas + leidos.groupBy({ it.id }, { it.datos }))
         }
         almacen.agregarGrabacion(Grabacion(System.currentTimeMillis(), etiqueta, captura, velocidad, rpm))
@@ -338,9 +351,12 @@ object Monitor {
         val hayAuto = autoApagadas.isNotEmpty() || autoEncendidas.isNotEmpty()
         val perilla = if (hayAuto) AnalisisLuces.candidatos(apagadas, bajas, otras) else emptyList()
         val claves = todos.map { Triple(it.id, it.byte, it.mascara) }.toSet()
+        val enOrden = guiadas.filter { it.etiqueta in Grabacion.SIN_LUZ || it.etiqueta in Grabacion.CON_LUZ }
+            .map { it.etiqueta in Grabacion.CON_LUZ }
         _exploracion.value = EstadoExploracion(
             apagadas.size, bajas.size, autoApagadas.size, autoEncendidas.size,
             todos, perilla.filter { Triple(it.id, it.byte, it.mascara) !in claves },
+            AnalisisLuces.alternadas(enOrden),
         )
     }
 

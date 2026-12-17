@@ -95,6 +95,13 @@ object AnalisisLuces {
                 val constA = (va.reduce(Int::and) xor va.reduce(Int::or)).inv() and 0xFF
                 val constE = (ve.reduce(Int::and) xor ve.reduce(Int::or)).inv() and 0xFF
                 val distintos = (va[0] xor ve[0]) and 0xFF
+                // Un dato de diagnóstico se lee pocas veces por grabación: si entre todas las
+                // grabaciones tomó muchos valores, es una medición (combustible, temperatura).
+                if (ClaveDiag.esDiag(id) && todas.flatMap { c -> c.tramas[id].orEmpty().mapNotNull { it.getOrNull(i) } }
+                        .distinct().size > MAXIMO_VALORES
+                ) {
+                    continue
+                }
                 val mascara = constA and constE and distintos and ruido(todas, id, i).inv() and 0xFF
                 if (mascara != 0) {
                     resultado += Candidato(
@@ -109,6 +116,18 @@ object AnalisisLuces {
                 .thenBy { Integer.bitCount(it.mascara) }
                 .thenByDescending { minOf(it.tramasApagadas, it.tramasEncendidas) },
         )
+    }
+
+    /**
+     * Las grabaciones están alternadas: hay alguna con luces prendidas después de una con
+     * luces apagadas y al revés. Si no, un valor que sube solo con el tiempo (el
+     * odómetro, un reloj) puede parecer que sigue a las luces.
+     *
+     * @param enOrden si cada grabación (en orden de tiempo) tenía las luces prendidas.
+     */
+    fun alternadas(enOrden: List<Boolean>): Boolean {
+        val pares = enOrden.zipWithNext()
+        return pares.any { (a, b) -> !a && b } && pares.any { (a, b) -> a && !b }
     }
 
     /** Bits del byte [i] del mensaje [id] que cambian solos dentro de alguna grabación. */

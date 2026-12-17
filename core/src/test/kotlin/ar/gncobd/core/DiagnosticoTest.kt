@@ -33,6 +33,25 @@ private class ElmDiag(private val datos: Map<Int, String>, private val entiendeR
 
 class DiagnosticoTest {
     @Test
+    fun siElModuloPideTiempoVuelveAPreguntarEsperandoMas() {
+        val elm = object : TransporteElm {
+            val enviados = mutableListOf<String>()
+            override fun enviar(comando: String, timeoutMs: Long): String {
+                enviados += comando
+                return when {
+                    comando.startsWith("AT") -> "OK\r\r>"
+                    comando == "22D1001" -> "7D8 03 7F 22 78\r\r>"
+                    comando == "22D100" -> "7D8 03 7F 22 78\r7D8 04 62 D1 00 01\r\r>"
+                    else -> "NO DATA\r\r>"
+                }
+            }
+        }
+        val r = ConsultaDiag(elm).usar { leerDid("7D0", 0xD100, rapido = true) }
+        assertEquals(RespuestaDiag.Datos(listOf(0x01)), r)
+        assertEquals(listOf("22D1001", "ATST FF", "22D100", "ATST 19"), elm.enviados.filter { it.startsWith("22") || it.startsWith("ATST F") || it == "ATST 19" }.drop(1))
+    }
+
+    @Test
     fun armaMensajesDeVariasTramas() {
         val m = IsoTp.mensajes(
             listOf(
