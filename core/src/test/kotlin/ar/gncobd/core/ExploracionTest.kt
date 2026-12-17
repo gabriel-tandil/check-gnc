@@ -2,6 +2,7 @@ package ar.gncobd.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class MonitorCanTest {
@@ -37,9 +38,37 @@ class AnalisisLucesTest {
             cap("3B3" to listOf(0x40, 0, 0x04), "201" to listOf(4, 9)),
         )
         val c = AnalisisLuces.candidatos(apagadas, encendidas)
-        assertEquals(Candidato("3B3", 2, 0x04, 0x04, 2, 2), c.first())
+        assertEquals(Candidato("3B3", 2, 0x04, 0x04, 2, 2, 2, 2), c.first())
+        assertTrue(c.first().confiable)
         assertEquals(true, c.first().luzEncendida(listOf(0x40, 0, 0x05)))
         assertEquals(false, c.first().luzEncendida(listOf(0x40, 0, 0x01)))
+    }
+
+    @Test
+    fun descartaContadores() {
+        // Caso real de la EcoSport: el último byte de 211 es un contador. Con las luces
+        // apagadas justo estaba en 20..4A y con las bajas en 95..C1: el bit 80 parecía
+        // seguir a las luces.
+        fun contador(desde: Int) = Captura.de((desde until desde + 40).map { Trama("211", listOf(0xFF, 0xFE, it and 0xFF)) })
+        assertTrue(AnalisisLuces.candidatos(listOf(contador(0x20)), listOf(contador(0x95))).isEmpty())
+    }
+
+    @Test
+    fun descartaBitsQueCambianSolosEnOtraGrabacion() {
+        // 200 byte 1: 16 con apagadas y 17 con bajas, pero en una automática anduvo entre 14 y 17.
+        val c = AnalisisLuces.candidatos(
+            listOf(cap("200" to listOf(0x27, 0x16))),
+            listOf(cap("200" to listOf(0x27, 0x17))),
+            otras = listOf(cap("200" to listOf(0x27, 0x15), "200" to listOf(0x27, 0x17), "200" to listOf(0x27, 0x14))),
+        )
+        assertTrue(c.isEmpty())
+    }
+
+    @Test
+    fun conUnaGrabacionPorCasoNoEsConfiable() {
+        val c = AnalisisLuces.candidatos(listOf(cap("3B3" to listOf(0))), listOf(cap("3B3" to listOf(4))))
+        assertEquals(1, c.size)
+        assertFalse(c.first().confiable)
     }
 
     @Test

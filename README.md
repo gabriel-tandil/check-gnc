@@ -111,6 +111,21 @@ Botón **Luces** (arriba a la derecha):
   bajas, y repetir. La app muestra los bits que cambian siempre igual con las luces.
 - Las grabaciones se mandan con **Compartir** (archivo `exploracion.jsonl`).
 
+### Consultas a los módulos
+
+El estado de las luces viaja por la red de carrocería (MS-CAN), a la que un ELM327 sin llave
+no llega: escuchando la red del motor no aparece (lo que parecía el dato, el byte 7 del
+mensaje 211, resultó ser un contador). Por eso la app también puede hacer consultas de
+diagnóstico de solo lectura (UDS, servicio 22) a los módulos Ford por la red del motor:
+
+1. **Buscar módulos**: pregunta a carrocería (726), tablero (720), motor, frenos, etc.
+2. **Buscar datos** en carrocería o tablero: prueba los datos 4000-4FFF y D000-DFFF
+   (unos 10 minutos) y guarda los que contestan.
+3. En cada grabación guiada se leen esos datos y se analizan junto con lo escuchado.
+
+El análisis descarta los bytes que cambian solos (contadores, mediciones) y un candidato
+recién se puede usar para el aviso con dos grabaciones de cada caso.
+
 ### Aviso de luces apagadas
 
 Una vez elegido el mensaje de las luces (**"Usar para el aviso"** en un candidato), mientras

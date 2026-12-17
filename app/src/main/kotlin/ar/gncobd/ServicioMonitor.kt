@@ -91,6 +91,16 @@ class ServicioMonitor : Service() {
                 Monitor.revisar(this, "pedida desde la app", grabarLuces = intent.getStringExtra(EXTRA_MOTIVO))
             }
 
+            ACCION_BUSCAR_MODULOS -> tarea {
+                Monitor.revisar(this, "pedida desde la app", diagnostico = Monitor.BUSCAR_MODULOS)
+            }
+
+            ACCION_BUSCAR_DATOS -> intent.getStringExtra(EXTRA_MOTIVO)?.let { modulo ->
+                tarea { Monitor.revisar(this, "pedida desde la app", diagnostico = modulo) }
+            }
+
+            ACCION_CANCELAR_BUSQUEDA -> Monitor.cancelarBusqueda = true
+
             ACCION_AUTO_CONECTADO ->
                 // Si ya estaba revisando (monitoreo fijo), revisa enseguida en vez de esperar el intervalo.
                 if (ciclo?.isActive == true) tarea { Monitor.revisar(this, "conexión con el auto") } else actualizar()
@@ -213,6 +223,11 @@ class ServicioMonitor : Service() {
         const val ACCION_AUTO_CONECTADO = "ar.gncobd.AUTO_CONECTADO"
         /** Grabación guiada de la red; EXTRA_MOTIVO lleva la etiqueta (luces apagadas o bajas). */
         const val ACCION_GRABAR_LUCES = "ar.gncobd.GRABAR_LUCES"
+        /** Pregunta qué módulos contestan consultas de diagnóstico. */
+        const val ACCION_BUSCAR_MODULOS = "ar.gncobd.BUSCAR_MODULOS"
+        /** Busca los datos que contesta un módulo; EXTRA_MOTIVO lleva el código ("726"). */
+        const val ACCION_BUSCAR_DATOS = "ar.gncobd.BUSCAR_DATOS"
+        const val ACCION_CANCELAR_BUSQUEDA = "ar.gncobd.CANCELAR_BUSQUEDA"
         const val EXTRA_MOTIVO = "motivo"
 
         private const val REINTENTOS_RAPIDOS = 3

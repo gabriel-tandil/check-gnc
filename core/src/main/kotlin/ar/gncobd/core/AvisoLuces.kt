@@ -11,7 +11,8 @@ data class ReglaLuces(val id: String, val byte: Int, val mascara: Int, val valor
     /** Texto para guardar en los ajustes, por ejemplo "211:7:80:80". */
     fun guardar() = "%s:%d:%02X:%02X".format(id, byte, mascara, valorPrendidas)
 
-    override fun toString() = "ID $id, byte $byte, bits %02X = %02X".format(mascara, valorPrendidas)
+    override fun toString() = (if (ClaveDiag.esDiag(id)) "dato $id" else "ID $id") +
+        ", byte $byte, bits %02X = %02X".format(mascara, valorPrendidas)
 
     companion object {
         fun de(c: Candidato) = ReglaLuces(c.id, c.byte, c.mascara, c.valorEncendidas)
@@ -62,10 +63,18 @@ class DetectorLuces(
     }
 }
 
-/** Lee el estado de las luces escuchando un momento el mensaje de la regla. */
+/**
+ * Lee el estado de las luces: escuchando un momento el mensaje de la regla, o
+ * preguntándole al módulo si la regla es un dato de diagnóstico ("726/4022").
+ */
 class LectorLuces(private val transporte: TransporteElm, private val regla: ReglaLuces) {
-    /** true/false según las luces; null si el mensaje no apareció. */
+    /** true/false según las luces; null si no hubo respuesta. */
     fun leer(escuchaMs: Long = 400): Boolean? {
+        ClaveDiag.separar(regla.id)?.let { (codigo, did) ->
+            return ConsultaDiag(transporte).usar {
+                (leerDid(codigo, did) as? RespuestaDiag.Datos)?.let { regla.prendidas(it.bytes) }
+            }
+        }
         try {
             for (c in listOf("ATH1", "ATS1", "ATCAF0", "ATCRA ${regla.id}")) transporte.enviar(c)
             val tramas = MonitorCan.parsear(transporte.monitorear("ATMA", escuchaMs)).filter { it.id == regla.id }

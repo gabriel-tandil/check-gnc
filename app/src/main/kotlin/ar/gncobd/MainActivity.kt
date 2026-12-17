@@ -74,6 +74,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.gncobd.core.Candidato
 import ar.gncobd.core.Dtc
+import ar.gncobd.core.ClaveDiag
+import ar.gncobd.core.ModulosFord
 import ar.gncobd.core.ReglaLuces
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -542,6 +544,8 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
                     }
                 }
                 item { HorizontalDivider() }
+                item { SeccionModulos(estado, ajustes, puedeGrabar) }
+                item { HorizontalDivider() }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Grabación guiada", style = MaterialTheme.typography.titleMedium)
@@ -550,7 +554,8 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
                                 "• Perilla en apagado y perilla en luces bajas.\n" +
                                 "• Perilla en automático con las luces prendidas y con las luces apagadas. De día, para que se prendan, " +
                                 "tapá el sensor de luz (arriba del tablero, junto al parabrisas) y esperá a que se prendan antes de grabar.\n" +
-                                "Cada grabación tarda unos 30 a 40 segundos: no cambies las luces mientras graba.",
+                                "Cada grabación tarda unos 30 a 40 segundos (más si hay datos de módulos para leer): " +
+                                "no cambies las luces mientras graba.",
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Text(
@@ -562,7 +567,7 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
                                 CircularProgressIndicator(Modifier.padding(end = 8.dp))
                                 Text(estado.mensaje)
                             }
-                        } else if (estado.mensaje.startsWith("Grabación")) {
+                        } else if (estado.mensaje.startsWith("Grabación") || estado.mensaje.startsWith("Búsqueda")) {
                             Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
                         }
                         for ((etiqueta, texto) in listOf(
@@ -603,7 +608,16 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
                         )
                     }
                 } else {
-                    items(ex.candidatos.take(20)) { c -> FilaCandidato(c, elegible = true, ajustes = ajustes) }
+                    if (ex.candidatos.none { it.confiable }) {
+                        item {
+                            Text(
+                                "Todavía no se pueden usar: hacen falta al menos dos grabaciones de cada caso (luces apagadas " +
+                                    "y prendidas), para descartar lo que coincide por casualidad.",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                    items(ex.candidatos.take(20)) { c -> FilaCandidato(c, elegible = c.confiable, ajustes = ajustes) }
                 }
                 if (ex.soloPerilla.isNotEmpty()) {
                     item {
@@ -650,13 +664,16 @@ private fun FilaCandidato(c: Candidato, elegible: Boolean = false, ajustes: Ajus
     val enUso = ajustes?.reglaLuces == regla.guardar()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
+            val origen = ClaveDiag.separar(c.id)?.let { (modulo, did) ->
+                "${ModulosFord.nombre(modulo)}, dato %04X".format(did)
+            } ?: "ID ${c.id}"
             Text(
-                "ID ${c.id} · byte ${c.byte} · bits %02X".format(c.mascara) + if (enUso) "  ✓ en uso" else "",
+                "$origen · byte ${c.byte} · bits %02X".format(c.mascara) + if (enUso) "  ✓ en uso" else "",
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                "Luces prendidas = %02X · %d tramas apagadas, %d prendidas"
-                    .format(c.valorEncendidas, c.tramasApagadas, c.tramasEncendidas),
+                "Luces prendidas = %02X · %d grabaciones apagadas, %d prendidas"
+                    .format(c.valorEncendidas, c.grabacionesApagadas, c.grabacionesEncendidas),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -666,6 +683,67 @@ private fun FilaCandidato(c: Candidato, elegible: Boolean = false, ajustes: Ajus
                 Monitor.tecnico("Aviso de luces: se usa $regla")
                 ServicioMonitor.ajustesCambiados(ctx)
             }) { Text("Usar para el aviso") }
+        }
+    }
+}
+
+/** Consultas de diagnóstico a los módulos del auto, para buscar ahí el dato de las luces. */
+@Composable
+private fun SeccionModulos(estado: Estado, ajustes: Ajustes, puedeConsultar: Boolean) {
+    val ctx = LocalContext.current
+    val buscando = estado.revisando && estado.mensaje.startsWith("Buscando datos")
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Preguntar a los módulos", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Además de escuchar la red, la app puede hacerle consultas de diagnóstico (solo lectura) a los módulos " +
+                "del auto. El de carrocería maneja las luces: si contesta, se buscan los datos que tiene y después " +
+                "se leen en cada grabación guiada. Hacelo con el contacto puesto y el auto quieto.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        val modulos = ajustes.modulosDiag
+        if (modulos != null) {
+            Text(
+                if (modulos.isEmpty()) {
+                    "Ningún módulo contestó."
+                } else {
+                    "Contestan: " + modulos.joinToString { ModulosFord.nombre(it) }
+                },
+            )
+        }
+        OutlinedButton(
+            onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_BUSCAR_MODULOS) },
+            enabled = puedeConsultar,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(if (modulos == null) "Buscar módulos" else "Buscar módulos de nuevo") }
+
+        for (codigo in modulos.orEmpty().filter { it in ModulosFord.PARA_LUCES }) {
+            val nombre = ModulosFord.nombre(codigo)
+            val datos = ajustes.datosDiag.count { it.startsWith("$codigo/") }
+            val buscado = codigo in ajustes.modulosBuscados
+            Text(
+                "$nombre: " + when {
+                    buscado -> "$datos datos encontrados"
+                    datos > 0 -> "$datos datos encontrados (búsqueda sin terminar)"
+                    else -> "todavía no se buscaron datos"
+                },
+            )
+            Button(
+                onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_BUSCAR_DATOS, codigo) },
+                enabled = puedeConsultar,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Buscar datos en $nombre (unos 10 minutos)") }
+        }
+        if (buscando) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                Text(estado.mensaje, Modifier.weight(1f))
+            }
+            OutlinedButton(
+                onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_CANCELAR_BUSQUEDA) },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Cortar la búsqueda (se guarda lo encontrado)") }
+        } else if (!estado.revisando && (estado.mensaje.startsWith("Contestan") || estado.mensaje.startsWith("Ningún módulo"))) {
+            Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
         }
     }
 }

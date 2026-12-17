@@ -27,13 +27,19 @@ data class Candidato(
     val valorEncendidas: Int,
     val tramasApagadas: Int,
     val tramasEncendidas: Int,
+    /** Cuántas grabaciones distintas de cada caso lo confirman. */
+    val grabacionesApagadas: Int = 1,
+    val grabacionesEncendidas: Int = 1,
 ) {
+    /** Visto igual en al menos dos grabaciones de cada caso: recién ahí se puede usar para el aviso. */
+    val confiable: Boolean get() = grabacionesApagadas >= 2 && grabacionesEncendidas >= 2
+
     fun luzEncendida(datos: List<Int>): Boolean? =
         datos.getOrNull(byte)?.let { (it and mascara) == valorEncendidas }
 
     override fun toString() =
-        "ID $id, byte $byte, bits %02X: luces bajas = %02X (%d tramas apagadas, %d encendidas)"
-            .format(mascara, valorEncendidas, tramasApagadas, tramasEncendidas)
+        "ID $id, byte $byte, bits %02X: luces bajas = %02X (%d grabaciones apagadas, %d encendidas; %d y %d tramas)"
+            .format(mascara, valorEncendidas, grabacionesApagadas, grabacionesEncendidas, tramasApagadas, tramasEncendidas)
 }
 
 /** Lectura de la salida del modo monitor del ELM327 (ATMA) con encabezados (ATH1) y espacios (ATS1). */
@@ -55,15 +61,28 @@ object MonitorCan {
 }
 
 object AnalisisLuces {
+    /** Un byte que toma más valores distintos que esto en una sola grabación es un contador o una medición. */
+    private const val MAXIMO_VALORES = 4
+
     /**
      * Compara grabaciones con luces apagadas y con luces bajas, y devuelve los bits que
      * cambian de forma consistente. Primero los más confiables: los que aparecen en más
      * grabaciones y cambian menos bits.
+     *
+     * Descarta los bits que cambian solos: los que varían dentro de una misma grabación
+     * (en cualquiera, también en [otras], las automáticas) y los bytes enteros que se
+     * comportan como contadores. Un contador puede parecer un dato de las luces si en una
+     * grabación justo estaba abajo de 80 y en la otra arriba.
      */
-    fun candidatos(apagadas: List<Captura>, encendidas: List<Captura>): List<Candidato> {
+    fun candidatos(
+        apagadas: List<Captura>,
+        encendidas: List<Captura>,
+        otras: List<Captura> = emptyList(),
+    ): List<Candidato> {
         if (apagadas.isEmpty() || encendidas.isEmpty()) return emptyList()
         // Solo IDs presentes en todas las grabaciones: un mensaje que a veces no se ve no sirve para avisar.
         val ids = (apagadas + encendidas).map { it.ids }.reduce { a, b -> a intersect b }
+        val todas = apagadas + encendidas + otras
         val resultado = mutableListOf<Candidato>()
         for (id in ids.sorted()) {
             val a = apagadas.flatMap { it.tramas[id].orEmpty() }
@@ -76,16 +95,32 @@ object AnalisisLuces {
                 val constA = (va.reduce(Int::and) xor va.reduce(Int::or)).inv() and 0xFF
                 val constE = (ve.reduce(Int::and) xor ve.reduce(Int::or)).inv() and 0xFF
                 val distintos = (va[0] xor ve[0]) and 0xFF
-                val mascara = constA and constE and distintos
+                val mascara = constA and constE and distintos and ruido(todas, id, i).inv() and 0xFF
                 if (mascara != 0) {
-                    resultado += Candidato(id, i, mascara, ve[0] and mascara, a.size, e.size)
+                    resultado += Candidato(
+                        id, i, mascara, ve[0] and mascara, a.size, e.size,
+                        apagadas.size, encendidas.size,
+                    )
                 }
             }
         }
         return resultado.sortedWith(
-            compareBy<Candidato> { Integer.bitCount(it.mascara) }
+            compareByDescending<Candidato> { minOf(it.grabacionesApagadas, it.grabacionesEncendidas) }
+                .thenBy { Integer.bitCount(it.mascara) }
                 .thenByDescending { minOf(it.tramasApagadas, it.tramasEncendidas) },
         )
+    }
+
+    /** Bits del byte [i] del mensaje [id] que cambian solos dentro de alguna grabación. */
+    fun ruido(capturas: List<Captura>, id: String, i: Int): Int {
+        var bits = 0
+        for (c in capturas) {
+            val valores = c.tramas[id].orEmpty().mapNotNull { it.getOrNull(i) }
+            if (valores.isEmpty()) continue
+            if (valores.distinct().size > MAXIMO_VALORES) return 0xFF
+            bits = bits or (valores.reduce(Int::and) xor valores.reduce(Int::or))
+        }
+        return bits and 0xFF
     }
 }
 

@@ -31,6 +31,12 @@ data class Ajustes(
     val segundosAviso: Int = 15,
     /** Dónde está el dato de las luces (ReglaLuces.guardar()); null mientras no se elija. */
     val reglaLuces: String? = null,
+    /** Módulos que contestaron consultas de diagnóstico (códigos, "726"); null si nunca se buscó. */
+    val modulosDiag: List<String>? = null,
+    /** Datos de diagnóstico que contestan los módulos ("726/4022"): se leen en cada grabación guiada. */
+    val datosDiag: List<String> = emptyList(),
+    /** Módulos en los que ya se terminó de buscar datos. */
+    val modulosBuscados: List<String> = emptyList(),
 ) {
     /** El servicio tiene que estar revisando: monitoreo fijo, o auto conectado. */
     val debeMonitorear: Boolean get() = monitoreoActivo || (direccionAuto != null && autoConectado)
@@ -103,7 +109,12 @@ class Almacen(context: Context) {
         velocidadAviso = prefs.getInt("velocidadAviso", 80),
         segundosAviso = prefs.getInt("segundosAviso", 15),
         reglaLuces = prefs.getString("reglaLuces", null),
+        modulosDiag = prefs.getString("modulosDiag", null)?.let { lista(it) },
+        datosDiag = lista(prefs.getString("datosDiag", "")),
+        modulosBuscados = lista(prefs.getString("modulosBuscados", "")),
     )
+
+    private fun lista(texto: String?) = texto.orEmpty().split(',').filter { it.isNotBlank() }
 
     fun guardarAjustes(a: Ajustes) {
         prefs.edit()
@@ -122,6 +133,9 @@ class Almacen(context: Context) {
             .putInt("velocidadAviso", a.velocidadAviso)
             .putInt("segundosAviso", a.segundosAviso)
             .putString("reglaLuces", a.reglaLuces)
+            .putString("modulosDiag", a.modulosDiag?.joinToString(","))
+            .putString("datosDiag", a.datosDiag.joinToString(","))
+            .putString("modulosBuscados", a.modulosBuscados.joinToString(","))
             .apply()
     }
 
