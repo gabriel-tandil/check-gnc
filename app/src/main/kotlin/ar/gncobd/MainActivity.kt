@@ -70,6 +70,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ar.gncobd.core.Candidato
 import ar.gncobd.core.Dtc
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -532,14 +533,17 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Grabación guiada", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Con el contacto puesto y el auto quieto (puede estar en marcha):\n" +
-                                "1. Apagá las luces y tocá \"Grabar: luces apagadas\".\n" +
-                                "2. Prendé las luces bajas y tocá \"Grabar: luces bajas\".\n" +
-                                "3. Repetí los dos pasos una vez más.\n" +
-                                "Cada grabación tarda unos 30 a 40 segundos: no toques las luces mientras graba.",
+                            "Con el contacto puesto y el auto quieto (puede estar en marcha), grabá cada caso al menos dos veces, alternando:\n" +
+                                "• Perilla en apagado y perilla en luces bajas.\n" +
+                                "• Perilla en automático con las luces prendidas y con las luces apagadas. De día, para que se prendan, " +
+                                "tapá el sensor de luz (arriba del tablero, junto al parabrisas) y esperá a que se prendan antes de grabar.\n" +
+                                "Cada grabación tarda unos 30 a 40 segundos: no cambies las luces mientras graba.",
                             style = MaterialTheme.typography.bodySmall,
                         )
-                        Text("Grabaciones: ${ex.apagadas} con luces apagadas, ${ex.bajas} con luces bajas")
+                        Text(
+                            "Grabaciones: perilla apagado ${ex.apagadas} · perilla bajas ${ex.bajas} · " +
+                                "automático apagadas ${ex.autoApagadas} · automático prendidas ${ex.autoEncendidas}",
+                        )
                         if (estado.revisando) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 CircularProgressIndicator(Modifier.padding(end = 8.dp))
@@ -548,15 +552,17 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
                         } else if (estado.mensaje.startsWith("Grabación")) {
                             Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = {
-                                ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_GRABAR_LUCES, Grabacion.APAGADAS)
-                            }, enabled = puedeGrabar) { Text("Grabar: luces apagadas") }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = {
-                                ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_GRABAR_LUCES, Grabacion.BAJAS)
-                            }, enabled = puedeGrabar) { Text("Grabar: luces bajas") }
+                        for ((etiqueta, texto) in listOf(
+                            Grabacion.APAGADAS to "Grabar: perilla en apagado",
+                            Grabacion.BAJAS to "Grabar: perilla en bajas",
+                            Grabacion.AUTO_ENCENDIDAS to "Grabar: automático, luces prendidas",
+                            Grabacion.AUTO_APAGADAS to "Grabar: automático, luces apagadas",
+                        )) {
+                            Button(
+                                onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_GRABAR_LUCES, etiqueta) },
+                                enabled = puedeGrabar,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(texto) }
                         }
                     }
                 }
@@ -564,31 +570,36 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
                 item {
                     Text("Mensajes que cambian con las luces", style = MaterialTheme.typography.titleMedium)
                 }
-                if (ex.apagadas == 0 || ex.bajas == 0) {
+                if (ex.sinLuz == 0 || ex.conLuz == 0) {
                     item {
                         Text(
-                            "Hace falta al menos una grabación de cada tipo (mejor dos).",
+                            "Hace falta al menos una grabación con luces apagadas y una con luces prendidas (mejor dos de cada caso).",
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 } else if (ex.candidatos.isEmpty()) {
                     item {
                         Text(
-                            "Ningún mensaje cambia con las luces. Puede que ese dato no pase por la red a la que llega el adaptador.",
+                            if (ex.soloPerilla.isNotEmpty()) {
+                                "Ningún mensaje sigue a las luces en automático: lo que cambia con la perilla (abajo) parece ser la " +
+                                    "posición de la perilla, no si las luces están prendidas."
+                            } else {
+                                "Ningún mensaje cambia con las luces. Puede que ese dato no pase por la red a la que llega el adaptador."
+                            },
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 } else {
-                    items(ex.candidatos.take(20)) { c ->
-                        Column {
-                            Text("ID ${c.id} · byte ${c.byte} · bits %02X".format(c.mascara), fontWeight = FontWeight.Bold)
-                            Text(
-                                "Luces bajas = %02X · %d tramas apagadas, %d encendidas"
-                                    .format(c.valorEncendidas, c.tramasApagadas, c.tramasEncendidas),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
+                    items(ex.candidatos.take(20)) { c -> FilaCandidato(c) }
+                }
+                if (ex.soloPerilla.isNotEmpty()) {
+                    item {
+                        Text(
+                            "Cambian con la perilla pero no con el automático (no sirven para el aviso):",
+                            style = MaterialTheme.typography.labelLarge,
+                        )
                     }
+                    items(ex.soloPerilla.take(10)) { c -> FilaCandidato(c) }
                 }
                 item {
                     Text(
@@ -615,6 +626,18 @@ private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Bo
                 TextButton(onClick = { confirmarBorrar = false; Monitor.borrarGrabaciones() }) { Text("Borrar") }
             },
             dismissButton = { TextButton(onClick = { confirmarBorrar = false }) { Text("Cancelar") } },
+        )
+    }
+}
+
+@Composable
+private fun FilaCandidato(c: Candidato) {
+    Column {
+        Text("ID ${c.id} · byte ${c.byte} · bits %02X".format(c.mascara), fontWeight = FontWeight.Bold)
+        Text(
+            "Luces prendidas = %02X · %d tramas apagadas, %d prendidas"
+                .format(c.valorEncendidas, c.tramasApagadas, c.tramasEncendidas),
+            style = MaterialTheme.typography.bodySmall,
         )
     }
 }

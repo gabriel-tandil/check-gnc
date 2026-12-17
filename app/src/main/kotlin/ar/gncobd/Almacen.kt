@@ -53,6 +53,20 @@ data class Grabacion(
         const val AUTOMATICA = "automatica"
         const val APAGADAS = "luces_apagadas"
         const val BAJAS = "luces_bajas"
+        const val AUTO_APAGADAS = "auto_apagadas"
+        const val AUTO_ENCENDIDAS = "auto_encendidas"
+
+        /** Grabaciones con las luces realmente apagadas / prendidas, sea con la perilla o en automático. */
+        val SIN_LUZ = setOf(APAGADAS, AUTO_APAGADAS)
+        val CON_LUZ = setOf(BAJAS, AUTO_ENCENDIDAS)
+
+        fun descripcion(etiqueta: String?) = when (etiqueta) {
+            APAGADAS -> "perilla en apagado"
+            BAJAS -> "perilla en bajas"
+            AUTO_APAGADAS -> "automático, luces apagadas"
+            AUTO_ENCENDIDAS -> "automático, luces prendidas"
+            else -> "automática"
+        }
     }
 }
 

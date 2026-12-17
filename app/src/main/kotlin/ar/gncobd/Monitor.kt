@@ -33,8 +33,16 @@ data class Estado(
 data class EstadoExploracion(
     val apagadas: Int = 0,
     val bajas: Int = 0,
+    val autoApagadas: Int = 0,
+    val autoEncendidas: Int = 0,
+    /** Bits que siguen a las luces en todas las grabaciones (perilla y automático): los que sirven. */
     val candidatos: List<Candidato> = emptyList(),
-)
+    /** Bits que cambian con la perilla (apagado/bajas) pero no siguen al automático. */
+    val soloPerilla: List<Candidato> = emptyList(),
+) {
+    val sinLuz get() = apagadas + autoApagadas
+    val conLuz get() = bajas + autoEncendidas
+}
 
 /** Estado compartido entre la pantalla y el servicio, y la revisión en sí. */
 object Monitor {
@@ -95,7 +103,7 @@ object Monitor {
      * @param motivo por qué se revisa (para el registro técnico).
      * @param borrarTodo true para el borrado manual: borra aunque haya fallas desconocidas.
      * @param grabarLuces si no es null, en lugar de revisar códigos hace una grabación guiada
-     *   de la red con esa etiqueta ([Grabacion.APAGADAS] o [Grabacion.BAJAS]).
+     *   de la red con esa etiqueta (por ejemplo [Grabacion.APAGADAS] o [Grabacion.AUTO_ENCENDIDAS]).
      * @return true si el auto contestó; false si no se pudo conectar o el auto no respondió.
      */
     suspend fun revisar(
@@ -182,16 +190,25 @@ object Monitor {
         tecnico("Exploración ($etiqueta): ${captura.ids.size} IDs, velocidad ${velocidad ?: "?"} km/h, ${rpm ?: "?"} rpm")
         if (guiada) {
             recalcularExploracion()
-            val texto = if (etiqueta == Grabacion.BAJAS) "luces bajas" else "luces apagadas"
-            terminar("Grabación con $texto guardada: ${captura.ids.size} mensajes distintos en la red")
+            terminar("Grabación (${Grabacion.descripcion(etiqueta)}) guardada: ${captura.ids.size} mensajes distintos en la red")
         }
     }
 
     private fun recalcularExploracion() {
         val guiadas = almacen.leerGrabaciones(soloGuiadas = true)
-        val apagadas = guiadas.filter { it.etiqueta == Grabacion.APAGADAS }.map { it.captura }
-        val bajas = guiadas.filter { it.etiqueta == Grabacion.BAJAS }.map { it.captura }
-        _exploracion.value = EstadoExploracion(apagadas.size, bajas.size, AnalisisLuces.candidatos(apagadas, bajas))
+        fun de(etiqueta: String) = guiadas.filter { it.etiqueta == etiqueta }.map { it.captura }
+        val apagadas = de(Grabacion.APAGADAS)
+        val bajas = de(Grabacion.BAJAS)
+        val autoApagadas = de(Grabacion.AUTO_APAGADAS)
+        val autoEncendidas = de(Grabacion.AUTO_ENCENDIDAS)
+        val todos = AnalisisLuces.candidatos(apagadas + autoApagadas, bajas + autoEncendidas)
+        val hayAuto = autoApagadas.isNotEmpty() || autoEncendidas.isNotEmpty()
+        val perilla = if (hayAuto) AnalisisLuces.candidatos(apagadas, bajas) else emptyList()
+        val claves = todos.map { Triple(it.id, it.byte, it.mascara) }.toSet()
+        _exploracion.value = EstadoExploracion(
+            apagadas.size, bajas.size, autoApagadas.size, autoEncendidas.size,
+            todos, perilla.filter { Triple(it.id, it.byte, it.mascara) !in claves },
+        )
     }
 
     fun borrarGrabaciones() {

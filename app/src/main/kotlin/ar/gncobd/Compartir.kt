@@ -49,9 +49,13 @@ object Compartir {
             val ex = Monitor.exploracion.value
             appendLine("== Exploración de luces ==")
             appendLine("Grabación automática: ${if (a.exploracionActiva) "sí" else "no"}")
-            appendLine("Grabaciones guiadas: ${ex.apagadas} con luces apagadas, ${ex.bajas} con luces bajas")
+            appendLine(
+                "Grabaciones guiadas: perilla apagado ${ex.apagadas}, perilla bajas ${ex.bajas}, " +
+                    "automático apagadas ${ex.autoApagadas}, automático prendidas ${ex.autoEncendidas}",
+            )
             if (ex.candidatos.isEmpty()) appendLine("Candidatos: ninguno todavía")
             ex.candidatos.take(30).forEach { appendLine("Candidato: $it") }
+            ex.soloPerilla.take(15).forEach { appendLine("Solo con la perilla: $it") }
             appendLine("(Las grabaciones completas van en el archivo exploracion.jsonl)")
             appendLine()
             appendLine("== Registro técnico ==")
