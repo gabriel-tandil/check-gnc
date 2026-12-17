@@ -297,13 +297,18 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
                 Column(Modifier.weight(1f)) {
                     Text("Monitoreo siempre activo")
                     Text(
-                        "Revisa cada ${ajustes.intervaloMin} min en segundo plano, aunque no estés en el auto",
+                        if (ajustes.direccionAuto != null) {
+                            "Con el Bluetooth del auto elegido, revisa cada ${ajustes.intervaloMin} min solo mientras " +
+                                "el celular está conectado al auto. Para usar esto, sacá el Bluetooth del auto."
+                        } else {
+                            "Revisa cada ${ajustes.intervaloMin} min en segundo plano, aunque no estés en el auto"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 Switch(
-                    checked = ajustes.monitoreoActivo,
-                    enabled = permisosOk && ajustes.direccionAdaptador != null,
+                    checked = ajustes.monitoreoActivo && ajustes.direccionAuto == null,
+                    enabled = permisosOk && ajustes.direccionAdaptador != null && ajustes.direccionAuto == null,
                     onCheckedChange = { activo ->
                         if (activo) {
                             Monitor.cambiarAjustes { it.copy(monitoreoActivo = true) }

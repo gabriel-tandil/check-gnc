@@ -167,7 +167,9 @@ class ServicioMonitor : Service() {
             while (isActive) {
                 val contesto = Monitor.revisar(this@ServicioMonitor, motivo)
                 // Al subir al auto puede que el motor o el adaptador tarden: reintenta pronto unas veces.
-                val espera = if (!contesto && reintentos < REINTENTOS_RAPIDOS) {
+                // Solo al conectarse al auto: con el monitoreo fijo, no contestar es lo normal.
+                val alSubir = Monitor.ajustes.value.direccionAuto != null
+                val espera = if (!contesto && alSubir && reintentos < REINTENTOS_RAPIDOS) {
                     reintentos++
                     ESPERA_REINTENTO_MS
                 } else {

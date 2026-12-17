@@ -38,8 +38,12 @@ data class Ajustes(
     /** Módulos en los que ya se terminó de buscar datos. */
     val modulosBuscados: List<String> = emptyList(),
 ) {
-    /** El servicio tiene que estar revisando: monitoreo fijo, o auto conectado. */
-    val debeMonitorear: Boolean get() = monitoreoActivo || (direccionAuto != null && autoConectado)
+    /**
+     * El servicio tiene que estar revisando. Con el Bluetooth del auto elegido, solo mientras
+     * está conectado: si no está, el auto no está cerca y probar solo daría errores. Sin el
+     * Bluetooth del auto elegido, cuando está el monitoreo fijo.
+     */
+    val debeMonitorear: Boolean get() = if (direccionAuto != null) autoConectado else monitoreoActivo
 
     /** El servicio tiene que estar corriendo, revise o no. */
     val servicioNecesario: Boolean get() = mantenerActiva || debeMonitorear

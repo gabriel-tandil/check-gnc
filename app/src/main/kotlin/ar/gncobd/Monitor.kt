@@ -198,7 +198,7 @@ object Monitor {
                 cerrarConexionTomada()
                 val causa = e.cause?.let { " (${it.javaClass.simpleName}: ${it.message})" } ?: ""
                 tecnico("Error de conexión: ${e.message}$causa")
-                terminar("Adaptador no disponible: ${e.message}")
+                terminar("No se encontró el adaptador (¿auto apagado o lejos?)")
                 false
             } catch (e: SecurityException) {
                 cerrarConexionTomada()
