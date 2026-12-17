@@ -101,9 +101,15 @@ class ServicioMonitor : Service() {
 
             ACCION_CANCELAR_BUSQUEDA -> Monitor.cancelarBusqueda = true
 
-            ACCION_AUTO_CONECTADO ->
+            ACCION_AUTO_CONECTADO -> when {
+                ciclo?.isActive != true -> actualizar()
+                // El SYNC suele avisar dos veces la conexión (llamadas y música): no repetir la revisión.
+                Monitor.estado.value.revisando ||
+                    System.currentTimeMillis() - (Monitor.estado.value.ultimaRevision ?: 0) < 60_000 ->
+                    Monitor.tecnico("Servicio: ya se está revisando, no hace falta otra vez")
                 // Si ya estaba revisando (monitoreo fijo), revisa enseguida en vez de esperar el intervalo.
-                if (ciclo?.isActive == true) tarea { Monitor.revisar(this, "conexión con el auto") } else actualizar()
+                else -> tarea { Monitor.revisar(this, "conexión con el auto") }
+            }
 
             // ACCION_ACTUALIZAR, ACCION_INICIAR, o reinicio del servicio por Android (intent null)
             else -> actualizar()
@@ -164,6 +170,11 @@ class ServicioMonitor : Service() {
         ciclo = alcance.launch {
             var reintentos = 0
             var motivo = "inicio del monitoreo"
+            if (Monitor.ajustes.value.autoConectado) {
+                // Al conectarse al SYNC el Bluetooth del celular está ocupado unos segundos con
+                // las llamadas y la música: conectar al adaptador justo ahí suele fallar.
+                delay(ESPERA_INICIAL_MS)
+            }
             while (isActive) {
                 val contesto = Monitor.revisar(this@ServicioMonitor, motivo)
                 // Al subir al auto puede que el motor o el adaptador tarden: reintenta pronto unas veces.
@@ -234,6 +245,7 @@ class ServicioMonitor : Service() {
 
         private const val REINTENTOS_RAPIDOS = 3
         private const val ESPERA_REINTENTO_MS = 30_000L
+        private const val ESPERA_INICIAL_MS = 6_000L
 
         private val HORA = SimpleDateFormat("HH:mm", Locale.getDefault())
 

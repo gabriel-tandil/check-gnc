@@ -224,20 +224,50 @@ object Monitor {
         }
     }
 
-    /** Conecta e inicializa el adaptador. Solo con [candado] tomado. */
+    /**
+     * Conecta e inicializa el adaptador. Solo con [candado] tomado.
+     *
+     * A veces el Bluetooth conecta pero el adaptador no contesta, o no conecta justo cuando
+     * el celular se está conectando al SYNC: reintenta hasta [INTENTOS_CONEXION] veces,
+     * cerrando y volviendo a abrir. Si directamente no se encuentra el adaptador, reintenta
+     * solo con el auto conectado (si no, lo normal es que no esté).
+     */
     private fun abrirConexion(context: Context, direccion: String, inicio: Long): Conexion {
-        val t = TransporteBluetooth.conectar(context, direccion)
-        try {
-            tecnico("Conectado al adaptador en ${System.currentTimeMillis() - inicio} ms")
-            val registrado = TransporteRegistrado(t) { tecnico(it) }
-            val sesion = SesionElm(registrado)
-            sesion.inicializar()
-            tecnico("Adaptador: ${sesion.version.ifEmpty { "?" }}, protocolo ${sesion.protocolo ?: "?"}")
-            return Conexion(t, sesion, registrado).also { conexion = it }
-        } catch (e: Exception) {
-            t.close()
-            throw e
+        var ultimo: IOException? = null
+        for (intento in 1..INTENTOS_CONEXION) {
+            if (intento > 1) {
+                tecnico("Reintento de conexión $intento de $INTENTOS_CONEXION")
+                Thread.sleep(ESPERA_ENTRE_INTENTOS_MS)
+            }
+            val t = try {
+                TransporteBluetooth.conectar(context, direccion)
+            } catch (e: IOException) {
+                ultimo = e
+                val causa = e.cause?.let { " (${it.javaClass.simpleName}: ${it.message})" } ?: ""
+                tecnico("No conectó: ${e.message}$causa")
+                if (!_ajustes.value.autoConectado) throw e
+                continue
+            }
+            try {
+                tecnico("Conectado al adaptador (${t.forma}) en ${System.currentTimeMillis() - inicio} ms")
+                val restos = t.despertar()
+                if (restos.isNotEmpty()) tecnico("Había datos pendientes en el adaptador: ${restos.take(120)}")
+                val registrado = TransporteRegistrado(t) { tecnico(it) }
+                val sesion = SesionElm(registrado)
+                sesion.inicializar()
+                tecnico("Adaptador: ${sesion.version.ifEmpty { "?" }}, protocolo ${sesion.protocolo ?: "?"}")
+                return Conexion(t, sesion, registrado).also { conexion = it }
+            } catch (e: IOException) {
+                // Conectó pero no contesta: se cierra y la próxima vez se prueba otra forma de conectar.
+                t.close()
+                ultimo = e
+                TransporteBluetooth.probarOtraForma()
+            } catch (e: Exception) {
+                t.close()
+                throw e
+            }
         }
+        throw ultimo ?: IOException("No se pudo conectar con el adaptador")
     }
 
     /** Solo con [candado] tomado. */
@@ -304,6 +334,8 @@ object Monitor {
     const val TEXTO_AVISO_LUCES = "Por favor, encender las luces"
 
     private const val LECTURAS_DIAG = 3
+    private const val INTENTOS_CONEXION = 3
+    private const val ESPERA_ENTRE_INTENTOS_MS = 3_000L
 
     /** Valor de `diagnostico` en [revisar] para preguntar qué módulos contestan. */
     const val BUSCAR_MODULOS = "modulos"

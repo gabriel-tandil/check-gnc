@@ -12,7 +12,11 @@ import java.io.IOException
 import java.util.UUID
 
 /** Conexión por Bluetooth clásico (perfil serie SPP) con un adaptador ELM327. */
-class TransporteBluetooth private constructor(private val socket: BluetoothSocket) : TransporteElm, Closeable {
+class TransporteBluetooth private constructor(
+    private val socket: BluetoothSocket,
+    /** Forma de conexión que funcionó (para el registro técnico). */
+    val forma: String,
+) : TransporteElm, Closeable {
 
     private val entrada = socket.inputStream
     private val salida = socket.outputStream
@@ -34,11 +38,39 @@ class TransporteBluetooth private constructor(private val socket: BluetoothSocke
                 if (c != 0) texto.append(c.toChar())
             } else {
                 if (SystemClock.elapsedRealtime() > limite) {
-                    throw IOException("El adaptador no respondió a $comando")
+                    val llego = texto.toString().trim().replace('\r', '|').replace('\n', '|').take(80)
+                    throw IOException(
+                        "El adaptador no respondió a $comando" + if (llego.isNotEmpty()) " (llegó: $llego)" else "",
+                    )
                 }
                 Thread.sleep(10)
             }
         }
+    }
+
+    /**
+     * Antes del primer comando: manda un espacio, que corta un monitoreo que haya quedado
+     * andando (si se cortó la conexión en medio de un ATMA, el adaptador sigue escuchando
+     * la red) y que el ELM327 ignora si está esperando un comando. No manda un Enter: eso
+     * repetiría el último comando. Devuelve lo que haya llegado, para el registro.
+     */
+    fun despertar(esperaMs: Long = 1_000): String {
+        val texto = StringBuilder()
+        while (entrada.available() > 0) texto.append(entrada.read().toChar())
+        salida.write(" ".toByteArray(Charsets.US_ASCII))
+        salida.flush()
+        val limite = SystemClock.elapsedRealtime() + esperaMs
+        while (SystemClock.elapsedRealtime() < limite) {
+            if (entrada.available() > 0) {
+                val c = entrada.read()
+                if (c < 0) throw IOException("El adaptador cerró la conexión")
+                if (c == '>'.code) break
+                texto.append(c.toChar())
+            } else {
+                Thread.sleep(10)
+            }
+        }
+        return texto.toString().filter { it.code != 0 }.trim()
     }
 
     override fun monitorear(comando: String, duracionMs: Long): String {
@@ -90,6 +122,25 @@ class TransporteBluetooth private constructor(private val socket: BluetoothSocke
     companion object {
         private val SPP: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
 
+        @SuppressLint("MissingPermission")
+        private val FORMAS: List<Pair<String, (BluetoothDevice) -> BluetoothSocket>> = listOf(
+            "segura" to { it.createRfcommSocketToServiceRecord(SPP) },
+            "insegura" to { it.createInsecureRfcommSocketToServiceRecord(SPP) },
+            "canal 1" to {
+                it.javaClass.getMethod("createRfcommSocket", Int::class.javaPrimitiveType)
+                    .invoke(it, 1) as BluetoothSocket
+            },
+        )
+
+        /** Índice en [FORMAS] de la última que conectó: se prueba primero. */
+        @Volatile
+        private var ultimaForma = 0
+
+        /** La próxima conexión empieza por otra forma (si la anterior conectó pero el adaptador no contestó). */
+        fun probarOtraForma() {
+            ultimaForma = (ultimaForma + 1) % FORMAS.size
+        }
+
         /**
          * Conecta con el adaptador ya emparejado. Prueba tres formas, porque muchos
          * ELM327 clones solo aceptan alguna de ellas.
@@ -103,16 +154,11 @@ class TransporteBluetooth private constructor(private val socket: BluetoothSocke
             if (!adaptador.isEnabled) throw IOException("El Bluetooth del celular está apagado")
             val dispositivo = adaptador.getRemoteDevice(direccion)
 
-            val formas: List<(BluetoothDevice) -> BluetoothSocket> = listOf(
-                { it.createRfcommSocketToServiceRecord(SPP) },
-                { it.createInsecureRfcommSocketToServiceRecord(SPP) },
-                {
-                    it.javaClass.getMethod("createRfcommSocket", Int::class.javaPrimitiveType)
-                        .invoke(it, 1) as BluetoothSocket
-                },
-            )
+            // Primero la forma que funcionó la última vez.
+            val orden = FORMAS.indices.sortedBy { if (it == ultimaForma) -1 else it }
             var ultimoError: Exception? = null
-            for (crear in formas) {
+            for (i in orden) {
+                val (nombre, crear) = FORMAS[i]
                 val socket = try {
                     crear(dispositivo)
                 } catch (e: Exception) {
@@ -121,7 +167,8 @@ class TransporteBluetooth private constructor(private val socket: BluetoothSocke
                 }
                 try {
                     socket.connect()
-                    return TransporteBluetooth(socket)
+                    ultimaForma = i
+                    return TransporteBluetooth(socket, nombre)
                 } catch (e: IOException) {
                     ultimoError = e
                     try {
