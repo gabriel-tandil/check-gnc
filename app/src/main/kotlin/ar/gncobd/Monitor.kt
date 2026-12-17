@@ -18,6 +18,7 @@ import ar.gncobd.core.Dtc
 import ar.gncobd.core.ObdException
 import ar.gncobd.core.SesionElm
 import ar.gncobd.core.TransporteRegistrado
+import ar.gncobd.core.TextoVoz
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -532,8 +533,8 @@ object Monitor {
                     registrar(TipoEvento.FALLA_NUEVA, (r.confirmados + r.pendientes).distinct(), txt)
                     Notificaciones.fallaDesconocida(context, d.desconocidas)
                     if (_ajustes.value.alarmaDesconocidas) {
-                        tecnico("Alarma sonando por falla desconocida")
-                        Alarma.sonar(context)
+                        tecnico("Aviso hablado por falla desconocida")
+                        Voz.decir(context, TextoVoz.fallasDesconocidas(d.desconocidas, d.soloPendientes))
                     }
                 }
                 terminar(

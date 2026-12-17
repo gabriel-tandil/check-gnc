@@ -77,17 +77,12 @@ import ar.gncobd.core.Dtc
 import ar.gncobd.core.ClaveDiag
 import ar.gncobd.core.ModulosFord
 import ar.gncobd.core.ReglaLuces
+import ar.gncobd.core.TextoVoz
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
-    override fun onResume() {
-        super.onResume()
-        // Si estaba sonando la alarma, al abrir la app ya se enteró: se corta.
-        Alarma.detener(this)
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -857,7 +852,7 @@ private fun TarjetaSegundoPlano(ajustes: Ajustes, permisosOk: Boolean) {
     val resumen = listOfNotNull(
         if (ajustes.mantenerActiva) "Activa siempre" else "No queda activa",
         if (!sinOptimizar) "⚠ Android puede cerrarla" else null,
-        if (ajustes.alarmaDesconocidas) "alarma activada" else "sin alarma",
+        if (ajustes.alarmaDesconocidas) "aviso hablado activado" else "sin aviso hablado",
     ).joinToString(" · ")
     TarjetaPlegable("Segundo plano y avisos", resumen, abierta, { abierta = !abierta }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -895,9 +890,10 @@ private fun TarjetaSegundoPlano(ajustes: Ajustes, permisosOk: Boolean) {
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Alarma para fallas que no son del GNC")
+                Text("Aviso hablado para fallas que no son del GNC")
                 Text(
-                    "Suena como alarma y vibra aunque el celular esté en silencio o en No molestar. Los borrados del GNC usan una notificación normal.",
+                    "Dice con la voz el código y qué es la falla, aunque el celular esté en silencio o en No molestar. " +
+                        "Los borrados del GNC usan una notificación normal.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -907,8 +903,9 @@ private fun TarjetaSegundoPlano(ajustes: Ajustes, permisosOk: Boolean) {
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { Alarma.sonar(ctx) }) { Text("Probar alarma") }
-            TextButton(onClick = { Alarma.detener(ctx) }) { Text("Cortar") }
+            OutlinedButton(onClick = { Voz.decir(ctx, TextoVoz.fallasDesconocidas(listOf("P0300"))) }) {
+                Text("Probar la voz")
+            }
         }
     }
 }

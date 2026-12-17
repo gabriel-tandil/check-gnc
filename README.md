@@ -87,11 +87,12 @@ en el siguiente ciclo.
   siempre activo.
 - **Quitar el ahorro de batería:** pide a Android que no cierre la app. En Xiaomi,
   Huawei u Oppo además hay que activar "Inicio automático" en los ajustes del celular.
-- **Alarma para fallas que no son del GNC** (activada de fábrica): suena por el canal de
-  alarma y vibra durante 10 segundos, aunque el celular esté en silencio, en No molestar
-  o con las notificaciones de la app desactivadas. Si el volumen de alarma está muy bajo,
-  lo sube mientras suena y después lo deja como estaba. Se corta al abrir la app. Hay un
-  botón "Probar alarma". Con No molestar en "Silencio total" ni las alarmas suenan.
+- **Aviso hablado para fallas que no son del GNC** (activado de fábrica): la voz del
+  celular dice el código deletreado y qué es la falla (por ejemplo "Código P 0 3 0 0:
+  fallo de encendido…"), y lo repite una vez si son una o dos fallas. Sale por el canal
+  de alarma: suena aunque el celular esté en silencio o en No molestar; si el volumen de
+  alarma está muy bajo, lo sube mientras habla. Hay un botón "Probar la voz". Con No
+  molestar en "Silencio total" ni las alarmas suenan.
 - **Borrados del GNC:** notificación normal, que respeta el volumen y el modo del celular.
 
 ## Exploración de luces (en prueba)

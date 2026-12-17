@@ -14,8 +14,8 @@ android {
         applicationId = "ar.gncobd"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "0.13"
+        versionCode = 14
+        versionName = "0.14"
     }
 
     // Firma fija: Android solo instala una actualización encima si tiene la misma firma.
