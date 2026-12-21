@@ -149,7 +149,8 @@ con su respuesta y lo que tardaron, los reintentos y los errores.
 
 ```
 core/   Kotlin puro, sin Android: protocolo ELM327, decodificación de códigos y la
-        regla de cuándo borrar. Tiene pruebas con un adaptador simulado.
+        regla de cuándo borrar, y cómo abrir y mantener la conexión (reintentos, ATI
+        para ver si sigue viva). Tiene pruebas con un adaptador simulado.
 app/    App Android (Jetpack Compose): Bluetooth, servicio en segundo plano,
         notificaciones, historial y pantalla.
 ```

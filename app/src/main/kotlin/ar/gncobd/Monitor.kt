@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.PowerManager
 import ar.gncobd.core.AnalisisLuces
 import ar.gncobd.core.Candidato
+import ar.gncobd.core.ConexionElm
 import ar.gncobd.core.Captura
 import ar.gncobd.core.ClaveDiag
 import ar.gncobd.core.ConsultaDiag
@@ -189,9 +190,7 @@ object Monitor {
                             if (_ajustes.value.exploracionActiva) {
                                 // La revisión ya terminó: que se vea el resultado y que todavía graba.
                                 val resultado = _estado.value.mensaje
-                                _estado.update {
-                                    it.copy(mensaje = "$resultado. Grabando la red para lo de las luces (unos 20 segundos)…")
-                                }
+                                _estado.update { it.copy(mensaje = ConexionElm.mensajeGrabando(resultado)) }
                                 // Que una falla de la exploración no afecte el resultado de la revisión.
                                 try {
                                     grabar(sesion, t, Grabacion.AUTOMATICA)
@@ -211,15 +210,8 @@ object Monitor {
                 false
             } catch (e: IOException) {
                 cerrarConexionTomada()
-                val causa = e.cause?.let { " (${it.javaClass.simpleName}: ${it.message})" } ?: ""
-                tecnico("Error de conexión: ${e.message}$causa")
-                terminar(
-                    if (e.message.orEmpty().contains("no respondió")) {
-                        "El adaptador no contesta: se conecta por Bluetooth pero no responde"
-                    } else {
-                        "No se encontró el adaptador (¿auto apagado o lejos?)"
-                    },
-                )
+                tecnico("Error de conexión: ${e.message}${ConexionElm.causa(e)}")
+                terminar(ConexionElm.mensajeError(e))
                 false
             } catch (e: SecurityException) {
                 cerrarConexionTomada()
@@ -248,23 +240,12 @@ object Monitor {
      * cerrando y volviendo a abrir. Si directamente no se encuentra el adaptador, reintenta
      * solo con el auto conectado (si no, lo normal es que no esté).
      */
-    private fun abrirConexion(context: Context, direccion: String, inicio: Long): Conexion {
-        var ultimo: IOException? = null
-        for (intento in 1..INTENTOS_CONEXION) {
-            if (intento > 1) {
-                tecnico("Reintento de conexión $intento de $INTENTOS_CONEXION")
-                Thread.sleep(ESPERA_ENTRE_INTENTOS_MS)
-            }
-            val t = try {
-                TransporteBluetooth.conectar(context, direccion)
-            } catch (e: IOException) {
-                ultimo = e
-                val causa = e.cause?.let { " (${it.javaClass.simpleName}: ${it.message})" } ?: ""
-                tecnico("No conectó: ${e.message}$causa")
-                if (!_ajustes.value.autoConectado) throw e
-                continue
-            }
-            try {
+    private fun abrirConexion(context: Context, direccion: String, inicio: Long): Conexion =
+        ConexionElm.abrir(
+            intentos = INTENTOS_CONEXION,
+            reintentarSiNoConecta = { _ajustes.value.autoConectado },
+            conectar = { TransporteBluetooth.conectar(context, direccion) },
+            preparar = { t ->
                 tecnico("Conectado al adaptador (${t.forma}) en ${System.currentTimeMillis() - inicio} ms")
                 val restos = t.despertar()
                 if (restos.isNotEmpty()) tecnico("El adaptador mandó solo al conectarse: ${restos.take(120)}")
@@ -272,33 +253,20 @@ object Monitor {
                 val sesion = SesionElm(registrado)
                 sesion.inicializar()
                 tecnico("Adaptador: ${sesion.version.ifEmpty { "?" }}, protocolo ${sesion.protocolo ?: "?"}")
-                return Conexion(t, sesion, registrado).also { conexion = it }
-            } catch (e: IOException) {
-                // Conectó pero no contesta: se cierra y la próxima vez se prueba otra forma de conectar.
-                t.close()
-                ultimo = e
-                TransporteBluetooth.probarOtraForma()
-            } catch (e: Exception) {
-                t.close()
-                throw e
-            }
-        }
-        throw ultimo ?: IOException("No se pudo conectar con el adaptador")
-    }
+                Conexion(t, sesion, registrado).also { conexion = it }
+            },
+            probarOtraForma = { TransporteBluetooth.probarOtraForma() },
+            esperar = { Thread.sleep(ESPERA_ENTRE_INTENTOS_MS) },
+            anotar = { tecnico(it) },
+        )
 
     /**
      * La conexión que quedó abierta sigue andando. Si no, se cierra (y se abre otra).
      * Solo con [candado] tomado.
      */
     private fun sigueViva(c: Conexion): Boolean {
-        // ATI ("¿quién sos?") no cambia nada en el adaptador. Cualquier respuesta sirve: lo
-        // que importa es que conteste. (Un "AT" solo, sin comando, lo contesta con "?".)
-        val viva = try {
-            c.transporte.enviar("ATI", 2_000)
-            true
-        } catch (_: Exception) {
-            false
-        }
+        // ATI, y cualquier respuesta sirve (ver ConexionElm.responde).
+        val viva = ConexionElm.responde(c.transporte)
         if (!viva) {
             tecnico("La conexión abierta con el adaptador ya no responde")
             cerrarConexionTomada()
