@@ -267,7 +267,7 @@ object Monitor {
             try {
                 tecnico("Conectado al adaptador (${t.forma}) en ${System.currentTimeMillis() - inicio} ms")
                 val restos = t.despertar()
-                if (restos.isNotEmpty()) tecnico("Había datos pendientes en el adaptador: ${restos.take(120)}")
+                if (restos.isNotEmpty()) tecnico("El adaptador mandó solo al conectarse: ${restos.take(120)}")
                 val registrado = TransporteRegistrado(t) { tecnico(it) }
                 val sesion = SesionElm(registrado)
                 sesion.inicializar()

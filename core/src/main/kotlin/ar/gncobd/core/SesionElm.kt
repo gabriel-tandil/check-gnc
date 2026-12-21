@@ -91,7 +91,7 @@ class SesionElm(
      * @throws ObdException si la computadora del auto no responde (contacto apagado).
      */
     fun inicializar() {
-        version = transporte.enviar("ATZ", 5_000).split('\r', '\n').map { it.trim() }
+        version = transporte.enviar("ATZ", 8_000).split('\r', '\n').map { it.trim() }
             .lastOrNull { it.contains("ELM", ignoreCase = true) } ?: ""
         for (c in listOf("ATE0", "ATL0", "ATS1", "ATH0", "ATAT1", "ATSP0")) {
             transporte.enviar(c)

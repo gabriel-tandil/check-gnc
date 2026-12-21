@@ -29,13 +29,19 @@ class TransporteBluetooth private constructor(
         salida.flush()
 
         val texto = StringBuilder()
-        val limite = SystemClock.elapsedRealtime() + timeoutMs
+        var limite = SystemClock.elapsedRealtime() + timeoutMs
+        var extendido = false
         while (true) {
             if (entrada.available() > 0) {
                 val c = entrada.read()
                 if (c < 0) throw IOException("El adaptador cerró la conexión")
                 if (c == '>'.code) return texto.toString()
                 if (c != 0) texto.append(c.toChar())
+                // Buscando el protocolo puede tardar más que el tiempo pedido: se le da hasta 20 s.
+                if (!extendido && "SEARCHING" in texto) {
+                    extendido = true
+                    limite = maxOf(limite, SystemClock.elapsedRealtime() + 20_000)
+                }
             } else {
                 if (SystemClock.elapsedRealtime() > limite) {
                     val llego = texto.toString().trim().replace('\r', '|').replace('\n', '|').take(80)
@@ -49,28 +55,28 @@ class TransporteBluetooth private constructor(
     }
 
     /**
-     * Antes del primer comando: manda un espacio, que corta un monitoreo que haya quedado
-     * andando (si se cortó la conexión en medio de un ATMA, el adaptador sigue escuchando
-     * la red) y que el ELM327 ignora si está esperando un comando. No manda un Enter: eso
-     * repetiría el último comando. Devuelve lo que haya llegado, para el registro.
+     * Antes del primer comando: junta lo que el adaptador mande solo al conectarse, sin
+     * mandarle nada. Algunos adaptadores toman cualquier caracter suelto como un Enter y
+     * repiten el último comando (eso hacía antes un espacio: el adaptador nuevo contestaba
+     * "SEARCHING..." y quedaba ocupado). Si el adaptador está buscando el protocolo, espera
+     * a que termine (hasta [busquedaMs]). Devuelve lo que llegó, para el registro.
      */
-    fun despertar(esperaMs: Long = 1_000): String {
+    fun despertar(esperaMs: Long = 1_000, busquedaMs: Long = 20_000): String {
         val texto = StringBuilder()
-        while (entrada.available() > 0) texto.append(entrada.read().toChar())
-        salida.write(" ".toByteArray(Charsets.US_ASCII))
-        salida.flush()
-        val limite = SystemClock.elapsedRealtime() + esperaMs
+        val inicio = SystemClock.elapsedRealtime()
+        var limite = inicio + esperaMs
         while (SystemClock.elapsedRealtime() < limite) {
             if (entrada.available() > 0) {
                 val c = entrada.read()
                 if (c < 0) throw IOException("El adaptador cerró la conexión")
                 if (c == '>'.code) break
-                texto.append(c.toChar())
+                if (c != 0) texto.append(c.toChar())
+                if ("SEARCHING" in texto) limite = maxOf(limite, inicio + busquedaMs)
             } else {
                 Thread.sleep(10)
             }
         }
-        return texto.toString().filter { it.code != 0 }.trim()
+        return texto.toString().trim()
     }
 
     override fun monitorear(comando: String, duracionMs: Long): String {
