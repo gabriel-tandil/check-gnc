@@ -85,9 +85,22 @@ object IsoTp {
  *
  * Se usa dentro de [usar], que prepara el adaptador y lo deja como estaba.
  */
-class ConsultaDiag(private val transporte: TransporteElm) {
+class ConsultaDiag(
+    private val transporte: TransporteElm,
+    /**
+     * Si es false, no se le pone filtro de respuestas al adaptador (ATCRA): se acepta todo y
+     * la app separa la respuesta del módulo. Para adaptadores con el filtro roto.
+     */
+    private var filtrar: Boolean = true,
+) {
     private var modulo: String? = null
     private var rapidoAnda = true
+
+    /** Módulos que contestaron solo sin el filtro, en [sondear]. */
+    val contestanSinFiltro = mutableSetOf<String>()
+
+    /** IDs de todas las tramas que llegaron (de cualquier módulo), para el registro. */
+    val idsVistos = sortedSetOf<String>()
 
     fun <T> usar(bloque: ConsultaDiag.() -> T): T {
         try {
@@ -112,7 +125,8 @@ class ConsultaDiag(private val transporte: TransporteElm) {
     fun pedir(codigo: String, pedido: String, rapido: Boolean = false): RespuestaDiag {
         if (modulo != codigo) {
             transporte.enviar("ATSH $codigo")
-            transporte.enviar("ATCRA ${respuestaDe(codigo)}")
+            // "ATCRA" solo borra el filtro: llega todo.
+            transporte.enviar(if (filtrar) "ATCRA ${respuestaDe(codigo)}" else "ATCRA")
             modulo = codigo
         }
         val usarRapido = rapido && rapidoAnda
@@ -122,6 +136,7 @@ class ConsultaDiag(private val transporte: TransporteElm) {
             rapidoAnda = false
             texto = transporte.enviar(pedido, 2_000)
         }
+        MonitorCan.parsear(texto).mapTo(idsVistos) { it.id }
         var todos = IsoTp.mensajes(MonitorCan.parsear(texto).filter { it.id == respuestaDe(codigo) })
         if (todos.isNotEmpty() && todos.all { esperar(it) }) {
             // El módulo pidió tiempo (7F xx 78) y el adaptador dejó de escuchar: se repite
@@ -154,10 +169,27 @@ class ConsultaDiag(private val transporte: TransporteElm) {
     }
 
     /** Pregunta a cada módulo si está: cualquier respuesta, aunque sea negativa, cuenta. */
-    fun sondear(modulos: List<ModuloDiag> = ModulosFord.TODOS): Map<ModuloDiag, Boolean> =
-        modulos.associateWith { m ->
+    fun sondear(modulos: List<ModuloDiag> = ModulosFord.TODOS): Map<ModuloDiag, Boolean> {
+        fun contesta(m: ModuloDiag) =
             leerDid(m.codigo, 0xF190) != RespuestaDiag.Nada || pedir(m.codigo, "3E00") != RespuestaDiag.Nada
+        val r = modulos.associateWith { contesta(it) }.toMutableMap()
+        if (!filtrar) return r
+        // Los que no contestaron se prueban de nuevo sin filtro de respuestas.
+        filtrar = false
+        try {
+            for (m in modulos.filter { r[it] == false }) {
+                modulo = null
+                if (contesta(m)) {
+                    r[m] = true
+                    contestanSinFiltro += m.codigo
+                }
+            }
+        } finally {
+            filtrar = true
+            modulo = null
         }
+        return r
+    }
 
     /**
      * Prueba todos los datos de [rangos] en el módulo y devuelve los que contesta.

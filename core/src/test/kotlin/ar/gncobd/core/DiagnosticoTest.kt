@@ -106,3 +106,41 @@ class DiagnosticoTest {
         assertEquals(ReglaLuces("726/4022", 1, 0x80, 0x80), ReglaLuces.leer("726/4022:1:80:80"))
     }
 }
+
+class DiagnosticoSinFiltroTest {
+    /** Adaptador con el filtro roto: con ATCRA puesto en otro ID que no sea 7E8, no deja pasar nada. */
+    private class ElmFiltroRoto : TransporteElm {
+        var cabecera = "7DF"
+        var filtro: String? = null
+        override fun enviar(comando: String, timeoutMs: Long): String {
+            when {
+                comando.startsWith("ATSH ") -> cabecera = comando.removePrefix("ATSH ")
+                comando == "ATCRA" -> filtro = null
+                comando.startsWith("ATCRA ") -> filtro = comando.removePrefix("ATCRA ")
+            }
+            if (comando.startsWith("AT")) return "OK\r\r>"
+            val resp = when (cabecera) {
+                "7E0" -> "7E8"
+                "720" -> "728"
+                else -> return "NO DATA\r\r>"
+            }
+            if (filtro != null && filtro != "7E8") return "NO DATA\r\r>"
+            return "$resp 03 7F 22 31\r\r>"
+        }
+    }
+
+    @Test
+    fun losQueNoContestanSePruebanSinFiltro() {
+        val c = ConsultaDiag(ElmFiltroRoto())
+        val r = c.usar { sondear() }
+        assertEquals(setOf("7E0", "720"), r.filterValues { it }.keys.map { it.codigo }.toSet())
+        assertEquals(setOf("720"), c.contestanSinFiltro)
+        assertEquals(setOf("7E8", "728"), c.idsVistos.toSet())
+    }
+
+    @Test
+    fun sinFiltroDesdeElPrincipioLeeElDato() {
+        val r = ConsultaDiag(ElmFiltroRoto(), filtrar = false).usar { pedir("720", "22F190") }
+        assertEquals(RespuestaDiag.Negativa(0x31), r)
+    }
+}

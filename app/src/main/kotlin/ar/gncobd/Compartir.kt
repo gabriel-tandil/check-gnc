@@ -59,6 +59,7 @@ object Compartir {
             ex.soloPerilla.take(15).forEach { appendLine("Solo con la perilla: $it") }
             appendLine("Módulos que contestan: ${a.modulosDiag?.joinToString() ?: "no se buscó"}")
             appendLine("Prueba del adaptador: ${a.pruebaAdaptador ?: "no se hizo"}")
+            appendLine("Consultas a módulos sin filtro del adaptador: ${if (a.diagSinFiltro) "sí" else "no"}")
             appendLine("Módulos con búsqueda completa: ${a.modulosBuscados.joinToString().ifEmpty { "ninguno" }}")
             appendLine("Datos de diagnóstico (${a.datosDiag.size}): ${a.datosDiag.joinToString(" ")}")
             appendLine("(Las grabaciones completas van en el archivo exploracion.jsonl)")

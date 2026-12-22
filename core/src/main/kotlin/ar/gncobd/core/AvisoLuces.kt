@@ -67,11 +67,16 @@ class DetectorLuces(
  * Lee el estado de las luces: escuchando un momento el mensaje de la regla, o
  * preguntándole al módulo si la regla es un dato de diagnóstico ("726/4022").
  */
-class LectorLuces(private val transporte: TransporteElm, private val regla: ReglaLuces) {
+class LectorLuces(
+    private val transporte: TransporteElm,
+    private val regla: ReglaLuces,
+    /** Ver [ConsultaDiag]: false para adaptadores con el filtro de respuestas roto. */
+    private val filtrar: Boolean = true,
+) {
     /** true/false según las luces; null si no hubo respuesta. */
     fun leer(escuchaMs: Long = 400): Boolean? {
         ClaveDiag.separar(regla.id)?.let { (codigo, did) ->
-            return ConsultaDiag(transporte).usar {
+            return ConsultaDiag(transporte, filtrar).usar {
                 (leerDid(codigo, did) as? RespuestaDiag.Datos)?.let { regla.prendidas(it.bytes) }
             }
         }

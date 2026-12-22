@@ -414,7 +414,7 @@ private fun TarjetaAdaptador(
                 RadioButton(
                     selected = ajustes.direccionAdaptador == direccion,
                     onClick = {
-                        Monitor.cambiarAjustes { it.copy(direccionAdaptador = direccion, nombreAdaptador = nombre) }
+                        Monitor.cambiarAjustes { it.copy(direccionAdaptador = direccion, nombreAdaptador = nombre, diagSinFiltro = false) }
                         abierta = false
                     },
                 )

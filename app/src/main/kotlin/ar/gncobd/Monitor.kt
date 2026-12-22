@@ -303,7 +303,7 @@ object Monitor {
                 val c = conexion ?: abrirConexion(context, direccion, System.currentTimeMillis())
                 // Sin registro: cada 5 segundos llenaría el registro técnico; se anotan solo los cambios.
                 val velocidad = SesionElm(c.transporte).leerVelocidad()
-                val luces = LectorLuces(c.transporte, regla).leer()
+                val luces = LectorLuces(c.transporte, regla, !_ajustes.value.diagSinFiltro).leer()
                 val ahora = System.currentTimeMillis()
                 _vivo.value = Vivo(ahora, velocidad, luces)
                 if (luces != ultimasLuces) {
@@ -380,7 +380,7 @@ object Monitor {
             // Además de escuchar la red, se les pregunta a los módulos los datos que contestan.
             _estado.update { it.copy(mensaje = "Leyendo ${datos.size} datos de los módulos… no toques las luces") }
             // Tres lecturas separadas: así se ven las mediciones que oscilan solas.
-            val leidos = ConsultaDiag(transporte).usar {
+            val leidos = ConsultaDiag(transporte, !_ajustes.value.diagSinFiltro).usar {
                 (1..LECTURAS_DIAG).flatMap { vez ->
                     if (vez > 1) Thread.sleep(1_500)
                     leerTodos(datos)
@@ -427,10 +427,14 @@ object Monitor {
     /** Pregunta a los módulos Ford habituales si están, con consultas de diagnóstico. */
     private fun buscarModulos(transporte: TransporteElm) {
         _estado.update { it.copy(mensaje = "Preguntando a los módulos del auto…") }
-        val r = ConsultaDiag(TransporteRegistrado(transporte) { tecnico(it) }).usar { sondear() }
+        val consulta = ConsultaDiag(TransporteRegistrado(transporte) { tecnico(it) })
+        val r = consulta.usar { sondear() }
         val vivos = r.filterValues { it }.keys
+        val sinFiltro = consulta.contestanSinFiltro
         tecnico("Módulos: " + r.entries.joinToString { "${it.key}: ${if (it.value) "contesta" else "no contesta"}" })
-        cambiarAjustes { it.copy(modulosDiag = vivos.map { m -> m.codigo }) }
+        tecnico("Respuestas de: ${consulta.idsVistos.joinToString().ifEmpty { "nadie" }}")
+        if (sinFiltro.isNotEmpty()) tecnico("Contestan solo sin el filtro del adaptador: ${sinFiltro.joinToString()}")
+        cambiarAjustes { it.copy(modulosDiag = vivos.map { m -> m.codigo }, diagSinFiltro = sinFiltro.isNotEmpty()) }
         terminar(
             if (vivos.isEmpty()) {
                 "Ningún módulo contestó"
@@ -452,7 +456,7 @@ object Monitor {
             guardados = dids.size
         }
         // Sin registro de cada consulta: son miles.
-        val encontrados = ConsultaDiag(transporte).usar {
+        val encontrados = ConsultaDiag(transporte, !_ajustes.value.diagSinFiltro).usar {
             buscarDids(codigo) { hechos, total, dids ->
                 if (dids.size != guardados) guardar(dids)
                 val seg = (System.currentTimeMillis() - inicio) / 1000

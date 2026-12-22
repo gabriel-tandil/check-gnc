@@ -39,6 +39,8 @@ data class Ajustes(
     val modulosBuscados: List<String> = emptyList(),
     /** Resumen de la última "Probar el adaptador". */
     val pruebaAdaptador: String? = null,
+    /** El adaptador tiene el filtro de respuestas roto: las consultas a módulos van sin filtro. */
+    val diagSinFiltro: Boolean = false,
 ) {
     /**
      * El servicio tiene que estar revisando. Con el Bluetooth del auto elegido, solo mientras
@@ -119,6 +121,7 @@ class Almacen(context: Context) {
         datosDiag = lista(prefs.getString("datosDiag", "")),
         modulosBuscados = lista(prefs.getString("modulosBuscados", "")),
         pruebaAdaptador = prefs.getString("pruebaAdaptador", null),
+        diagSinFiltro = prefs.getBoolean("diagSinFiltro", false),
     )
 
     private fun lista(texto: String?) = texto.orEmpty().split(',').filter { it.isNotBlank() }
@@ -144,6 +147,7 @@ class Almacen(context: Context) {
             .putString("datosDiag", a.datosDiag.joinToString(","))
             .putString("modulosBuscados", a.modulosBuscados.joinToString(","))
             .putString("pruebaAdaptador", a.pruebaAdaptador)
+            .putBoolean("diagSinFiltro", a.diagSinFiltro)
             .apply()
     }
 
