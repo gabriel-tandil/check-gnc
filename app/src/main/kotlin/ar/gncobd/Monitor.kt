@@ -5,6 +5,7 @@ import android.os.PowerManager
 import ar.gncobd.core.AnalisisLuces
 import ar.gncobd.core.Candidato
 import ar.gncobd.core.ConexionElm
+import ar.gncobd.core.PruebaAdaptador
 import ar.gncobd.core.Captura
 import ar.gncobd.core.ClaveDiag
 import ar.gncobd.core.ConsultaDiag
@@ -183,6 +184,7 @@ object Monitor {
                     when {
                         grabarLuces != null -> grabar(sesion, t, grabarLuces)
                         diagnostico == BUSCAR_MODULOS -> buscarModulos(t)
+                        diagnostico == PROBAR_ADAPTADOR -> probarAdaptador(t)
                         diagnostico != null -> buscarDatos(t, diagnostico)
                         borrarTodo -> borrarManual(context, sesion)
                         else -> {
@@ -343,6 +345,28 @@ object Monitor {
 
     /** Valor de `diagnostico` en [revisar] para preguntar qué módulos contestan. */
     const val BUSCAR_MODULOS = "modulos"
+
+    /** Valor de `diagnostico` en [revisar] para averiguar qué es el adaptador y qué redes ve. */
+    const val PROBAR_ADAPTADOR = "adaptador"
+
+    /** Qué es el adaptador y si llega a la red de carrocería. Todo queda en el registro técnico. */
+    private fun probarAdaptador(transporte: TransporteElm) {
+        _estado.update { it.copy(mensaje = "Probando el adaptador…") }
+        val r = try {
+            PruebaAdaptador(transporte).probar()
+        } finally {
+            // Se cambió la configuración del adaptador: la próxima revisión lo prepara de cero.
+            cerrarConexionTomada()
+        }
+        for ((comando, respuesta) in r.respuestas) tecnico("Prueba: $comando → $respuesta")
+        r.captura?.tramas?.forEach { (id, tramas) ->
+            tecnico("Carrocería $id: " + tramas.take(3).joinToString(" / ") { t -> t.joinToString(" ") { "%02X".format(it) } })
+        }
+        val resumen = r.resumen()
+        tecnico(resumen)
+        cambiarAjustes { it.copy(pruebaAdaptador = resumen) }
+        terminar(resumen)
+    }
 
     /** Graba el tráfico de la red CAN, con la velocidad y las RPM de ese momento. */
     private fun grabar(sesion: SesionElm, transporte: TransporteElm, etiqueta: String) {

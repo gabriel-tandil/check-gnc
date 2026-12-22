@@ -699,6 +699,21 @@ private fun SeccionModulos(estado: Estado, ajustes: Ajustes, puedeConsultar: Boo
     val ctx = LocalContext.current
     val buscando = estado.revisando && estado.mensaje.startsWith("Buscando datos")
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Probar el adaptador", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Averigua qué chip tiene el adaptador y si puede escuchar la red de carrocería (la de las luces), " +
+                "que en Ford va por otras patas del conector. Los ELM327 comunes no llegan; los de chip STN " +
+                "(OBDLink, vLinker) sí. Solo le pregunta cosas al adaptador, al auto no le cambia nada. " +
+                "Hacelo con el contacto puesto.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        ajustes.pruebaAdaptador?.let { Text(it) }
+        OutlinedButton(
+            onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_PROBAR_ADAPTADOR) },
+            enabled = puedeConsultar,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Probar el adaptador") }
+
         Text("Preguntar a los módulos", style = MaterialTheme.typography.titleMedium)
         Text(
             "Además de escuchar la red, la app puede hacerle consultas de diagnóstico (solo lectura) a los módulos " +

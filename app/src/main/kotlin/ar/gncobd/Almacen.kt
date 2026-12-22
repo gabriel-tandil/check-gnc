@@ -37,6 +37,8 @@ data class Ajustes(
     val datosDiag: List<String> = emptyList(),
     /** Módulos en los que ya se terminó de buscar datos. */
     val modulosBuscados: List<String> = emptyList(),
+    /** Resumen de la última "Probar el adaptador". */
+    val pruebaAdaptador: String? = null,
 ) {
     /**
      * El servicio tiene que estar revisando. Con el Bluetooth del auto elegido, solo mientras
@@ -116,6 +118,7 @@ class Almacen(context: Context) {
         modulosDiag = prefs.getString("modulosDiag", null)?.let { lista(it) },
         datosDiag = lista(prefs.getString("datosDiag", "")),
         modulosBuscados = lista(prefs.getString("modulosBuscados", "")),
+        pruebaAdaptador = prefs.getString("pruebaAdaptador", null),
     )
 
     private fun lista(texto: String?) = texto.orEmpty().split(',').filter { it.isNotBlank() }
@@ -140,6 +143,7 @@ class Almacen(context: Context) {
             .putString("modulosDiag", a.modulosDiag?.joinToString(","))
             .putString("datosDiag", a.datosDiag.joinToString(","))
             .putString("modulosBuscados", a.modulosBuscados.joinToString(","))
+            .putString("pruebaAdaptador", a.pruebaAdaptador)
             .apply()
     }
 

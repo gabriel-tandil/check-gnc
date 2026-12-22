@@ -58,6 +58,7 @@ object Compartir {
             ex.candidatos.take(30).forEach { appendLine("Candidato: $it") }
             ex.soloPerilla.take(15).forEach { appendLine("Solo con la perilla: $it") }
             appendLine("Módulos que contestan: ${a.modulosDiag?.joinToString() ?: "no se buscó"}")
+            appendLine("Prueba del adaptador: ${a.pruebaAdaptador ?: "no se hizo"}")
             appendLine("Módulos con búsqueda completa: ${a.modulosBuscados.joinToString().ifEmpty { "ninguno" }}")
             appendLine("Datos de diagnóstico (${a.datosDiag.size}): ${a.datosDiag.joinToString(" ")}")
             appendLine("(Las grabaciones completas van en el archivo exploracion.jsonl)")

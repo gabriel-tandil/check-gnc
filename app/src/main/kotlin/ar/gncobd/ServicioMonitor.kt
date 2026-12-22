@@ -95,6 +95,10 @@ class ServicioMonitor : Service() {
                 Monitor.revisar(this, "pedida desde la app", diagnostico = Monitor.BUSCAR_MODULOS)
             }
 
+            ACCION_PROBAR_ADAPTADOR -> tarea {
+                Monitor.revisar(this, "pedida desde la app", diagnostico = Monitor.PROBAR_ADAPTADOR)
+            }
+
             ACCION_BUSCAR_DATOS -> intent.getStringExtra(EXTRA_MOTIVO)?.let { modulo ->
                 tarea { Monitor.revisar(this, "pedida desde la app", diagnostico = modulo) }
             }
@@ -246,6 +250,7 @@ class ServicioMonitor : Service() {
         const val ACCION_GRABAR_LUCES = "ar.gncobd.GRABAR_LUCES"
         /** Pregunta qué módulos contestan consultas de diagnóstico. */
         const val ACCION_BUSCAR_MODULOS = "ar.gncobd.BUSCAR_MODULOS"
+        const val ACCION_PROBAR_ADAPTADOR = "ar.gncobd.PROBAR_ADAPTADOR"
         /** Busca los datos que contesta un módulo; EXTRA_MOTIVO lleva el código ("726"). */
         const val ACCION_BUSCAR_DATOS = "ar.gncobd.BUSCAR_DATOS"
         const val ACCION_CANCELAR_BUSQUEDA = "ar.gncobd.CANCELAR_BUSQUEDA"
