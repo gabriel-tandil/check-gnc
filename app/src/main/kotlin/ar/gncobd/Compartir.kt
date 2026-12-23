@@ -49,7 +49,7 @@ object Compartir {
             appendLine()
             appendLine("== Avisos en el viaje ==")
             appendLine("Recordatorio de luces: ${if (a.avisoLuces) "desde ${a.velocidadAviso} km/h durante ${a.minutosAviso} min" else "no"}")
-            appendLine("Unidades: ${a.unidadVelocidad ?: "auto"} / ${a.unidadTemperatura ?: "auto"} → ${if (Unidades.millas(a)) "mph" else "km/h"} y ${if (Unidades.fahrenheit(a)) "°F" else "°C"}")
+            appendLine("Unidades: ${a.unidadVelocidad ?: "auto"} / ${a.unidadTemperatura ?: "auto"}, país ${Unidades.pais()} → ${if (Unidades.millas(a)) "mph" else "km/h"} y ${if (Unidades.fahrenheit(a)) "°F" else "°C"}")
             appendLine("Motor caliente: ${if (a.avisoTemperatura) "desde ${a.temperaturaMaxima} °C" else "no"}")
             appendLine()
             appendLine("== Registro técnico ==")

@@ -222,7 +222,8 @@ idiomas de la app. Para sumar un idioma, copiá uno de esos archivos con el nomb
 
 ### Unidades
 
-La velocidad y la temperatura se muestran y se dicen en las unidades del país del celular:
+La velocidad y la temperatura se muestran y se dicen en las unidades del país donde está el
+celular (el de la red celular o el de la SIM; si no hay, el del idioma del celular):
 mph en Estados Unidos, el Reino Unido y algunos países más, y °F en Estados Unidos y unos
 pocos países. En la tarjeta **Unidades** se pueden elegir a mano (km/h o mph, °C o °F).
 Por dentro la app trabaja siempre en km/h y °C, que es lo que da el auto.

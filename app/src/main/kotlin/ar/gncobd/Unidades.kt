@@ -2,6 +2,7 @@ package ar.gncobd
 
 import android.content.Context
 import android.content.res.Resources
+import android.telephony.TelephonyManager
 import kotlin.math.roundToInt
 
 /**
@@ -21,7 +22,24 @@ object Unidades {
     )
     private val PAISES_F = setOf("US", "LR", "PR", "GU", "VI", "AS", "MP", "BS", "BZ", "KY", "PW", "FM", "MH")
 
-    private fun pais() = Resources.getSystem().configuration.locales[0].country.uppercase()
+    private var app: Context? = null
+
+    fun iniciar(context: Context) {
+        app = context.applicationContext
+    }
+
+    /**
+     * El país donde está el celular: el de la red celular, si no el de la SIM, y si no el del
+     * idioma del celular. El del idioma solo, no alcanza: en muchos países se usa el celular en
+     * "Español (Estados Unidos)" o "English (United States)" sin estar en Estados Unidos.
+     */
+    fun pais(): String {
+        val tel = app?.getSystemService(TelephonyManager::class.java)
+        val red = runCatching { tel?.networkCountryIso }.getOrNull()
+        val sim = runCatching { tel?.simCountryIso }.getOrNull()
+        return listOf(red, sim, Resources.getSystem().configuration.locales[0].country)
+            .firstOrNull { !it.isNullOrBlank() }.orEmpty().uppercase()
+    }
 
     fun millas(a: Ajustes) = (a.unidadVelocidad ?: if (pais() in PAISES_MPH) MPH else KMH) == MPH
     fun fahrenheit(a: Ajustes) = (a.unidadTemperatura ?: if (pais() in PAISES_F) F else C) == F

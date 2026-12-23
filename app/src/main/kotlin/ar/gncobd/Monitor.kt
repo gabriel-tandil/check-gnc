@@ -86,6 +86,7 @@ object Monitor {
     fun iniciar(context: Context) {
         if (::almacen.isInitialized) return
         app = context.applicationContext
+        Unidades.iniciar(app)
         almacen = Almacen(app)
         _estado.update { it.copy(mensaje = t(R.string.estado_sin_revisar)) }
         _ajustes.value = almacen.leerAjustes()
