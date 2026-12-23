@@ -9,7 +9,8 @@ AutoName: CNG Check
 
 RepoType: git
 Repo: https://github.com/gabriel-tandil/check-gnc.git
-Binaries: https://github.com/gabriel-tandil/check-gnc/releases/download/v%v/check-gnc-%v.apk
+Binaries: 
+  https://github.com/gabriel-tandil/check-gnc/releases/download/v%v/check-gnc-%v.apk
 
 Builds:
   - versionName: '0.32'
