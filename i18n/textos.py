@@ -145,7 +145,7 @@ T = [
 ("servicio_ultimo", "Esperando la conexión con el auto. Último: %1$s", "Waiting for the connection with the car. Last: %1$s"),
 ("notif_ultimo_borrado", "Último borrado del GNC: %1$s, %2$s", "Last CNG clear: %1$s, %2$s"),
 # Voz
-("voz_luces", "Por favor, encender las luces", "Please turn on the headlights"),
+("voz_luces", "Por favor, encendé las luces", "Please turn on the headlights"),
 ("voz_motor", "Atención. La temperatura del motor está en %1$s. Si sigue subiendo, pará en un lugar seguro y revisá el líquido refrigerante.", "Warning. The engine temperature is %1$s. If it keeps rising, stop in a safe place and check the coolant."),
 ("voz_motor_repito", "Repito. La temperatura del motor está en %1$s.", "Again. The engine temperature is %1$s."),
 ("voz_falla_una", "Atención. El auto tiene una falla que no es del GNC.", "Warning. The car has a fault that is not from the CNG system."),

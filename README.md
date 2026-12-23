@@ -198,7 +198,7 @@ se configuran en la tarjeta **Avisos en el viaje** y suenan con la voz aunque el
 esté en silencio o en No molestar.
 
 - **Recordatorio de luces:** si vas a **80 km/h** o más durante **1 minuto** seguido, dice
-  **"Por favor, encender las luces"**. No sabe si ya están prendidas: el dato de las luces
+  **"Por favor, encendé las luces"**. No sabe si ya están prendidas: el dato de las luces
   viaja por la red de carrocería, a la que un ELM327 común no llega. Avisa **una sola vez
   por viaje**: frenar y volver a acelerar no lo repite. Un viaje nuevo empieza al apagar el
   motor y volver a prenderlo (RPM en 0 o el auto sin contestar en dos lecturas seguidas), o

@@ -143,7 +143,7 @@
     <string name="servicio_esperando">Esperando la conexión con el auto</string>
     <string name="servicio_ultimo">Esperando la conexión con el auto. Último: %1$s</string>
     <string name="notif_ultimo_borrado">Último borrado del GNC: %1$s, %2$s</string>
-    <string name="voz_luces">Por favor, encender las luces</string>
+    <string name="voz_luces">Por favor, encendé las luces</string>
     <string name="voz_motor">Atención. La temperatura del motor está en %1$s. Si sigue subiendo, pará en un lugar seguro y revisá el líquido refrigerante.</string>
     <string name="voz_motor_repito">Repito. La temperatura del motor está en %1$s.</string>
     <string name="voz_falla_una">Atención. El auto tiene una falla que no es del GNC.</string>
