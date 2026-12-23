@@ -164,3 +164,8 @@ para detectar el protocolo y `ATDPN` para saber cuál es. En cada revisión:
 
 La lectura entiende respuestas CAN de un cuadro y de varios cuadros, respuestas de
 varias ECU y los protocolos anteriores a CAN.
+
+## Licencia
+
+GPL versión 3 o posterior: ver [LICENSE](LICENSE). Las bibliotecas que usa (AndroidX,
+Jetpack Compose, Kotlin y kotlinx.coroutines) son Apache 2.0, compatible con la GPL 3.
