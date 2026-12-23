@@ -173,6 +173,8 @@ private fun Pantalla() {
 
             item { TarjetaIdioma() }
 
+            item { TarjetaUnidades(ajustes) }
+
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.historial), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -253,9 +255,9 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
                     stringResource(
                         R.string.en_vivo,
                         listOfNotNull(
-                            v.velocidad?.let { stringResource(R.string.vivo_velocidad, it) } ?: stringResource(R.string.vivo_sin_velocidad),
+                            v.velocidad?.let { stringResource(R.string.vivo_velocidad, Unidades.textoVelocidad(ctx, it, ajustes)) } ?: stringResource(R.string.vivo_sin_velocidad),
                             v.rpm?.let { stringResource(R.string.vivo_rpm, it) } ?: stringResource(R.string.vivo_sin_rpm),
-                            v.temperatura?.let { stringResource(R.string.vivo_motor, it) },
+                            v.temperatura?.let { stringResource(R.string.vivo_motor, Unidades.textoTemperatura(ctx, it, ajustes)) },
                         ).joinToString(" · "),
                     ),
                     fontWeight = FontWeight.SemiBold,
@@ -496,8 +498,8 @@ private fun TarjetaViaje(ajustes: Ajustes) {
     val ctx = LocalContext.current
     var abierta by rememberSaveable { mutableStateOf(false) }
     val resumen = listOf(
-        if (ajustes.avisoLuces) stringResource(R.string.viaje_luces_si, ajustes.velocidadAviso) else stringResource(R.string.viaje_luces_no),
-        if (ajustes.avisoTemperatura) stringResource(R.string.viaje_motor_si, ajustes.temperaturaMaxima) else stringResource(R.string.viaje_motor_no),
+        if (ajustes.avisoLuces) stringResource(R.string.viaje_luces_si, Unidades.textoVelocidad(ctx, ajustes.velocidadAviso, ajustes)) else stringResource(R.string.viaje_luces_no),
+        if (ajustes.avisoTemperatura) stringResource(R.string.viaje_motor_si, Unidades.textoTemperatura(ctx, ajustes.temperaturaMaxima, ajustes)) else stringResource(R.string.viaje_motor_no),
     ).joinToString(" · ")
     TarjetaPlegable(stringResource(R.string.viaje_titulo), resumen, abierta, { abierta = !abierta }) {
         Text(
@@ -523,8 +525,13 @@ private fun TarjetaViaje(ajustes: Ajustes) {
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CampoNumero(stringResource(R.string.campo_desde_kmh), ajustes.velocidadAviso, 10..250, Modifier.weight(1f)) { v ->
-                Monitor.cambiarAjustes { it.copy(velocidadAviso = v) }
+            CampoNumero(
+                stringResource(R.string.campo_desde_kmh, Unidades.nombreVelocidad(ctx, ajustes)),
+                Unidades.velocidad(ajustes.velocidadAviso, ajustes),
+                Unidades.rangoVelocidad(10..250, ajustes),
+                Modifier.weight(1f),
+            ) { v ->
+                Monitor.cambiarAjustes { it.copy(velocidadAviso = Unidades.aKmh(v, it)) }
             }
             CampoNumero(stringResource(R.string.campo_durante_min), ajustes.minutosAviso, 0..60, Modifier.weight(1f)) { v ->
                 Monitor.cambiarAjustes { it.copy(minutosAviso = v) }
@@ -549,8 +556,13 @@ private fun TarjetaViaje(ajustes: Ajustes) {
                 },
             )
         }
-        CampoNumero(stringResource(R.string.campo_desde_c), ajustes.temperaturaMaxima, 80..130, Modifier.fillMaxWidth()) { v ->
-            Monitor.cambiarAjustes { it.copy(temperaturaMaxima = v) }
+        CampoNumero(
+            stringResource(R.string.campo_desde_c, Unidades.nombreTemperatura(ctx, ajustes)),
+            Unidades.temperatura(ajustes.temperaturaMaxima, ajustes),
+            Unidades.rangoTemperatura(80..130, ajustes),
+            Modifier.fillMaxWidth(),
+        ) { v ->
+            Monitor.cambiarAjustes { it.copy(temperaturaMaxima = Unidades.aCelsius(v, it)) }
         }
         OutlinedButton(onClick = { Voz.decir(ctx, Frases.motor(ctx, ajustes.temperaturaMaxima)) }) {
             Text(stringResource(R.string.probar_voz))
@@ -717,6 +729,40 @@ private fun TarjetaIdioma() {
                 RadioButton(selected = elegido == etiqueta, onClick = { cambiarIdioma(ctx, etiqueta) })
                 Text(nombre)
             }
+        }
+    }
+}
+
+/** Unidades de velocidad y temperatura: automáticas (según el país) o elegidas. */
+@Composable
+private fun TarjetaUnidades(ajustes: Ajustes) {
+    val ctx = LocalContext.current
+    var abierta by rememberSaveable { mutableStateOf(false) }
+    val resumen = Unidades.nombreVelocidad(ctx, ajustes) + " · " + Unidades.nombreTemperatura(ctx, ajustes)
+    TarjetaPlegable(stringResource(R.string.unidades_titulo), resumen, abierta, { abierta = !abierta }) {
+        Text(stringResource(R.string.unidad_velocidad), style = MaterialTheme.typography.titleSmall)
+        OpcionesUnidad(
+            ajustes.unidadVelocidad,
+            listOf(Unidades.KMH to stringResource(R.string.u_kmh), Unidades.MPH to stringResource(R.string.u_mph)),
+        ) { u -> Monitor.cambiarAjustes { it.copy(unidadVelocidad = u) } }
+        Text(stringResource(R.string.unidad_temperatura), style = MaterialTheme.typography.titleSmall)
+        OpcionesUnidad(
+            ajustes.unidadTemperatura,
+            listOf(Unidades.C to stringResource(R.string.u_c), Unidades.F to stringResource(R.string.u_f)),
+        ) { u -> Monitor.cambiarAjustes { it.copy(unidadTemperatura = u) } }
+    }
+}
+
+@Composable
+private fun OpcionesUnidad(elegida: String?, opciones: List<Pair<String, String>>, elegir: (String?) -> Unit) {
+    val todas = listOf<Pair<String?, String>>(null to stringResource(R.string.unidad_auto)) + opciones
+    for ((u, nombre) in todas) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clickable { elegir(u) },
+        ) {
+            RadioButton(selected = elegida == u, onClick = { elegir(u) })
+            Text(nombre)
         }
     }
 }

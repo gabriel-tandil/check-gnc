@@ -284,14 +284,14 @@ object Monitor {
         when (aviso) {
             is AvisoViaje.Luces -> {
                 tecnico("Recordatorio de luces: ${aviso.velocidad} km/h")
-                registrar(TipoEvento.LUCES, emptyList(), t(R.string.evento_luces_texto, aviso.velocidad))
+                registrar(TipoEvento.LUCES, emptyList(), t(R.string.evento_luces_texto, Unidades.textoVelocidad(app, aviso.velocidad)))
                 Voz.decir(context, Frases.luces(context))
                 Notificaciones.luces(context, aviso.velocidad)
             }
 
             is AvisoViaje.Temperatura -> {
                 tecnico("Aviso de temperatura: ${aviso.grados} °C")
-                registrar(TipoEvento.TEMPERATURA, emptyList(), t(R.string.evento_motor_texto, aviso.grados))
+                registrar(TipoEvento.TEMPERATURA, emptyList(), t(R.string.evento_motor_texto, Unidades.textoTemperatura(app, aviso.grados)))
                 Voz.decir(context, Frases.motor(context, aviso.grados))
                 Notificaciones.temperatura(context, aviso.grados)
             }

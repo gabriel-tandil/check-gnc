@@ -11,3 +11,4 @@ captures/
 *.jks
 *.keystore
 app/firma/
+__pycache__/

@@ -97,7 +97,7 @@ object Notificaciones {
         NotificationCompat.Builder(context, CANAL_LUCES)
             .setSmallIcon(R.drawable.ic_notif)
             .setContentTitle(Idioma.texto(context, R.string.notif_luces_titulo))
-            .setContentText(Idioma.texto(context, R.string.notif_luces_texto, velocidad))
+            .setContentText(Idioma.texto(context, R.string.notif_luces_texto, Unidades.textoVelocidad(context, velocidad)))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setTimeoutAfter(120_000)
@@ -109,11 +109,11 @@ object Notificaciones {
         context, ID_TEMPERATURA,
         NotificationCompat.Builder(context, CANAL_FALLAS)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle(Idioma.texto(context, R.string.notif_motor_titulo, grados))
+            .setContentTitle(Idioma.texto(context, R.string.notif_motor_titulo, Unidades.textoTemperatura(context, grados)))
             .setContentText(Idioma.texto(context, R.string.notif_motor_texto))
             .setStyle(
                 NotificationCompat.BigTextStyle()
-                    .bigText(Idioma.texto(context, R.string.notif_motor_largo, grados)),
+                    .bigText(Idioma.texto(context, R.string.notif_motor_largo, Unidades.textoTemperatura(context, grados))),
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)

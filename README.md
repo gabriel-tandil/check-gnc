@@ -1,4 +1,72 @@
-# Check GNC
+# Check GNC (CNG Check)
+
+[English](#english) · [Español](#español)
+
+## English
+
+Android app that connects over Bluetooth to an **ELM327** OBD-II adapter and handles the
+Check Engine light that a CNG (natural gas) conversion kit turns on.
+
+- If the **only** fault present is the known CNG one, it clears it and the light turns off.
+  Every clear is logged in the history.
+- If **any other** fault shows up, it alerts you (by voice and with a notification) and
+  **clears nothing**, so the light keeps working as a warning.
+- **Starts by itself when you get in the car:** when the phone connects to the car's
+  Bluetooth (for example, the radio), it checks every 2, 5, 10 or 15 minutes, and stops when
+  it disconnects. It also has an always-on mode and a "Check now" button.
+- **While driving** it reads speed, RPM and coolant temperature every 5 seconds: it reminds
+  you once per trip to turn on the headlights after driving fast for a while, and warns you
+  by voice if the engine gets too hot.
+
+Built for a 2014 Ford EcoSport 2.0 (OBD-II over CAN), but it works with any OBD-II car.
+
+### Why a single fault can't be cleared
+
+OBD-II has a single clear command (mode 04), and it clears **all** codes at once. So the
+app only clears when every active or pending code has been marked as "CNG". The first time
+the CNG code shows up, the app reports it as unknown: tap **"It's CNG"** and from then on it
+is cleared automatically. With CNG kits the usual codes are **P0171 / P0174** (lean mixture)
+or **P0300–P0304** (misfires). If you decide an unknown fault doesn't matter, there is a
+"Clear everything anyway…" button, which asks for confirmation.
+
+### Use
+
+1. Plug the ELM327 into the OBD port under the steering wheel and pair it in the phone's
+   Bluetooth settings (PIN is usually 1234 or 0000).
+2. Open the app, allow "nearby devices" and notifications, and choose the adapter.
+3. With the ignition on, tap **Check now**.
+4. Under **Start with the car**, choose the car's Bluetooth. From then on the app starts
+   checking every time the phone connects to it, even if the app is closed.
+
+Things to keep in mind: every clear resets the readiness monitors (turn monitoring off a few
+days before an emissions inspection), some cars refuse to clear with the engine running, and
+many ELM327 adapters keep drawing power with the car off.
+
+### Languages and units
+
+The app uses the phone's language if it has it (English otherwise), and it can be changed in
+the **Language** card. Languages: Spanish, English, Portuguese, Italian, Russian, Ukrainian,
+Persian, Arabic, Urdu, Hindi, Bengali, Thai, Chinese, Uzbek and Armenian, the languages of the
+countries with the most CNG cars. Each uses the local name for CNG (GNV, metano, ГБО, NGV…).
+The translations have not been reviewed by native speakers yet: corrections are welcome in
+`i18n/idiomas/<language>.py` (then run `python3 i18n/generar.py app/src/main/res`).
+
+Speed and temperature follow the phone's country (mph and °F where they are used), and can
+be chosen by hand in the **Units** card.
+
+### Build
+
+Every push to `main` builds the APK and publishes it in the **"ultima"** release
+(`check-gnc.apk`). Locally, with the Android SDK: `./gradlew :core:test` and
+`./gradlew :app:assembleDebug`. The core (ELM327 protocol, code decoding and the clearing
+rule) is plain Kotlin and can be tested without the SDK: `./gradlew -PsoloCore :core:test`.
+The code and its comments are in Spanish.
+
+### License
+
+GPL version 3 or later: see [LICENSE](LICENSE).
+
+## Español
 
 App Android que se conecta por Bluetooth a un adaptador OBD-II **ELM327** y controla
 el Check Engine que prende el equipo de GNC.
@@ -14,7 +82,7 @@ el Check Engine que prende el equipo de GNC.
 Pensada para un Ford EcoSport 2014 2.0, que usa OBD-II por CAN, pero sirve para
 cualquier auto con OBD-II.
 
-## Por qué no se borra una falla sola
+### Por qué no se borra una falla sola
 
 OBD-II tiene un único comando de borrado (modo 04) y ese comando borra **todos** los
 códigos a la vez. Por eso la regla es:
@@ -34,7 +102,7 @@ y la falla quedaría tapada.
 Si después de revisarla decidís que la falla desconocida no importa, la pantalla tiene
 un botón "Borrar todo igual…", que pide confirmación.
 
-## Cómo aprende cuál es el código del GNC
+### Cómo aprende cuál es el código del GNC
 
 No hace falta saberlo de antemano. La primera vez que aparezca, la app lo muestra como
 falla desconocida: tocás **"Es del GNC"** y se borra en ese momento. De ahí en adelante
@@ -44,7 +112,7 @@ También se pueden escribir los códigos a mano o quitarlos de la lista.
 Con GNC lo más común es **P0171 / P0174** (mezcla pobre) o **P0300–P0304** (fallos de
 encendido).
 
-## Uso
+### Uso
 
 1. Enchufá el ELM327 en el conector OBD, debajo del volante.
 2. Emparejalo desde los ajustes de Bluetooth del celular. El PIN suele ser 1234 o 0000.
@@ -65,7 +133,7 @@ Con el contacto apagado, el adaptador suele seguir con corriente pero la computa
 del auto no contesta. La app lo muestra como "El auto no responde" y vuelve a probar
 en el siguiente ciclo.
 
-## A tener en cuenta
+### A tener en cuenta
 
 - **Monitores de preparación (readiness):** cada borrado los reinicia. Algunas
   verificaciones técnicas los revisan, así que conviene apagar el monitoreo unos días
@@ -79,7 +147,7 @@ en el siguiente ciclo.
 - **Ahorro de batería del celular:** si Android cierra el servicio, excluí la app de la
   optimización de batería (Ajustes → Apps → Check GNC → Batería → Sin restricciones).
 
-## Segundo plano y avisos
+### Segundo plano y avisos
 
 - **Mantener activa siempre** (activada de fábrica): la app arranca al prender el celular
   y queda esperando la conexión con el auto, con una notificación fija "Check GNC
@@ -95,7 +163,7 @@ en el siguiente ciclo.
   molestar en "Silencio total" ni las alarmas suenan.
 - **Borrados del GNC:** notificación normal, que respeta el volumen y el modo del celular.
 
-## Avisos en el viaje
+### Avisos en el viaje
 
 Mientras el celular está conectado al auto (o con el monitoreo siempre activo), la app lee
 cada 5 segundos la velocidad, las RPM y la temperatura del líquido refrigerante. Los avisos
@@ -112,7 +180,7 @@ esté en silencio o en No molestar.
   notificación, diciendo la temperatura. Mientras siga arriba, repite cada 5 minutos; si
   baja 5 grados y vuelve a subir, avisa enseguida.
 
-## Idiomas
+### Idiomas
 
 La app elige sola el idioma del celular, si lo tiene (si no, usa inglés), y se puede
 cambiar en la tarjeta **Idioma**. Los avisos hablados usan ese mismo idioma, si el motor
@@ -130,14 +198,21 @@ Los textos en español e inglés están en `i18n/textos.py`; los demás idiomas,
 los `strings.xml` de cada idioma, la tabla de descripciones de los códigos y la lista de
 idiomas de la app. Para sumar un idioma, copiá uno de esos archivos con el nombre del nuevo.
 
-## Compartir el registro
+### Unidades
+
+La velocidad y la temperatura se muestran y se dicen en las unidades del país del celular:
+mph en Estados Unidos, el Reino Unido y algunos países más, y °F en Estados Unidos y unos
+pocos países. En la tarjeta **Unidades** se pueden elegir a mano (km/h o mph, °C o °F).
+Por dentro la app trabaja siempre en km/h y °C, que es lo que da el auto.
+
+### Compartir el registro
 
 En **Historial → Compartir** se genera un `.txt` con los ajustes, el estado, el historial
 y el registro técnico, y se puede mandar por WhatsApp, mail, etc. El registro técnico
 anota cada conexión: los avisos del Bluetooth del auto, los comandos enviados al ELM327
 con su respuesta y lo que tardaron, los reintentos y los errores.
 
-## Estructura
+### Estructura
 
 ```
 core/   Kotlin puro, sin Android: protocolo ELM327, decodificación de códigos y la
@@ -148,7 +223,7 @@ app/    App Android (Jetpack Compose): Bluetooth, servicio en segundo plano,
         notificaciones, historial y pantalla.
 ```
 
-## Compilar
+### Compilar
 
 - **Desde GitHub:** cada push a `main` compila el APK y lo publica en la release
   **"ultima"** (`check-gnc.apk`). Para instalarlo hay que permitir "instalar apps
@@ -170,7 +245,7 @@ app/    App Android (Jetpack Compose): Bluetooth, servicio en segundo plano,
 
   Sin SDK de Android se puede probar solo el núcleo: `./gradlew -PsoloCore :core:test`.
 
-## Detalle del protocolo
+### Detalle del protocolo
 
 Inicialización: `ATZ`, `ATE0`, `ATL0`, `ATS1`, `ATH0`, `ATAT1`, `ATSP0`, después `0100`
 para detectar el protocolo y `ATDPN` para saber cuál es. En cada revisión:
@@ -182,7 +257,7 @@ para detectar el protocolo y `ATDPN` para saber cuál es. En cada revisión:
 La lectura entiende respuestas CAN de un cuadro y de varios cuadros, respuestas de
 varias ECU y los protocolos anteriores a CAN.
 
-## Licencia
+### Licencia
 
 GPL versión 3 o posterior: ver [LICENSE](LICENSE). Las bibliotecas que usa (AndroidX,
 Jetpack Compose, Kotlin y kotlinx.coroutines) son Apache 2.0, compatible con la GPL 3.

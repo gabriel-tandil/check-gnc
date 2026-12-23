@@ -45,7 +45,7 @@ def revisar(nombre, textos, dtc):
     sobran = [k for k in textos if k not in EN]
     assert not faltan and not sobran, (nombre, faltan, sobran)
     for k in CLAVES:
-        assert sorted(FORMATO.findall(textos[k])) == sorted(FORMATO.findall(EN[k])), (nombre, k)
+        assert sorted(FORMATO.findall(textos[k])) == sorted(FORMATO.findall(EN[k])), (nombre, k, textos[k])
         assert textos[k].strip(), (nombre, k)
     assert set(dtc) == set(DTC_EN), (nombre, set(DTC_EN) ^ set(dtc))
 

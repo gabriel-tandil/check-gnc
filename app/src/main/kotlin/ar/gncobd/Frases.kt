@@ -9,7 +9,9 @@ object Frases {
     fun luces(context: Context) = Idioma.texto(context, R.string.voz_luces)
 
     fun motor(context: Context, grados: Int) =
-        Idioma.texto(context, R.string.voz_motor, grados) + " " + Idioma.texto(context, R.string.voz_motor_repito, grados)
+        Unidades.vozTemperatura(context, grados).let {
+            Idioma.texto(context, R.string.voz_motor, it) + " " + Idioma.texto(context, R.string.voz_motor_repito, it)
+        }
 
     fun fallas(context: Context, codigos: List<String>, pendientes: Collection<String> = emptyList()): String {
         fun t(id: Int) = Idioma.texto(context, id)

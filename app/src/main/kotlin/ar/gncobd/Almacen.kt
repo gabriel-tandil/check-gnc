@@ -31,6 +31,9 @@ data class Ajustes(
     /** Aviso hablado si el motor pasa de [temperaturaMaxima] °C. */
     val avisoTemperatura: Boolean = true,
     val temperaturaMaxima: Int = 110,
+    /** Unidades para mostrar y decir (null: las del país del celular). Ver [Unidades]. */
+    val unidadVelocidad: String? = null,
+    val unidadTemperatura: String? = null,
 ) {
     /**
      * El servicio tiene que estar revisando. Con el Bluetooth del auto elegido, solo mientras
@@ -83,6 +86,8 @@ class Almacen(context: Context) {
         minutosAviso = prefs.getInt("minutosAviso", 1),
         avisoTemperatura = prefs.getBoolean("avisoTemperatura", true),
         temperaturaMaxima = prefs.getInt("temperaturaMaxima", 110),
+        unidadVelocidad = prefs.getString("unidadVelocidad", null),
+        unidadTemperatura = prefs.getString("unidadTemperatura", null),
     )
 
     fun guardarAjustes(a: Ajustes) {
@@ -102,6 +107,8 @@ class Almacen(context: Context) {
             .putInt("minutosAviso", a.minutosAviso)
             .putBoolean("avisoTemperatura", a.avisoTemperatura)
             .putInt("temperaturaMaxima", a.temperaturaMaxima)
+            .putString("unidadVelocidad", a.unidadVelocidad)
+            .putString("unidadTemperatura", a.unidadTemperatura)
             .apply()
     }
 
