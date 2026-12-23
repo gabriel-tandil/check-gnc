@@ -12,9 +12,13 @@ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
 adb root > /dev/null; sleep 5; adb wait-for-device
 adb shell locksettings set-disabled true > /dev/null 2>&1 || true
 adb install -r "$APK"
-for p in android.permission.POST_NOTIFICATIONS android.permission.BLUETOOTH_CONNECT; do
-  adb shell pm grant $PAQ $p || true
-done
+# Los permisos se dan de nuevo después de cada cambio de idioma: el reinicio de la interfaz
+# puede perder los que todavía no se guardaron.
+permisos() {
+  for p in android.permission.POST_NOTIFICATIONS android.permission.BLUETOOTH_CONNECT; do
+    adb shell pm grant $PAQ $p || true
+  done
+}
 # Animaciones y barra de estado prolija (batería y señal fijas). Se repite después de cada
 # cambio de idioma del sistema, que reinicia la interfaz.
 prepararPantalla() {
@@ -55,6 +59,7 @@ for par in en-US:en:en-US es:es:es-AR pt-BR:pt:pt-BR it:it:it-IT ru:ru:ru-RU uk:
            ur:ur:ur-PK hi:hi:hi-IN bn:bn:bn-BD th:th:th-TH zh-CN:zh:zh-CN uz:uz:uz-UZ hy:hy:hy-AM; do
   IFS=: read -r carpeta idioma sistema <<< "$par"
   idiomaSistema "$sistema"
+  permisos
   dir="$SALIDA/$carpeta/images/phoneScreenshots"; mkdir -p "$dir"
   adb shell am force-stop $PAQ
   adb shell cmd notification cancel_all $PAQ 2>/dev/null || adb shell service call notification 1 > /dev/null || true
