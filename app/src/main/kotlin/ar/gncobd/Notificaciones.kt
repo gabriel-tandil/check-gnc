@@ -97,8 +97,12 @@ object Notificaciones {
         )
     }
 
-    fun fallaDesconocida(context: Context, codigos: List<String>) {
-        val detalle = codigos.joinToString("\n") { Monitor.conDescripcion(it) }
+    /** @param pendientes las que todavía no prendieron la luz: se marcan como tales. */
+    fun fallaDesconocida(context: Context, codigos: List<String>, pendientes: Collection<String> = emptyList()) {
+        val detalle = codigos.joinToString("\n") {
+            val c = Monitor.conDescripcion(it)
+            if (it in pendientes) Idioma.texto(context, R.string.pendiente_sin_luz, c) else c
+        }
         mostrar(
             context, ID_FALLA,
             NotificationCompat.Builder(context, CANAL_FALLAS)

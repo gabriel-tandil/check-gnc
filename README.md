@@ -120,7 +120,9 @@ Los *pendientes* son códigos que la computadora detectó pero todavía no confi
 Ford suele confirmar una falla y prender la luz recién en el segundo viaje en que la
 detecta. Si el pendiente es del GNC, borrarlo evita que la luz llegue a prenderse. Si es
 desconocido, no se borra: borrarlo en cada viaje haría que nunca llegue a prender la luz
-y la falla quedaría tapada.
+y la falla quedaría tapada. Un
+pendiente desconocido se avisa solo con una notificación; el aviso hablado sale recién
+cuando la falla se confirma y prende la luz.
 
 Si después de revisarla decidís que la falla desconocida no importa, la pantalla tiene
 un botón "Borrar todo igual…", que pide confirmación.

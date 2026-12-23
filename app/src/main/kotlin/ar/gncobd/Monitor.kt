@@ -106,6 +106,7 @@ object Monitor {
         // Si era una de las desconocidas, deja de serlo.
         _estado.update { it.copy(desconocidas = it.desconocidas - codigo) }
         almacen.ultimasDesconocidas = almacen.ultimasDesconocidas - codigo
+        almacen.ultimasConfirmadas = almacen.ultimasConfirmadas - codigo
         registrar(TipoEvento.INFO, listOf(codigo), t(R.string.marcado_gnc))
     }
 
@@ -307,11 +308,13 @@ object Monitor {
         when (val d = r.decision) {
             is Decision.SinFallas -> {
                 almacen.ultimasDesconocidas = emptySet()
+                almacen.ultimasConfirmadas = emptySet()
                 terminar(t(R.string.sin_fallas), r.confirmados, r.pendientes, emptyList())
             }
 
             is Decision.BorrarConocidas -> {
                 almacen.ultimasDesconocidas = emptySet()
+                almacen.ultimasConfirmadas = emptySet()
                 when {
                     r.borrado && r.despuesDeBorrar.isEmpty() -> {
                         val txt = if (r.confirmados.isEmpty()) {
@@ -341,18 +344,25 @@ object Monitor {
 
             is Decision.HayDesconocidas -> {
                 val nuevas = d.desconocidas.toSet()
-                if (nuevas != almacen.ultimasDesconocidas) {
+                // Las que ya prenden la luz. Las pendientes solo van en la notificación: la voz
+                // avisa recién cuando la falla prende el Check Engine.
+                val confirmadas = nuevas - d.soloPendientes.toSet()
+                val confirmadasNuevas = confirmadas - almacen.ultimasConfirmadas
+                if (nuevas != almacen.ultimasDesconocidas || confirmadasNuevas.isNotEmpty()) {
                     almacen.ultimasDesconocidas = nuevas
                     val txt = t(R.string.no_se_borro_detalle, d.desconocidas.joinToString("; ") {
                         if (it in d.soloPendientes) t(R.string.pendiente_sin_luz, conDescripcion(it)) else conDescripcion(it)
                     })
                     registrar(TipoEvento.FALLA_NUEVA, (r.confirmados + r.pendientes).distinct(), txt)
-                    Notificaciones.fallaDesconocida(context, d.desconocidas)
-                    if (_ajustes.value.alarmaDesconocidas) {
-                        tecnico("Aviso hablado por falla desconocida")
-                        Voz.decir(context, Frases.fallas(context, d.desconocidas, d.soloPendientes))
+                    Notificaciones.fallaDesconocida(context, d.desconocidas, d.soloPendientes)
+                    if (confirmadasNuevas.isEmpty()) {
+                        tecnico("Falla desconocida solo pendiente: notificación sin aviso hablado")
+                    } else if (_ajustes.value.alarmaDesconocidas) {
+                        tecnico("Aviso hablado por falla desconocida: ${confirmadas.joinToString()}")
+                        Voz.decir(context, Frases.fallas(context, confirmadas.sorted()))
                     }
                 }
+                almacen.ultimasConfirmadas = confirmadas
                 terminar(
                     t(R.string.falla_desconocida_estado, d.desconocidas.joinToString()),
                     r.confirmados, r.pendientes, d.desconocidas,
@@ -366,6 +376,7 @@ object Monitor {
         val (aceptado, despues) = sesion.borrarYVerificar()
         if (aceptado && despues.isEmpty()) {
             almacen.ultimasDesconocidas = emptySet()
+            almacen.ultimasConfirmadas = emptySet()
             registrar(TipoEvento.BORRADO_MANUAL, antes, t(R.string.borrado_desde_app))
             terminar(t(R.string.se_borraron_todos), emptyList(), emptyList(), emptyList())
         } else {

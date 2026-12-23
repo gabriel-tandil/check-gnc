@@ -117,6 +117,11 @@ class Almacen(context: Context) {
         get() = prefs.getStringSet("ultimasDesconocidas", emptySet())!!.toSet()
         set(v) = prefs.edit().putStringSet("ultimasDesconocidas", v.toSet()).apply()
 
+    /** De esas, las que ya prendían la luz: para avisar con la voz cuando una pendiente se confirma. */
+    var ultimasConfirmadas: Set<String>
+        get() = prefs.getStringSet("ultimasConfirmadas", emptySet())!!.toSet()
+        set(v) = prefs.edit().putStringSet("ultimasConfirmadas", v.toSet()).apply()
+
     @Synchronized
     fun leerHistorial(): List<Evento> {
         if (!archivo.exists()) return emptyList()
