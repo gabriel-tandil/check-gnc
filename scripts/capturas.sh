@@ -9,19 +9,37 @@ sleep 45
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put secure anr_show_background 0
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
+adb root > /dev/null; sleep 5; adb wait-for-device
+adb shell locksettings set-disabled true > /dev/null 2>&1 || true
 adb install -r "$APK"
 for p in android.permission.POST_NOTIFICATIONS android.permission.BLUETOOTH_CONNECT; do
   adb shell pm grant $PAQ $p || true
 done
-adb shell settings put global window_animation_scale 0
-adb shell settings put global transition_animation_scale 0
-adb shell settings put global animator_duration_scale 0
-# Barra de estado prolija (batería y señal fijas).
-adb shell settings put global sysui_demo_allowed 1
-adb shell am broadcast -a com.android.systemui.demo -e command enter
-adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 90 -e plugged false
-adb shell am broadcast -a com.android.systemui.demo -e command network -e mobile show -e level 4 -e datatype none
-adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+# Animaciones y barra de estado prolija (batería y señal fijas). Se repite después de cada
+# cambio de idioma del sistema, que reinicia la interfaz.
+prepararPantalla() {
+  adb shell settings put global window_animation_scale 0
+  adb shell settings put global transition_animation_scale 0
+  adb shell settings put global animator_duration_scale 0
+  adb shell settings put global sysui_demo_allowed 1
+  adb shell am broadcast -a com.android.systemui.demo -e command enter > /dev/null
+  adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 90 -e plugged false > /dev/null
+  adb shell am broadcast -a com.android.systemui.demo -e command network -e mobile show -e level 4 -e datatype none > /dev/null
+  adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false > /dev/null
+}
+# Cambia el idioma de todo el sistema (hace falta root: imagen google_apis) y espera a que
+# vuelva a arrancar la interfaz.
+idiomaSistema() {
+  adb shell "setprop persist.sys.locale $1; setprop ctl.restart zygote"
+  sleep 10
+  adb wait-for-device
+  until adb shell pidof com.android.systemui > /dev/null 2>&1 && adb shell cmd package list packages $PAQ 2>/dev/null | grep -q $PAQ; do sleep 3; done
+  sleep 25
+  adb shell wm dismiss-keyguard > /dev/null 2>&1 || true
+  adb shell input keyevent 82 > /dev/null 2>&1 || true
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
+  prepararPantalla
+}
 
 captura() { adb exec-out screencap -p > "$1"; }
 # Oculta las notificaciones del sistema del emulador (consola serie, teclado, etc.).
@@ -32,9 +50,11 @@ ocultarAjenas() {
 }
 demo() { adb shell am broadcast -n $PAQ/.Demostracion "$@" > /dev/null; }
 
-# Carpeta de la ficha → idioma de la app.
-for par in en-US:en es:es pt-BR:pt it:it ru:ru uk:uk fa:fa ar:ar ur:ur hi:hi bn:bn th:th zh-CN:zh uz:uz hy:hy; do
-  carpeta=${par%%:*}; idioma=${par##*:}
+# Carpeta de la ficha : idioma de la app : idioma del sistema.
+for par in en-US:en:en-US es:es:es-AR pt-BR:pt:pt-BR it:it:it-IT ru:ru:ru-RU uk:uk:uk-UA fa:fa:fa-IR ar:ar:ar-EG \
+           ur:ur:ur-PK hi:hi:hi-IN bn:bn:bn-BD th:th:th-TH zh-CN:zh:zh-CN uz:uz:uz-UZ hy:hy:hy-AM; do
+  IFS=: read -r carpeta idioma sistema <<< "$par"
+  idiomaSistema "$sistema"
   dir="$SALIDA/$carpeta/images/phoneScreenshots"; mkdir -p "$dir"
   adb shell am force-stop $PAQ
   adb shell cmd notification cancel_all $PAQ 2>/dev/null || adb shell service call notification 1 > /dev/null || true
@@ -61,7 +81,8 @@ for par in en-US:en es:es pt-BR:pt it:it ru:ru uk:uk fa:fa ar:ar ur:ur hi:hi bn:
   adb shell cmd statusbar expand-notifications
   sleep 3
   # Android agrupa las notificaciones de la app: se abre el grupo (flecha a la derecha).
-  adb shell input tap 945 642
+  case $idioma in ar|fa|ur) x=135 ;; *) x=945 ;; esac # De derecha a izquierda, la flecha va a la izquierda.
+  adb shell input tap $x 642
   sleep 2
   captura "$dir/3.png"
   adb shell cmd statusbar collapse
