@@ -118,9 +118,17 @@ La app elige sola el idioma del celular, si lo tiene (si no, usa inglés), y se 
 cambiar en la tarjeta **Idioma**. Los avisos hablados usan ese mismo idioma, si el motor
 de texto a voz del celular lo tiene instalado.
 
-Los textos están en `i18n/textos.py`, una fila por texto con una columna por idioma. Después
-de cambiarlos hay que correr `python3 i18n/generar.py app/src/main/res`, que arma los
-`strings.xml` de cada idioma y la tabla de descripciones de los códigos.
+Idiomas: español, inglés, portugués, italiano, ruso, ucraniano, persa, árabe, urdu, hindi,
+bengalí, tailandés, chino, uzbeko y armenio (los de los países con más autos a GNC). En cada
+uno se usa el nombre local del GNC: GNV en Brasil, metano en Italia, ГБО en Rusia y Ucrania,
+NGV en Tailandia, etc. Las traducciones no fueron revisadas por hablantes nativos: si
+encontrás un error, corregilo en el archivo del idioma.
+
+Los textos en español e inglés están en `i18n/textos.py`; los demás idiomas, en
+`i18n/idiomas/<idioma>.py`. Después de cambiarlos hay que correr
+`python3 i18n/generar.py app/src/main/res`, que comprueba que no falte ningún texto y arma
+los `strings.xml` de cada idioma, la tabla de descripciones de los códigos y la lista de
+idiomas de la app. Para sumar un idioma, copiá uno de esos archivos con el nombre del nuevo.
 
 ## Compartir el registro
 

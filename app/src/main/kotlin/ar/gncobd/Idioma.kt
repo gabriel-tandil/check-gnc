@@ -12,11 +12,8 @@ import java.util.Locale
  * arranque el resto (al crear la pantalla y el servicio).
  */
 object Idioma {
-    /** Idiomas que tiene la app: etiqueta → nombre en ese idioma. */
-    val DISPONIBLES: Map<String, String> = linkedMapOf(
-        "es" to "Español",
-        "en" to "English",
-    )
+    /** Idiomas que tiene la app: etiqueta → nombre en ese idioma (ver Idiomas.kt). */
+    val DISPONIBLES: Map<String, String> get() = IDIOMAS
 
     private const val PREFS = "gncobd"
     private const val CLAVE = "idioma"

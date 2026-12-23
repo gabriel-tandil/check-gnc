@@ -1,6 +1,6 @@
 package ar.gncobd
 
-// Generado desde i18n/textos.py: editá ese archivo y corré i18n/generar.py.
+// Generado desde i18n/: editá esos archivos y corré i18n/generar.py.
 
 import android.content.Context
 

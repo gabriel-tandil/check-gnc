@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Inglés: el idioma por defecto. Generado desde i18n/textos.py: editá ese archivo. -->
+<!-- Inglés: el idioma por defecto. Generado desde i18n/: editá esos archivos y corré i18n/generar.py. -->
 <resources>
     <string name="app_name">CNG Check</string>
     <string name="gnc">CNG</string>
