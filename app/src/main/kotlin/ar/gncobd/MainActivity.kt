@@ -21,10 +21,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -257,8 +257,8 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
             val vivo by Monitor.vivo.collectAsStateWithLifecycle()
             vivo?.let { v ->
                 val caliente = (v.temperatura ?: 0) >= ajustes.temperaturaMaxima
-                // Una fila de tres columnas iguales, para que los valores no se corran al cambiar.
-                Row(Modifier.fillMaxWidth()) {
+                // Una fila de tres recuadros iguales, para que los valores no se corran al cambiar.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     DatoVivo(
                         "🚗",
                         v.velocidad?.let { Unidades.textoVelocidad(ctx, it, ajustes) },
@@ -274,7 +274,7 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
                         "🌡️",
                         v.temperatura?.let { Unidades.textoTemperatura(ctx, it, ajustes) },
                         v.temperatura?.let { stringResource(R.string.vivo_motor, Unidades.textoTemperatura(ctx, it, ajustes)) } ?: "",
-                        if (caliente) ROJO else Color.Unspecified,
+                        alerta = caliente,
                     )
                 }
             }
@@ -625,28 +625,36 @@ private fun EditarVoz(actual: String?, original: String, ayuda: String?, guardar
 }
 
 /**
- * Una columna de los datos en vivo: el emoji y el valor ("—" sin dato). Para los lectores de
- * pantalla se lee [descripcion] ("motor 89 °C").
+ * Un recuadro de los datos en vivo: el emoji, el número en negrita y la unidad más chica
+ * ("—" sin dato). [texto] es el valor con su unidad ("2100 rpm"): se separa en el primer
+ * espacio. Para los lectores de pantalla se lee [descripcion] ("motor 89 °C").
  */
 @Composable
-private fun RowScope.DatoVivo(emoji: String, valor: String?, descripcion: String, color: Color = Color.Unspecified) {
-    // El emoji a la izquierda y el valor alineado a la derecha, con cifras de ancho fijo: como en
-    // una planilla, al sumar una cifra el número crece hacia la izquierda y la unidad no se mueve.
-    Row(
-        Modifier.weight(1f).padding(horizontal = 6.dp).clearAndSetSemantics { contentDescription = descripcion },
-        verticalAlignment = Alignment.CenterVertically,
+private fun RowScope.DatoVivo(emoji: String, texto: String?, descripcion: String, alerta: Boolean = false) {
+    val numero = texto?.substringBefore(' ') ?: "—"
+    val unidad = texto?.substringAfter(' ', "").orEmpty()
+    val fondo = if (alerta) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
+    val color = if (alerta) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+    Surface(
+        Modifier.weight(1f).clearAndSetSemantics { contentDescription = descripcion },
+        shape = RoundedCornerShape(8.dp),
+        color = fondo,
+        contentColor = color,
     ) {
-        Text(emoji)
-        Spacer(Modifier.width(4.dp))
-        Text(
-            valor ?: "—",
-            modifier = Modifier.weight(1f),
-            fontWeight = FontWeight.SemiBold,
-            color = color,
-            maxLines = 1,
-            textAlign = TextAlign.End,
-            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
-        )
+        // El número alineado a la derecha, con cifras de ancho fijo: al sumar una cifra crece
+        // hacia la izquierda. La unidad va debajo, chica, para que entre en todos los idiomas.
+        Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(emoji, style = MaterialTheme.typography.titleLarge)
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text(
+                    numero,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                )
+                Text(unidad.ifEmpty { " " }, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            }
+        }
     }
 }
 
