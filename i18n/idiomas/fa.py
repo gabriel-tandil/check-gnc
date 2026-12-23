@@ -20,7 +20,6 @@ TEXTOS = {
     "vaciar_texto": "گزارش فنی هم پاک می‌شود. اگر می‌خواهید نگهش دارید، اول آن را به اشتراک بگذارید.",
     "estado": "وضعیت",
     "ultima_revision": "آخرین بررسی: %1$s",
-    "en_vivo": "زنده: %1$s",
     "vivo_velocidad": "%1$s",
     "vivo_sin_velocidad": "سرعت نامعلوم",
     "vivo_rpm": "%1$d دور در دقیقه",

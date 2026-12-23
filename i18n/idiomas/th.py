@@ -20,7 +20,6 @@ TEXTOS = {
     "vaciar_texto": "บันทึกทางเทคนิคจะถูกลบด้วย ถ้าอยากเก็บไว้ ให้แชร์ก่อน",
     "estado": "สถานะ",
     "ultima_revision": "ตรวจล่าสุด: %1$s",
-    "en_vivo": "ขณะนี้: %1$s",
     "vivo_velocidad": "%1$s",
     "vivo_sin_velocidad": "ไม่มีข้อมูลความเร็ว",
     "vivo_rpm": "%1$d รอบ/นาที",

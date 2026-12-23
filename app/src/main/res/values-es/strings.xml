@@ -20,7 +20,6 @@
     <string name="vaciar_texto">También se borra el registro técnico. Si querés guardarlo, compartilo antes.</string>
     <string name="estado">Estado</string>
     <string name="ultima_revision">Última revisión: %1$s</string>
-    <string name="en_vivo">En vivo: %1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">velocidad sin dato</string>
     <string name="vivo_rpm">%1$d rpm</string>

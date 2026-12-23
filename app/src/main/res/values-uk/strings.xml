@@ -20,7 +20,6 @@
     <string name="vaciar_texto">Технічний журнал теж стирається. Якщо хочете його зберегти, спершу поділіться ним.</string>
     <string name="estado">Стан</string>
     <string name="ultima_revision">Остання перевірка: %1$s</string>
-    <string name="en_vivo">Зараз: %1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">немає даних про швидкість</string>
     <string name="vivo_rpm">%1$d об/хв</string>

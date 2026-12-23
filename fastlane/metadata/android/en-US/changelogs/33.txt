@@ -1,0 +1,1 @@
+Live data (speed, rpm and temperature) is shown with emojis, in fixed columns.

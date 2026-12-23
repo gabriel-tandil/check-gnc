@@ -20,7 +20,6 @@
     <string name="vaciar_texto">技术日志也会被清除。如果想保留，请先分享。</string>
     <string name="estado">状态</string>
     <string name="ultima_revision">上次检查：%1$s</string>
-    <string name="en_vivo">实时：%1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">无车速数据</string>
     <string name="vivo_rpm">%1$d 转/分</string>

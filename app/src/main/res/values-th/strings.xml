@@ -20,7 +20,6 @@
     <string name="vaciar_texto">บันทึกทางเทคนิคจะถูกลบด้วย ถ้าอยากเก็บไว้ ให้แชร์ก่อน</string>
     <string name="estado">สถานะ</string>
     <string name="ultima_revision">ตรวจล่าสุด: %1$s</string>
-    <string name="en_vivo">ขณะนี้: %1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">ไม่มีข้อมูลความเร็ว</string>
     <string name="vivo_rpm">%1$d รอบ/นาที</string>

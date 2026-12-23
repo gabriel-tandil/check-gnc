@@ -20,7 +20,6 @@ TEXTOS = {
     "vaciar_texto": "Տեխնիկական մատյանը նույնպես ջնջվում է։ Եթե ուզում եք պահել, նախ կիսվեք դրանով։",
     "estado": "Վիճակ",
     "ultima_revision": "Վերջին ստուգում՝ %1$s",
-    "en_vivo": "Հիմա՝ %1$s",
     "vivo_velocidad": "%1$s",
     "vivo_sin_velocidad": "արագության տվյալ չկա",
     "vivo_rpm": "%1$d պտ/ր",

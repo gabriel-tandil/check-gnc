@@ -20,7 +20,6 @@
     <string name="vaciar_texto">Տեխնիկական մատյանը նույնպես ջնջվում է։ Եթե ուզում եք պահել, նախ կիսվեք դրանով։</string>
     <string name="estado">Վիճակ</string>
     <string name="ultima_revision">Վերջին ստուգում՝ %1$s</string>
-    <string name="en_vivo">Հիմա՝ %1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">արագության տվյալ չկա</string>
     <string name="vivo_rpm">%1$d պտ/ր</string>

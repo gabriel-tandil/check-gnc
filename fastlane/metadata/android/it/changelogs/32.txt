@@ -1,1 +1,0 @@
-Testi degli avvisi vocali modificabili. I guasti sconosciuti in sospeso mostrano solo una notifica.

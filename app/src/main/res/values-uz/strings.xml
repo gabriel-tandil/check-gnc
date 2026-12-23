@@ -20,7 +20,6 @@
     <string name="vaciar_texto">Texnik jurnal ham oʻchiriladi. Saqlab qolmoqchi boʻlsangiz, avval ulashing.</string>
     <string name="estado">Holat</string>
     <string name="ultima_revision">Oxirgi tekshiruv: %1$s</string>
-    <string name="en_vivo">Hozir: %1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">tezlik maʼlumoti yoʻq</string>
     <string name="vivo_rpm">%1$d ayl/daq</string>

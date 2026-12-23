@@ -20,7 +20,6 @@ TEXTOS = {
     "vaciar_texto": "يُمسح السجل الفني أيضًا. إذا أردت الاحتفاظ به فشاركه أولًا.",
     "estado": "الحالة",
     "ultima_revision": "آخر فحص: %1$s",
-    "en_vivo": "الآن: %1$s",
     "vivo_velocidad": "%1$s",
     "vivo_sin_velocidad": "السرعة غير متاحة",
     "vivo_rpm": "%1$d دورة/د",

@@ -20,7 +20,6 @@
     <string name="vaciar_texto">گزارش فنی هم پاک می‌شود. اگر می‌خواهید نگهش دارید، اول آن را به اشتراک بگذارید.</string>
     <string name="estado">وضعیت</string>
     <string name="ultima_revision">آخرین بررسی: %1$s</string>
-    <string name="en_vivo">زنده: %1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">سرعت نامعلوم</string>
     <string name="vivo_rpm">%1$d دور در دقیقه</string>

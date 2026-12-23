@@ -20,7 +20,6 @@ TEXTOS = {
     "vaciar_texto": "Viene cancellato anche il registro tecnico. Se vuoi conservarlo, condividilo prima.",
     "estado": "Stato",
     "ultima_revision": "Ultimo controllo: %1$s",
-    "en_vivo": "In diretta: %1$s",
     "vivo_velocidad": "%1$s",
     "vivo_sin_velocidad": "velocità non disponibile",
     "vivo_rpm": "%1$d giri/min",

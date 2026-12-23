@@ -20,7 +20,6 @@ TEXTOS = {
     "vaciar_texto": "O registro técnico também é apagado. Se quiser guardá-lo, compartilhe antes.",
     "estado": "Status",
     "ultima_revision": "Última verificação: %1$s",
-    "en_vivo": "Ao vivo: %1$s",
     "vivo_velocidad": "%1$s",
     "vivo_sin_velocidad": "sem dado de velocidade",
     "vivo_rpm": "%1$d rpm",

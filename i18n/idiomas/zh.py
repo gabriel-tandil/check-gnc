@@ -20,7 +20,6 @@ TEXTOS = {
     "vaciar_texto": "技术日志也会被清除。如果想保留，请先分享。",
     "estado": "状态",
     "ultima_revision": "上次检查：%1$s",
-    "en_vivo": "实时：%1$s",
     "vivo_velocidad": "%1$s",
     "vivo_sin_velocidad": "无车速数据",
     "vivo_rpm": "%1$d 转/分",

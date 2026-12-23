@@ -20,7 +20,6 @@
     <string name="vaciar_texto">तकनीकी रिकॉर्ड भी मिट जाता है। अगर इसे रखना है, तो पहले शेयर कर लें।</string>
     <string name="estado">स्थिति</string>
     <string name="ultima_revision">पिछली जाँच: %1$s</string>
-    <string name="en_vivo">अभी: %1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">गति का डेटा नहीं</string>
     <string name="vivo_rpm">%1$d आरपीएम</string>

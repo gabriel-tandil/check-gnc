@@ -1,0 +1,1 @@
+I dati in tempo reale (velocità, giri e temperatura) sono mostrati con emoji, in colonne fisse.

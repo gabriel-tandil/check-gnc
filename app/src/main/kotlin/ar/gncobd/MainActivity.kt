@@ -21,6 +21,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -251,18 +255,27 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
             }
             val vivo by Monitor.vivo.collectAsStateWithLifecycle()
             vivo?.let { v ->
-                Text(
-                    stringResource(
-                        R.string.en_vivo,
-                        listOfNotNull(
-                            v.velocidad?.let { stringResource(R.string.vivo_velocidad, Unidades.textoVelocidad(ctx, it, ajustes)) } ?: stringResource(R.string.vivo_sin_velocidad),
-                            v.rpm?.let { stringResource(R.string.vivo_rpm, it) } ?: stringResource(R.string.vivo_sin_rpm),
-                            v.temperatura?.let { stringResource(R.string.vivo_motor, Unidades.textoTemperatura(ctx, it, ajustes)) },
-                        ).joinToString(" · "),
-                    ),
-                    fontWeight = FontWeight.SemiBold,
-                    color = if ((v.temperatura ?: 0) >= ajustes.temperaturaMaxima) ROJO else Color.Unspecified,
-                )
+                val caliente = (v.temperatura ?: 0) >= ajustes.temperaturaMaxima
+                // Una fila de tres columnas iguales, para que los valores no se corran al cambiar.
+                Row(Modifier.fillMaxWidth()) {
+                    DatoVivo(
+                        "🚗",
+                        v.velocidad?.let { Unidades.textoVelocidad(ctx, it, ajustes) },
+                        v.velocidad?.let { stringResource(R.string.vivo_velocidad, Unidades.textoVelocidad(ctx, it, ajustes)) }
+                            ?: stringResource(R.string.vivo_sin_velocidad),
+                    )
+                    DatoVivo(
+                        "⚙️",
+                        v.rpm?.let { stringResource(R.string.vivo_rpm, it) },
+                        v.rpm?.let { stringResource(R.string.vivo_rpm, it) } ?: stringResource(R.string.vivo_sin_rpm),
+                    )
+                    DatoVivo(
+                        "🌡️",
+                        v.temperatura?.let { Unidades.textoTemperatura(ctx, it, ajustes) },
+                        v.temperatura?.let { stringResource(R.string.vivo_motor, Unidades.textoTemperatura(ctx, it, ajustes)) } ?: "",
+                        if (caliente) ROJO else Color.Unspecified,
+                    )
+                }
             }
 
             if (estado.confirmados.isNotEmpty()) {
@@ -608,6 +621,30 @@ private fun EditarVoz(actual: String?, original: String, ayuda: String?, guardar
             TextButton(onClick = { abierto = false }) { Text(stringResource(R.string.cancelar)) }
         },
     )
+}
+
+/**
+ * Una columna de los datos en vivo: el emoji y el valor ("—" sin dato). Para los lectores de
+ * pantalla se lee [descripcion] ("motor 89 °C").
+ */
+@Composable
+private fun RowScope.DatoVivo(emoji: String, valor: String?, descripcion: String, color: Color = Color.Unspecified) {
+    Row(
+        Modifier.weight(1f).clearAndSetSemantics { contentDescription = descripcion },
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(emoji)
+        Spacer(Modifier.width(4.dp))
+        Text(
+            valor ?: "—",
+            fontWeight = FontWeight.SemiBold,
+            color = color,
+            maxLines = 1,
+            // Cifras de ancho fijo: el valor no cambia de ancho al cambiar los números.
+            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+        )
+    }
 }
 
 /** Campo para un número entero; guarda solo los valores dentro de [rango]. */

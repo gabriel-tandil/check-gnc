@@ -19,7 +19,6 @@ T = [
 ("vaciar_texto", "También se borra el registro técnico. Si querés guardarlo, compartilo antes.", "The technical log is cleared too. If you want to keep it, share it first."),
 ("estado", "Estado", "Status"),
 ("ultima_revision", "Última revisión: %1$s", "Last check: %1$s"),
-("en_vivo", "En vivo: %1$s", "Live: %1$s"),
 ("vivo_velocidad", "%1$s", "%1$s"),
 ("vivo_sin_velocidad", "velocidad sin dato", "no speed data"),
 ("vivo_rpm", "%1$d rpm", "%1$d rpm"),

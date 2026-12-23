@@ -20,7 +20,6 @@
     <string name="vaciar_texto">টেকনিক্যাল রেকর্ডও মুছে যায়। রাখতে চাইলে আগে শেয়ার করে নিন।</string>
     <string name="estado">অবস্থা</string>
     <string name="ultima_revision">শেষ পরীক্ষা: %1$s</string>
-    <string name="en_vivo">এখন: %1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">গতির তথ্য নেই</string>
     <string name="vivo_rpm">%1$d আরপিএম</string>

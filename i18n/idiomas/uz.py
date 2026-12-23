@@ -20,7 +20,6 @@ TEXTOS = {
     "vaciar_texto": "Texnik jurnal ham oʻchiriladi. Saqlab qolmoqchi boʻlsangiz, avval ulashing.",
     "estado": "Holat",
     "ultima_revision": "Oxirgi tekshiruv: %1$s",
-    "en_vivo": "Hozir: %1$s",
     "vivo_velocidad": "%1$s",
     "vivo_sin_velocidad": "tezlik maʼlumoti yoʻq",
     "vivo_rpm": "%1$d ayl/daq",

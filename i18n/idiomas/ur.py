@@ -20,7 +20,6 @@ TEXTOS = {
     "vaciar_texto": "تکنیکی ریکارڈ بھی مٹ جاتا ہے۔ اگر اسے رکھنا ہے تو پہلے شیئر کر لیں۔",
     "estado": "حالت",
     "ultima_revision": "آخری جانچ: %1$s",
-    "en_vivo": "براہِ راست: %1$s",
     "vivo_velocidad": "%1$s",
     "vivo_sin_velocidad": "رفتار معلوم نہیں",
     "vivo_rpm": "%1$d آر پی ایم",

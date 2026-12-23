@@ -20,7 +20,6 @@
     <string name="vaciar_texto">Viene cancellato anche il registro tecnico. Se vuoi conservarlo, condividilo prima.</string>
     <string name="estado">Stato</string>
     <string name="ultima_revision">Ultimo controllo: %1$s</string>
-    <string name="en_vivo">In diretta: %1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">velocità non disponibile</string>
     <string name="vivo_rpm">%1$d giri/min</string>

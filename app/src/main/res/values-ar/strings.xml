@@ -20,7 +20,6 @@
     <string name="vaciar_texto">يُمسح السجل الفني أيضًا. إذا أردت الاحتفاظ به فشاركه أولًا.</string>
     <string name="estado">الحالة</string>
     <string name="ultima_revision">آخر فحص: %1$s</string>
-    <string name="en_vivo">الآن: %1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">السرعة غير متاحة</string>
     <string name="vivo_rpm">%1$d دورة/د</string>

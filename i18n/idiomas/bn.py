@@ -20,7 +20,6 @@ TEXTOS = {
     "vaciar_texto": "টেকনিক্যাল রেকর্ডও মুছে যায়। রাখতে চাইলে আগে শেয়ার করে নিন।",
     "estado": "অবস্থা",
     "ultima_revision": "শেষ পরীক্ষা: %1$s",
-    "en_vivo": "এখন: %1$s",
     "vivo_velocidad": "%1$s",
     "vivo_sin_velocidad": "গতির তথ্য নেই",
     "vivo_rpm": "%1$d আরপিএম",

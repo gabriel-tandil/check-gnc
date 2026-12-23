@@ -20,7 +20,6 @@
     <string name="vaciar_texto">تکنیکی ریکارڈ بھی مٹ جاتا ہے۔ اگر اسے رکھنا ہے تو پہلے شیئر کر لیں۔</string>
     <string name="estado">حالت</string>
     <string name="ultima_revision">آخری جانچ: %1$s</string>
-    <string name="en_vivo">براہِ راست: %1$s</string>
     <string name="vivo_velocidad">%1$s</string>
     <string name="vivo_sin_velocidad">رفتار معلوم نہیں</string>
     <string name="vivo_rpm">%1$d آر پی ایم</string>
