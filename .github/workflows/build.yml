@@ -63,6 +63,19 @@ jobs:
             --title "Check GNC (última versión)" \
             --notes "Compilada desde ${GITHUB_SHA::7}, firma ${FIRMA}. Instalá check-gnc.apk en el celular."
 
+      # Etiqueta vX.Y para cada versión nueva (versionName de app/build.gradle.kts), en el primer
+      # commit de main que la tiene. F-Droid compila desde estas etiquetas.
+      - name: Etiquetar la versión
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "La etiqueta v$VERSION ya existe"
+          else
+            git tag "v$VERSION" "$GITHUB_SHA"
+            git push origin "v$VERSION"
+          fi
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
