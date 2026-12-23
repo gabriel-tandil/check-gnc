@@ -92,7 +92,7 @@ class ServicioMonitor : Service() {
 
             ACCION_AUTO_CONECTADO -> when {
                 ciclo?.isActive != true -> actualizar()
-                // El SYNC suele avisar dos veces la conexión (llamadas y música): no repetir la revisión.
+                // El equipo de audio suele avisar dos veces la conexión (llamadas y música): no repetir la revisión.
                 Monitor.estado.value.revisando ||
                     System.currentTimeMillis() - (Monitor.estado.value.ultimaRevision ?: 0) < 60_000 ->
                     Monitor.tecnico("Servicio: ya se está revisando, no hace falta otra vez")
@@ -165,7 +165,7 @@ class ServicioMonitor : Service() {
             var reintentos = 0
             var motivo = "inicio del monitoreo"
             if (Monitor.ajustes.value.autoConectado) {
-                // Al conectarse al SYNC el Bluetooth del celular está ocupado unos segundos con
+                // Al conectarse al auto el Bluetooth del celular está ocupado unos segundos con
                 // las llamadas y la música: conectar al adaptador justo ahí suele fallar.
                 delay(ESPERA_INICIAL_MS)
             }

@@ -15,7 +15,7 @@ data class Ajustes(
     val conocidos: Set<String> = emptySet(),
     val intervaloMin: Int = 5,
     val monitoreoActivo: Boolean = false,
-    /** Bluetooth del auto (SYNC): al conectarse arranca el monitoreo y al desconectarse se detiene. */
+    /** Bluetooth del auto (equipo de audio o manos libres): al conectarse arranca el monitoreo y al desconectarse se detiene. */
     val direccionAuto: String? = null,
     val nombreAuto: String? = null,
     /** El celular está conectado al Bluetooth del auto en este momento. */

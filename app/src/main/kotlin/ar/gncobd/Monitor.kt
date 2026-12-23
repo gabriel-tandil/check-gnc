@@ -184,7 +184,7 @@ object Monitor {
      * Conecta e inicializa el adaptador. Solo con [candado] tomado.
      *
      * A veces el Bluetooth conecta pero el adaptador no contesta, o no conecta justo cuando
-     * el celular se está conectando al SYNC: reintenta hasta [INTENTOS_CONEXION] veces,
+     * el celular se está conectando al equipo de audio del auto: reintenta hasta [INTENTOS_CONEXION] veces,
      * cerrando y volviendo a abrir. Si directamente no se encuentra el adaptador, reintenta
      * solo con el auto conectado (si no, lo normal es que no esté).
      */

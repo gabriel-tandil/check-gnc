@@ -310,7 +310,7 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
                             ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_INICIAR)
                         } else {
                             Monitor.cambiarAjustes { it.copy(monitoreoActivo = false) }
-                            // Si el auto está conectado, sigue revisando por la conexión con el SYNC.
+                            // Si el auto está conectado, sigue revisando por la conexión con el equipo de audio del auto.
                             ServicioMonitor.ajustesCambiados(ctx)
                         }
                     },

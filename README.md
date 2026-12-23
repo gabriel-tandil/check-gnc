@@ -18,7 +18,17 @@ Check Engine light that a CNG (natural gas) conversion kit turns on.
   you once per trip to turn on the headlights after driving fast for a while, and warns you
   by voice if the engine gets too hot.
 
-Built for a 2014 Ford EcoSport 2.0 (OBD-II over CAN), but it works with any OBD-II car.
+It should work with any OBD-II car with a CNG kit (any car sold since about 2001 in Europe
+and Latin America, 1996 in the US) and any car audio or hands-free system with Bluetooth.
+
+### Tested vehicles
+
+| Vehicle | Engine | Protocol | Adapter | Result |
+|---|---|---|---|---|
+| Ford EcoSport 2014 (Argentina), with CNG kit | 2.0, gasoline + CNG | ISO 15765-4 CAN (11 bit, 500 kbaud) | ELM327 v1.5 and v2.1 clones, Bluetooth | Works: reads and clears codes (CNG code P0171), speed, RPM and coolant temperature. Starts with the Ford SYNC Bluetooth. |
+
+If you try it on another car, please open an issue with the model, year, adapter and what
+worked, so it can be added to the table.
 
 ### Why a single fault can't be cleared
 
@@ -76,11 +86,22 @@ el Check Engine que prende el equipo de GNC.
 - Si aparece **cualquier otra** falla, te avisa con una notificación y **no borra nada**,
   así la luz sigue funcionando como alerta.
 - **Arranca sola al subir al auto:** cuando el celular se conecta al Bluetooth del auto
-  (SYNC), empieza a revisar cada 2, 5, 10 o 15 minutos. Al desconectarse, se detiene.
+  (el equipo de audio o el manos libres), empieza a revisar cada 2, 5, 10 o 15 minutos. Al
+  desconectarse, se detiene.
 - También tiene un modo "siempre activo" y un botón "Revisar ahora".
 
-Pensada para un Ford EcoSport 2014 2.0, que usa OBD-II por CAN, pero sirve para
-cualquier auto con OBD-II.
+Debería funcionar en cualquier auto con OBD-II y equipo de GNC (en Argentina y Europa, los
+vendidos desde 2001 aproximadamente; en Estados Unidos, desde 1996) y con cualquier equipo de
+audio o manos libres con Bluetooth.
+
+### Vehículos probados
+
+| Vehículo | Motor | Protocolo | Adaptador | Resultado |
+|---|---|---|---|---|
+| Ford EcoSport 2014 (Argentina), con equipo de GNC | 2.0, nafta + GNC | ISO 15765-4 CAN (11 bits, 500 kbaud) | Clones ELM327 v1.5 y v2.1, Bluetooth | Funciona: lee y borra códigos (el del GNC es P0171), velocidad, RPM y temperatura del refrigerante. Arranca con el Bluetooth del Ford SYNC. |
+
+Si la probás en otro auto, abrí un issue con el modelo, el año, el adaptador y qué
+funcionó, para sumarlo a la tabla.
 
 ### Por qué no se borra una falla sola
 
@@ -119,8 +140,9 @@ encendido).
 3. Abrí la app, aceptá los permisos de "dispositivos cercanos" y de notificaciones,
    y elegí el adaptador en la lista.
 4. Con el contacto puesto, tocá **Revisar ahora**.
-5. En **Arrancar con el auto (SYNC)**, elegí el Bluetooth del auto (el que usás para
-   música o llamadas). Desde ahí, cada vez que el celular se conecte al SYNC la app
+5. En **Arrancar con el auto**, elegí el Bluetooth del auto: el del equipo de audio o el
+   manos libres, el que usás para música o llamadas (en Ford se llama SYNC; en otras marcas,
+   por ejemplo, MyLink, Uconnect o Media Nav). Desde ahí, cada vez que el celular se conecte la app
    empieza a revisar, aunque esté cerrada. Mientras revisa queda una notificación fija
    con el último resultado y un botón "Detener", que la pausa hasta la próxima conexión.
 6. Opcional: **Monitoreo siempre activo** revisa cada N minutos aunque no estés en el
@@ -151,7 +173,7 @@ en el siguiente ciclo.
 
 - **Mantener activa siempre** (activada de fábrica): la app arranca al prender el celular
   y queda esperando la conexión con el auto, con una notificación fija "Check GNC
-  activo". Solo revisa cuando el celular está conectado al SYNC o con el monitoreo
+  activo". Solo revisa cuando el celular está conectado al auto o con el monitoreo
   siempre activo.
 - **Quitar el ahorro de batería:** pide a Android que no cierre la app. En Xiaomi,
   Huawei u Oppo además hay que activar "Inicio automático" en los ajustes del celular.

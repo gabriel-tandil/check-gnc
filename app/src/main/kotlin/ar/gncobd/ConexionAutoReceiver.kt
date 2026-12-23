@@ -7,7 +7,7 @@ import android.content.Intent
 import androidx.core.content.IntentCompat
 
 /**
- * Escucha cuando el celular se conecta o se desconecta del Bluetooth del auto (SYNC).
+ * Escucha cuando el celular se conecta o se desconecta del Bluetooth del auto (el equipo de audio o manos libres).
  * Al conectarse arranca el monitoreo; al desconectarse lo detiene.
  *
  * Android permite iniciar un servicio en primer plano desde segundo plano al recibir
