@@ -63,14 +63,22 @@ jobs:
             --title "Check GNC (última versión)" \
             --notes "Compilada desde ${GITHUB_SHA::7}, firma ${FIRMA}. Instalá check-gnc.apk en el celular."
 
-      # Etiqueta vX.Y para cada versión nueva (versionName de app/build.gradle.kts), en el primer
-      # commit de main que la tiene. F-Droid compila desde estas etiquetas.
+      # Para cada versión nueva (versionName de app/build.gradle.kts), en el primer commit de main
+      # que la tiene: la etiqueta vX.Y y, con la firma fija, una release con su APK
+      # (check-gnc-X.Y.apk). F-Droid compila desde la etiqueta y compara su APK con ese para
+      # publicarlo con esta misma firma (compilación reproducible).
       - name: Etiquetar la versión
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
           if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
             echo "La etiqueta v$VERSION ya existe"
+          elif [ "$FIRMA" = fija ]; then
+            cp app/build/outputs/apk/release/app-release.apk "check-gnc-$VERSION.apk"
+            gh release create "v$VERSION" "check-gnc-$VERSION.apk" --target "$GITHUB_SHA" --latest=false \
+              --title "Check GNC $VERSION" --notes "Versión $VERSION, compilada desde ${GITHUB_SHA::7}."
           else
             git tag "v$VERSION" "$GITHUB_SHA"
             git push origin "v$VERSION"

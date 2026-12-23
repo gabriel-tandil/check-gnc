@@ -1,0 +1,63 @@
+name: Compilación reproducible
+
+# Comprueba que el APK sin firmar, compilado como lo hace F-Droid (otra carpeta, otro JDK, sin
+# la clave), es idéntico al firmado con la clave fija salvo la firma. Si es así, F-Droid puede
+# publicar la app con esta misma firma.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  comparar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: firmado
+
+      - uses: actions/checkout@v4
+        with:
+          path: otra-carpeta/sin-firmar
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Compilar con la firma fija
+        working-directory: firmado
+        env:
+          FIRMA_ALMACEN_BASE64: ${{ secrets.FIRMA_ALMACEN_BASE64 }}
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+          FIRMA_ALIAS: ${{ secrets.FIRMA_ALIAS }}
+        run: |
+          echo "$FIRMA_ALMACEN_BASE64" | base64 -d > "$RUNNER_TEMP/firma.jks"
+          FIRMA_ALMACEN="$RUNNER_TEMP/firma.jks" ./gradlew --no-daemon :app:assembleRelease
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 17
+
+      - name: Compilar sin firmar (como F-Droid)
+        working-directory: otra-carpeta/sin-firmar
+        run: |
+          rm -rf ~/.gradle/caches/build-cache-*
+          env -u GITHUB_ACTIONS ./gradlew --no-daemon :app:assembleRelease
+          ls app/build/outputs/apk/release/
+
+      - name: Comparar
+        run: |
+          pip install --quiet apksigcopier
+          FIRMADO=firmado/app/build/outputs/apk/release/app-release.apk
+          SIN_FIRMAR=otra-carpeta/sin-firmar/app/build/outputs/apk/release/app-release-unsigned.apk
+          if apksigcopier compare "$FIRMADO" --unsigned "$SIN_FIRMAR"; then
+            echo "Reproducible: idénticos salvo la firma"
+          else
+            echo "::error::No son idénticos"
+            mkdir -p a b
+            (cd a && unzip -q "../$FIRMADO") ; (cd b && unzip -q "../$SIN_FIRMAR")
+            diff -rq a b | grep -v META-INF/ || true
+            exit 1
+          fi
