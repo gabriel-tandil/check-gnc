@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -14,40 +12,13 @@ android {
         applicationId = "ar.gncobd"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31
-        versionName = "0.31"
-    }
-
-    // Firma fija: Android solo instala una actualización encima si tiene la misma firma.
-    // La clave no está en el repositorio: se toma de las variables FIRMA_ALMACEN, FIRMA_CLAVE y
-    // FIRMA_ALIAS (en GitHub, de los secretos del repositorio), o de app/firma/ si existe
-    // localmente (ignorada por git).
-    val propiedadesFirma = Properties().apply {
-        val archivo = file("firma/firma.properties")
-        if (archivo.exists()) archivo.inputStream().use { load(it) }
-    }
-    val almacenFirma = System.getenv("FIRMA_ALMACEN")?.takeIf { it.isNotBlank() }
-        ?: file("firma/check-gnc.jks").takeIf { it.exists() }?.path
-    val claveFirma = System.getenv("FIRMA_CLAVE")?.takeIf { it.isNotBlank() } ?: propiedadesFirma.getProperty("clave")
-    val aliasFirma = System.getenv("FIRMA_ALIAS")?.takeIf { it.isNotBlank() } ?: propiedadesFirma.getProperty("alias")
-    signingConfigs {
-        if (almacenFirma != null && claveFirma != null && aliasFirma != null) {
-            create("fija") {
-                storeFile = file(almacenFirma)
-                storePassword = claveFirma
-                keyAlias = aliasFirma
-                keyPassword = claveFirma
-            }
-        }
+        versionCode = 32
+        versionName = "0.32"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Sin la clave fija: en GitHub se firma con la de depuración (APK de prueba); en
-            // cualquier otro lado (por ejemplo, F-Droid, que firma con su propia clave) queda sin firmar.
-            signingConfig = signingConfigs.findByName("fija")
-                ?: if (System.getenv("GITHUB_ACTIONS") == "true") signingConfigs.getByName("debug") else null
         }
     }
 
@@ -68,6 +39,10 @@ android {
         compose = true
     }
 }
+
+// La firma está en firma.gradle: F-Droid borra de build.gradle.kts todo lo que tiene que ver
+// con la firma antes de compilar, y eso rompería este archivo.
+apply(from = "firma.gradle")
 
 dependencies {
     implementation(project(":core"))

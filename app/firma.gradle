@@ -1,0 +1,50 @@
+// Firma fija: Android solo instala una actualización encima si tiene la misma firma.
+// La clave no está en el repositorio: se toma de las variables FIRMA_ALMACEN, FIRMA_CLAVE y
+// FIRMA_ALIAS (en GitHub, de los secretos del repositorio), o de app/firma/ si existe
+// localmente (ignorada por git).
+//
+// Está aparte de build.gradle.kts porque F-Droid borra de ese archivo todo lo relacionado con
+// la firma antes de compilar. F-Droid compila sin la clave: el APK queda sin firmar y lo
+// compara con el de la release de GitHub (compilación reproducible).
+def propiedades = new Properties()
+def archivoPropiedades = file("firma/firma.properties")
+if (archivoPropiedades.exists()) archivoPropiedades.withInputStream { propiedades.load(it) }
+
+def valor = { String variable, String propiedad ->
+    def v = System.getenv(variable)
+    (v != null && !v.isBlank()) ? v : propiedades.getProperty(propiedad)
+}
+def almacen = System.getenv("FIRMA_ALMACEN")
+if (almacen == null || almacen.isBlank()) {
+    def local = file("firma/check-gnc.jks")
+    almacen = local.exists() ? local.path : null
+}
+def clave = valor("FIRMA_CLAVE", "clave")
+def alias = valor("FIRMA_ALIAS", "alias")
+
+android {
+    if (almacen != null && clave != null && alias != null) {
+        signingConfigs {
+            fija {
+                storeFile file(almacen)
+                storePassword clave
+                keyAlias alias
+                keyPassword clave
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // Sin la clave fija: en GitHub se firma con la de depuración (APK de prueba); en
+            // cualquier otro lado (por ejemplo, F-Droid) queda sin firmar.
+            def fija = signingConfigs.findByName("fija")
+            if (fija != null) {
+                signingConfig fija
+            } else if (System.getenv("GITHUB_ACTIONS") == "true") {
+                signingConfig signingConfigs.debug
+            } else {
+                signingConfig null
+            }
+        }
+    }
+}
