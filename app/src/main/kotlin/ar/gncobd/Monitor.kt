@@ -404,6 +404,13 @@ object Monitor {
         }
     }
 
+    /** Para las capturas de pantalla (solo la compilación de depuración lo usa): datos de ejemplo. */
+    fun simular(estado: Estado, eventos: List<Evento>, vivo: Vivo?) {
+        _estado.value = estado
+        _historial.value = eventos
+        _vivo.value = vivo
+    }
+
     fun registrarInfo(texto: String) = registrar(TipoEvento.INFO, emptyList(), texto)
 
     private fun registrar(tipo: TipoEvento, codigos: List<String>, texto: String) {
