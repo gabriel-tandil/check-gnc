@@ -11,6 +11,9 @@ on:
       - scripts/capturas.sh
       - app/src/debug/**
 
+permissions:
+  contents: write
+
 jobs:
   capturas:
     runs-on: ubuntu-latest
@@ -49,3 +52,15 @@ jobs:
         with:
           name: capturas
           path: capturas/
+
+      # También en la release "capturas" (prerelease, se reemplaza cada vez), para bajarlas
+      # sin entrar a Actions.
+      - name: Publicar las capturas
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd capturas && zip -qr ../capturas.zip .)
+          gh release delete capturas --cleanup-tag --yes || true
+          gh release create capturas capturas.zip --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Capturas de pantalla" --notes "Capturas de ejemplo para la ficha de F-Droid, desde ${GITHUB_SHA::7}."
