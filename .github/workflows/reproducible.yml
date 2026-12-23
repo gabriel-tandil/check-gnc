@@ -50,6 +50,9 @@ jobs:
       - name: Comparar
         run: |
           pip install --quiet apksigcopier
+          # apksigcopier usa apksigner, de las build-tools del SDK.
+          export PATH="$PATH:$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          apksigner version
           FIRMADO=firmado/app/build/outputs/apk/release/app-release.apk
           SIN_FIRMAR=otra-carpeta/sin-firmar/app/build/outputs/apk/release/app-release-unsigned.apk
           if apksigcopier compare "$FIRMADO" --unsigned "$SIN_FIRMAR"; then
@@ -58,6 +61,6 @@ jobs:
             echo "::error::No son idénticos"
             mkdir -p a b
             (cd a && unzip -q "../$FIRMADO") ; (cd b && unzip -q "../$SIN_FIRMAR")
-            diff -rq a b | grep -v META-INF/ || true
+            diff -rq a b || true
             exit 1
           fi
