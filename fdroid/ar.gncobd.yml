@@ -1,0 +1,24 @@
+Categories:
+  - Connectivity
+  - System
+License: GPL-3.0-or-later
+SourceCode: https://github.com/gabriel-tandil/check-gnc
+IssueTracker: https://github.com/gabriel-tandil/check-gnc/issues
+
+AutoName: CNG Check
+
+RepoType: git
+Repo: https://github.com/gabriel-tandil/check-gnc.git
+
+Builds:
+  - versionName: '0.30'
+    versionCode: 30
+    commit: v0.30
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: '0.30'
+CurrentVersionCode: 30
