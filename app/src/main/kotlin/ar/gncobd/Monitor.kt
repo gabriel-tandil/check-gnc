@@ -2,20 +2,11 @@ package ar.gncobd
 
 import android.content.Context
 import android.os.PowerManager
-import ar.gncobd.core.AnalisisLuces
-import ar.gncobd.core.Candidato
 import ar.gncobd.core.ConexionElm
-import ar.gncobd.core.PruebaAdaptador
-import ar.gncobd.core.Captura
-import ar.gncobd.core.ClaveDiag
-import ar.gncobd.core.ConsultaDiag
-import ar.gncobd.core.ModulosFord
+import ar.gncobd.core.AvisoViaje
 import ar.gncobd.core.Decision
-import ar.gncobd.core.DetectorLuces
-import ar.gncobd.core.ExploradorCan
-import ar.gncobd.core.LectorLuces
-import ar.gncobd.core.ReglaLuces
 import ar.gncobd.core.TransporteElm
+import ar.gncobd.core.VigiaViaje
 import ar.gncobd.core.Dtc
 import ar.gncobd.core.ObdException
 import ar.gncobd.core.SesionElm
@@ -40,28 +31,8 @@ data class Estado(
     val desconocidas: List<String> = emptyList(),
 )
 
-/** Resumen de las grabaciones para encontrar el dato de las luces. */
-data class EstadoExploracion(
-    val apagadas: Int = 0,
-    val bajas: Int = 0,
-    val autoApagadas: Int = 0,
-    val autoEncendidas: Int = 0,
-    /** Bits que siguen a las luces en todas las grabaciones (perilla y automático): los que sirven. */
-    val candidatos: List<Candidato> = emptyList(),
-    /** Bits que cambian con la perilla (apagado/bajas) pero no siguen al automático. */
-    val soloPerilla: List<Candidato> = emptyList(),
-    /** Hay grabaciones con luces después de sin luces y al revés (ver AnalisisLuces.alternadas). */
-    val alternadas: Boolean = false,
-) {
-    /** Se puede usar para el aviso: dos grabaciones de cada caso y alternadas. */
-    fun usable(c: Candidato) = c.confiable && alternadas
-
-    val sinLuz get() = apagadas + autoApagadas
-    val conLuz get() = bajas + autoEncendidas
-}
-
-/** Última lectura de la vigilancia de luces. */
-data class Vivo(val momento: Long, val velocidad: Int?, val lucesPrendidas: Boolean?)
+/** Última lectura de la vigilancia del viaje. */
+data class Vivo(val momento: Long, val velocidad: Int?, val rpm: Int?, val temperatura: Int?)
 
 /** Conexión abierta con el adaptador: el transporte sin registro y la sesión que anota todo. */
 private class Conexion(val transporte: TransporteBluetooth, val sesion: SesionElm, val registrado: TransporteElm)
@@ -86,18 +57,14 @@ object Monitor {
     /**
      * Mientras el celular está en el auto la conexión queda abierta entre revisiones:
      * cerrarla y volver a abrirla enseguida suele dejar al adaptador sin contestar un buen
-     * rato, y para las luces habría que abrirla cada 5 segundos. Si no, se cierra al
+     * rato, y la vigilancia del viaje lee cada 5 segundos. Si no, se cierra al
      * terminar cada revisión.
      */
     @Volatile
     var mantenerConexion = false
 
-    private var detector: DetectorLuces? = null
-    private var detectorConfig: Pair<Int, Int>? = null
-    private var ultimasLuces: Boolean? = null
-
-    private val _exploracion = MutableStateFlow(EstadoExploracion())
-    val exploracion: StateFlow<EstadoExploracion> = _exploracion.asStateFlow()
+    private var vigia: VigiaViaje? = null
+    private var vigiaConfig: List<Any>? = null
 
     private val _historial = MutableStateFlow<List<Evento>>(emptyList())
     val historial: StateFlow<List<Evento>> = _historial.asStateFlow()
@@ -108,7 +75,6 @@ object Monitor {
         almacen = Almacen(context.applicationContext)
         _ajustes.value = almacen.leerAjustes()
         _historial.value = almacen.leerHistorial()
-        recalcularExploracion()
         _estado.update { it.copy(desconocidas = almacen.ultimasDesconocidas.sorted()) }
         Notificaciones.crearCanales(context)
     }
@@ -143,26 +109,17 @@ object Monitor {
      * Se conecta al adaptador y revisa los códigos.
      * @param motivo por qué se revisa (para el registro técnico).
      * @param borrarTodo true para el borrado manual: borra aunque haya fallas desconocidas.
-     * @param grabarLuces si no es null, en lugar de revisar códigos hace una grabación guiada
-     *   de la red con esa etiqueta (por ejemplo [Grabacion.APAGADAS] o [Grabacion.AUTO_ENCENDIDAS]).
      * @return true si el auto contestó; false si no se pudo conectar o el auto no respondió.
      */
     suspend fun revisar(
         context: Context,
         motivo: String,
         borrarTodo: Boolean = false,
-        grabarLuces: String? = null,
-        diagnostico: String? = null,
     ): Boolean = withContext(Dispatchers.IO) {
         candado.withLock {
             val ajustes = _ajustes.value
             val direccion = ajustes.direccionAdaptador
-            val extra = when {
-                grabarLuces != null -> " grabación guiada $grabarLuces"
-                diagnostico != null -> " búsqueda en módulos: $diagnostico"
-                borrarTodo -> " con borrado manual"
-                else -> ""
-            }
+            val extra = if (borrarTodo) " con borrado manual" else ""
             tecnico("=== Revisión ($motivo)$extra ===")
             if (direccion == null) {
                 tecnico("Sin adaptador elegido")
@@ -173,38 +130,11 @@ object Monitor {
             _estado.update { it.copy(revisando = true, mensaje = "Conectando con el adaptador…") }
             val pm = context.getSystemService(PowerManager::class.java)
             val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "gncobd:revision")
-            // Buscar datos en un módulo tarda varios minutos.
-            wakeLock.acquire(if (diagnostico != null) 40 * 60_000L else 2 * 60_000L)
+            wakeLock.acquire(2 * 60_000L)
             try {
                 val c = conexion?.takeIf { sigueViva(it) } ?: abrirConexion(context, direccion, inicio)
                 _estado.update { it.copy(mensaje = "Consultando al auto…") }
-                val sesion = c.sesion
-                val t = c.transporte
-                run {
-                    when {
-                        grabarLuces != null -> grabar(sesion, t, grabarLuces)
-                        diagnostico == BUSCAR_MODULOS -> buscarModulos(t)
-                        diagnostico == PROBAR_ADAPTADOR -> probarAdaptador(t)
-                        diagnostico != null -> buscarDatos(t, diagnostico)
-                        borrarTodo -> borrarManual(context, sesion)
-                        else -> {
-                            revisarYActuar(context, sesion, ajustes.conocidos)
-                            if (_ajustes.value.exploracionActiva) {
-                                // La revisión ya terminó: que se vea el resultado y que todavía graba.
-                                val resultado = _estado.value.mensaje
-                                _estado.update { it.copy(mensaje = ConexionElm.mensajeGrabando(resultado)) }
-                                // Que una falla de la exploración no afecte el resultado de la revisión.
-                                try {
-                                    grabar(sesion, t, Grabacion.AUTOMATICA)
-                                } catch (e: Exception) {
-                                    tecnico("Exploración: ${e.javaClass.simpleName}: ${e.message}")
-                                } finally {
-                                    _estado.update { it.copy(mensaje = resultado) }
-                                }
-                            }
-                        }
-                    }
-                }
+                if (borrarTodo) borrarManual(context, c.sesion) else revisarYActuar(context, c.sesion, ajustes.conocidos)
                 true
             } catch (e: ObdException) {
                 cerrarConexionTomada()
@@ -291,39 +221,42 @@ object Monitor {
     }
 
     /**
-     * Lee la velocidad y las luces y, si corresponde, avisa con la voz.
-     * @return true si se pudo leer; false si no hay regla, adaptador o el auto no contestó.
+     * Lee velocidad, RPM y temperatura y, si corresponde, avisa con la voz (ver [VigiaViaje]).
+     * @return true si se pudo leer; false si no hay adaptador o no se pudo conectar.
      */
-    suspend fun vigilarLuces(context: Context): Boolean = withContext(Dispatchers.IO) {
+    suspend fun vigilarViaje(context: Context): Boolean = withContext(Dispatchers.IO) {
         candado.withLock {
             val a = _ajustes.value
-            val regla = ReglaLuces.leer(a.reglaLuces) ?: return@withLock false
             val direccion = a.direccionAdaptador ?: return@withLock false
             try {
                 val c = conexion ?: abrirConexion(context, direccion, System.currentTimeMillis())
                 // Sin registro: cada 5 segundos llenaría el registro técnico; se anotan solo los cambios.
-                val velocidad = SesionElm(c.transporte).leerVelocidad()
-                val luces = LectorLuces(c.transporte, regla, !_ajustes.value.diagSinFiltro).leer()
+                val sesion = SesionElm(c.transporte)
+                val velocidad = sesion.leerVelocidad()
+                val rpm = sesion.leerRpm()
+                val temperatura = if (a.avisoTemperatura) sesion.leerTemperatura() else null
                 val ahora = System.currentTimeMillis()
-                _vivo.value = Vivo(ahora, velocidad, luces)
-                if (luces != ultimasLuces) {
-                    tecnico("Luces: ${textoLuces(luces)} (velocidad ${velocidad ?: "?"} km/h)")
-                    ultimasLuces = luces
+                _vivo.value = Vivo(ahora, velocidad, rpm, temperatura)
+                val config = listOf(a.avisoLuces, a.velocidadAviso, a.minutosAviso, a.avisoTemperatura, a.temperaturaMaxima)
+                val v = vigia?.takeIf { vigiaConfig == config }
+                    ?: VigiaViaje(
+                        a.velocidadAviso, a.minutosAviso * 60, a.temperaturaMaxima,
+                        avisarLuces = a.avisoLuces, avisarTemperatura = a.avisoTemperatura,
+                    ).also {
+                        // Cambiar los ajustes en pleno viaje no repite un aviso ya dado.
+                        if (vigia?.lucesAvisadas == true) it.marcarLucesAvisadas()
+                        vigia = it
+                        vigiaConfig = config
+                    }
+                val motorAntes = v.motorEncendido
+                val avisos = v.actualizar(ahora, velocidad, rpm, temperatura)
+                if (v.motorEncendido != motorAntes && v.motorEncendido != null) {
+                    tecnico("Motor ${if (v.motorEncendido == true) "en marcha" else "apagado"} (${rpm ?: "?"} rpm)")
                 }
-                val config = a.velocidadAviso to a.segundosAviso
-                if (detector == null || detectorConfig != config) {
-                    detector = DetectorLuces(a.velocidadAviso, a.segundosAviso)
-                    detectorConfig = config
-                }
-                if (detector!!.actualizar(ahora, velocidad, luces)) {
-                    tecnico("Aviso de luces: $velocidad km/h con las luces apagadas")
-                    registrar(TipoEvento.LUCES, emptyList(), "Ibas a $velocidad km/h con las luces apagadas")
-                    Voz.decir(context, TEXTO_AVISO_LUCES)
-                    Notificaciones.luces(context, velocidad ?: 0)
-                }
+                for (aviso in avisos) avisar(context, aviso)
                 true
             } catch (e: Exception) {
-                tecnico("Vigilancia de luces: ${e.javaClass.simpleName}: ${e.message}")
+                tecnico("Vigilancia del viaje: ${e.javaClass.simpleName}: ${e.message}")
                 cerrarConexionTomada()
                 _vivo.value = null
                 false
@@ -331,165 +264,26 @@ object Monitor {
         }
     }
 
-    fun textoLuces(luces: Boolean?) = when (luces) {
-        true -> "prendidas"
-        false -> "apagadas"
-        null -> "sin dato"
+    private fun avisar(context: Context, aviso: AvisoViaje) {
+        when (aviso) {
+            is AvisoViaje.Luces -> {
+                tecnico("Recordatorio de luces: ${aviso.velocidad} km/h")
+                registrar(TipoEvento.LUCES, emptyList(), "Recordatorio de luces a ${aviso.velocidad} km/h")
+                Voz.decir(context, TextoVoz.LUCES)
+                Notificaciones.luces(context, aviso.velocidad)
+            }
+
+            is AvisoViaje.Temperatura -> {
+                tecnico("Aviso de temperatura: ${aviso.grados} °C")
+                registrar(TipoEvento.TEMPERATURA, emptyList(), "El motor llegó a ${aviso.grados} °C")
+                Voz.decir(context, TextoVoz.temperatura(aviso.grados))
+                Notificaciones.temperatura(context, aviso.grados)
+            }
+        }
     }
 
-    const val TEXTO_AVISO_LUCES = "Por favor, encender las luces"
-
-    private const val LECTURAS_DIAG = 3
     private const val INTENTOS_CONEXION = 3
     private const val ESPERA_ENTRE_INTENTOS_MS = 10_000L
-
-    /** Valor de `diagnostico` en [revisar] para preguntar qué módulos contestan. */
-    const val BUSCAR_MODULOS = "modulos"
-
-    /** Valor de `diagnostico` en [revisar] para averiguar qué es el adaptador y qué redes ve. */
-    const val PROBAR_ADAPTADOR = "adaptador"
-
-    /** Qué es el adaptador y si llega a la red de carrocería. Todo queda en el registro técnico. */
-    private fun probarAdaptador(transporte: TransporteElm) {
-        _estado.update { it.copy(mensaje = "Probando el adaptador…") }
-        val r = try {
-            PruebaAdaptador(transporte).probar()
-        } finally {
-            // Se cambió la configuración del adaptador: la próxima revisión lo prepara de cero.
-            cerrarConexionTomada()
-        }
-        for ((comando, respuesta) in r.respuestas) tecnico("Prueba: $comando → $respuesta")
-        r.captura?.tramas?.forEach { (id, tramas) ->
-            tecnico("Carrocería $id: " + tramas.take(3).joinToString(" / ") { t -> t.joinToString(" ") { "%02X".format(it) } })
-        }
-        val resumen = r.resumen()
-        tecnico(resumen)
-        cambiarAjustes { it.copy(pruebaAdaptador = resumen) }
-        terminar(resumen)
-    }
-
-    /** Graba el tráfico de la red CAN, con la velocidad y las RPM de ese momento. */
-    private fun grabar(sesion: SesionElm, transporte: TransporteElm, etiqueta: String) {
-        val guiada = etiqueta != Grabacion.AUTOMATICA
-        if (guiada) _estado.update { it.copy(mensaje = "Grabando la red del auto… no toques las luces") }
-        val velocidad = sesion.leerVelocidad()
-        val rpm = sesion.leerRpm()
-        var captura = ExploradorCan(TransporteRegistrado(transporte) { tecnico(it) }).barrido()
-        val datos = _ajustes.value.datosDiag
-        if (guiada && datos.isNotEmpty()) {
-            // Además de escuchar la red, se les pregunta a los módulos los datos que contestan.
-            _estado.update { it.copy(mensaje = "Leyendo ${datos.size} datos de los módulos… no toques las luces") }
-            // Tres lecturas separadas: así se ven las mediciones que oscilan solas.
-            val leidos = ConsultaDiag(transporte, !_ajustes.value.diagSinFiltro).usar {
-                (1..LECTURAS_DIAG).flatMap { vez ->
-                    if (vez > 1) Thread.sleep(1_500)
-                    leerTodos(datos)
-                }
-            }
-            tecnico("Datos de diagnóstico leídos: ${leidos.size} de ${datos.size * LECTURAS_DIAG}")
-            captura = Captura(captura.tramas + leidos.groupBy({ it.id }, { it.datos }))
-        }
-        almacen.agregarGrabacion(Grabacion(System.currentTimeMillis(), etiqueta, captura, velocidad, rpm))
-        tecnico("Exploración ($etiqueta): ${captura.ids.size} IDs, velocidad ${velocidad ?: "?"} km/h, ${rpm ?: "?"} rpm")
-        if (guiada) {
-            recalcularExploracion()
-            terminar("Grabación (${Grabacion.descripcion(etiqueta)}) guardada: ${captura.ids.size} mensajes distintos en la red")
-        }
-    }
-
-    private fun recalcularExploracion() {
-        val guiadas = almacen.leerGrabaciones(soloGuiadas = true)
-        fun de(etiqueta: String) = guiadas.filter { it.etiqueta == etiqueta }.map { it.captura }
-        val apagadas = de(Grabacion.APAGADAS)
-        val bajas = de(Grabacion.BAJAS)
-        val autoApagadas = de(Grabacion.AUTO_APAGADAS)
-        val autoEncendidas = de(Grabacion.AUTO_ENCENDIDAS)
-        // Las automáticas sirven para descartar lo que cambia solo (contadores, mediciones).
-        val otras = almacen.leerGrabaciones(soloGuiadas = false)
-            .filter { it.etiqueta == Grabacion.AUTOMATICA }.map { it.captura }
-        val todos = AnalisisLuces.candidatos(apagadas + autoApagadas, bajas + autoEncendidas, otras)
-        val hayAuto = autoApagadas.isNotEmpty() || autoEncendidas.isNotEmpty()
-        val perilla = if (hayAuto) AnalisisLuces.candidatos(apagadas, bajas, otras) else emptyList()
-        val claves = todos.map { Triple(it.id, it.byte, it.mascara) }.toSet()
-        val enOrden = guiadas.filter { it.etiqueta in Grabacion.SIN_LUZ || it.etiqueta in Grabacion.CON_LUZ }
-            .map { it.etiqueta in Grabacion.CON_LUZ }
-        _exploracion.value = EstadoExploracion(
-            apagadas.size, bajas.size, autoApagadas.size, autoEncendidas.size,
-            todos, perilla.filter { Triple(it.id, it.byte, it.mascara) !in claves },
-            AnalisisLuces.alternadas(enOrden),
-        )
-    }
-
-    /** Pide cortar la búsqueda de datos en curso (se guarda lo encontrado hasta ahí). */
-    @Volatile
-    var cancelarBusqueda = false
-
-    /** Pregunta a los módulos Ford habituales si están, con consultas de diagnóstico. */
-    private fun buscarModulos(transporte: TransporteElm) {
-        _estado.update { it.copy(mensaje = "Preguntando a los módulos del auto…") }
-        val consulta = ConsultaDiag(TransporteRegistrado(transporte) { tecnico(it) })
-        val r = consulta.usar { sondear() }
-        val vivos = r.filterValues { it }.keys
-        val sinFiltro = consulta.contestanSinFiltro
-        tecnico("Módulos: " + r.entries.joinToString { "${it.key}: ${if (it.value) "contesta" else "no contesta"}" })
-        tecnico("Respuestas de: ${consulta.idsVistos.joinToString().ifEmpty { "nadie" }}")
-        if (sinFiltro.isNotEmpty()) tecnico("Contestan solo sin el filtro del adaptador: ${sinFiltro.joinToString()}")
-        cambiarAjustes { it.copy(modulosDiag = vivos.map { m -> m.codigo }, diagSinFiltro = sinFiltro.isNotEmpty()) }
-        terminar(
-            if (vivos.isEmpty()) {
-                "Ningún módulo contestó"
-            } else {
-                "Contestan: ${vivos.joinToString { it.nombre }}"
-            },
-        )
-    }
-
-    /** Prueba todos los datos de un módulo y guarda los que contesta. Tarda varios minutos. */
-    private fun buscarDatos(transporte: TransporteElm, codigo: String) {
-        cancelarBusqueda = false
-        val nombre = ModulosFord.nombre(codigo)
-        val inicio = System.currentTimeMillis()
-        var guardados = 0
-        fun guardar(dids: List<Int>) {
-            val claves = dids.map { ClaveDiag.de(codigo, it) }
-            cambiarAjustes { a -> a.copy(datosDiag = (a.datosDiag.filterNot { it.startsWith("$codigo/") } + claves)) }
-            guardados = dids.size
-        }
-        // Sin registro de cada consulta: son miles.
-        val encontrados = ConsultaDiag(transporte, !_ajustes.value.diagSinFiltro).usar {
-            buscarDids(codigo) { hechos, total, dids ->
-                if (dids.size != guardados) guardar(dids)
-                val seg = (System.currentTimeMillis() - inicio) / 1000
-                val faltan = if (hechos > 0) seg * (total - hechos) / hechos else 0
-                _estado.update {
-                    it.copy(
-                        mensaje = "Buscando datos en $nombre: $hechos de $total, ${dids.size} encontrados " +
-                            "(faltan unos ${(faltan + 59) / 60} min)",
-                    )
-                }
-                !cancelarBusqueda
-            }
-        }
-        guardar(encontrados)
-        val completo = !cancelarBusqueda
-        if (completo) cambiarAjustes { it.copy(modulosBuscados = (it.modulosBuscados + codigo).distinct()) }
-        tecnico(
-            "Datos en $nombre: ${encontrados.size} (${if (completo) "búsqueda completa" else "cortada"}, " +
-                "${(System.currentTimeMillis() - inicio) / 1000} s): " +
-                encontrados.joinToString(" ") { "%04X".format(it) },
-        )
-        terminar(
-            (if (completo) "Búsqueda terminada" else "Búsqueda cortada") +
-                ": $nombre contesta ${encontrados.size} datos",
-        )
-    }
-
-    fun borrarGrabaciones() {
-        almacen.borrarGrabaciones()
-        _exploracion.value = EstadoExploracion()
-    }
-
-    fun archivoExploracion() = almacen.archivoExploracion()
 
     private fun revisarYActuar(context: Context, sesion: SesionElm, conocidos: Set<String>) {
         val r = sesion.revisar(conocidos)

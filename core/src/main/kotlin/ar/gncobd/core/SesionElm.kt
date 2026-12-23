@@ -7,12 +7,6 @@ package ar.gncobd.core
 interface TransporteElm {
     fun enviar(comando: String, timeoutMs: Long = 5_000): String
 
-    /**
-     * Manda un comando de monitoreo (ATMA), junta lo que llega durante [duracionMs] y lo
-     * corta. Devuelve todo lo recibido.
-     */
-    fun monitorear(comando: String, duracionMs: Long): String =
-        throw ObdException("Este adaptador no permite monitorear")
 }
 
 /** Resultado de una revisión completa. */
@@ -50,25 +44,6 @@ class TransporteRegistrado(
         }
     }
 
-    // Lo monitoreado puede ser mucho: se anota solo el resumen.
-    override fun monitorear(comando: String, duracionMs: Long): String {
-        val inicio = reloj()
-        try {
-            val r = transporte.monitorear(comando, duracionMs)
-            val tramas = MonitorCan.parsear(r)
-            val avisos = r.uppercase().split('\r', '\n').map { it.trim() }
-                .filter { it.isNotEmpty() && MonitorCan.parsear(it).isEmpty() }.distinct().take(3)
-            anotar(
-                "> $comando  < ${tramas.size} tramas, ${tramas.map { it.id }.distinct().size} IDs" +
-                    (if (avisos.isNotEmpty()) " | " + avisos.joinToString(" | ") else "") +
-                    "  (${reloj() - inicio} ms)",
-            )
-            return r
-        } catch (e: Exception) {
-            anotar("> $comando  ✗ ${e.javaClass.simpleName}: ${e.message}  (${reloj() - inicio} ms)")
-            throw e
-        }
-    }
 }
 
 /** Diálogo OBD-II con el ELM327: inicialización, lectura y borrado de códigos. */
@@ -124,6 +99,9 @@ class SesionElm(
 
     /** RPM del motor (PID 0C), o null si no contestó. */
     fun leerRpm(): Int? = leerPid(0x0C)?.takeIf { it.size >= 2 }?.let { (it[0] * 256 + it[1]) / 4 }
+
+    /** Temperatura del líquido refrigerante en °C (PID 05), o null si no contestó. */
+    fun leerTemperatura(): Int? = leerPid(0x05)?.firstOrNull()?.let { it - 40 }
 
     /** Códigos confirmados (modo 03): son los que prenden la luz de Check Engine. */
     fun leerConfirmados(): List<String> =

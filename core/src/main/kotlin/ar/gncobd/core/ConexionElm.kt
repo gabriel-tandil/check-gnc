@@ -79,7 +79,4 @@ object ConexionElm {
         } else {
             "No se encontró el adaptador (¿auto apagado o lejos?)"
         }
-
-    /** El estado mientras graba la red después de una revisión: el resultado y que todavía graba. */
-    fun mensajeGrabando(resultado: String) = "$resultado. Grabando la red para lo de las luces (unos 20 segundos)…"
 }

@@ -26,13 +26,14 @@ object Notificaciones {
     private const val ID_BORRADO = 3
     private const val ID_ERROR = 4
     private const val ID_LUCES = 5
+    private const val ID_TEMPERATURA = 6
 
     fun crearCanales(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.deleteNotificationChannel("borrados")
         // El sonido del aviso de luces es la voz: la notificación en sí es muda.
         nm.createNotificationChannel(
-            NotificationChannel(CANAL_LUCES, "Luces apagadas", NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(CANAL_LUCES, "Recordatorio de luces", NotificationManager.IMPORTANCE_HIGH).apply {
                 setSound(null, null)
             },
         )
@@ -93,11 +94,27 @@ object Notificaciones {
         context, ID_LUCES,
         NotificationCompat.Builder(context, CANAL_LUCES)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle("Encendé las luces")
-            .setContentText("Vas a $velocidad km/h con las luces apagadas")
+            .setContentTitle("¿Luces prendidas?")
+            .setContentText("Vas a $velocidad km/h: acordate de encender las luces")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setTimeoutAfter(120_000)
+            .setContentIntent(abrirApp(context))
+            .build(),
+    )
+
+    fun temperatura(context: Context, grados: Int) = mostrar(
+        context, ID_TEMPERATURA,
+        NotificationCompat.Builder(context, CANAL_FALLAS)
+            .setSmallIcon(R.drawable.ic_notif)
+            .setContentTitle("Motor caliente: $grados °C")
+            .setContentText("Si sigue subiendo, pará en un lugar seguro y revisá el refrigerante.")
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText("El líquido refrigerante está a $grados °C. Si sigue subiendo, pará en un lugar seguro y revisá el refrigerante."),
+            )
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
             .setContentIntent(abrirApp(context))
             .build(),
     )

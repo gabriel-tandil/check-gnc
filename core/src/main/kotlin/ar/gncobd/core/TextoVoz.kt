@@ -22,6 +22,16 @@ object TextoVoz {
         return if (codigos.size <= 2) "$texto Repito. $texto" else texto
     }
 
+    /** Recordatorio de las luces al ir rápido (no se sabe si están prendidas). */
+    const val LUCES = "Por favor, encender las luces"
+
+    /** Aviso de motor caliente, con la temperatura; se repite como el de fallas. */
+    fun temperatura(grados: Int): String {
+        val texto = "Atención. La temperatura del motor está en $grados grados. " +
+            "Si sigue subiendo, pará en un lugar seguro y revisá el líquido refrigerante."
+        return "$texto Repito. La temperatura del motor está en $grados grados."
+    }
+
     /** "P0171" → "P 0 1 7 1": así el texto a voz lo dice letra por letra. */
     fun deletrear(codigo: String) = codigo.toCharArray().joinToString(" ")
 

@@ -46,23 +46,9 @@ object Compartir {
                 append("  ").appendLine(ev.texto)
             }
             appendLine()
-            val ex = Monitor.exploracion.value
-            appendLine("== Exploración de luces ==")
-            appendLine("Grabación automática: ${if (a.exploracionActiva) "sí" else "no"}")
-            appendLine(
-                "Grabaciones guiadas: perilla apagado ${ex.apagadas}, perilla bajas ${ex.bajas}, " +
-                    "automático apagadas ${ex.autoApagadas}, automático prendidas ${ex.autoEncendidas}",
-            )
-            appendLine("Grabaciones alternadas: ${if (ex.alternadas) "sí" else "no"}")
-            if (ex.candidatos.isEmpty()) appendLine("Candidatos: ninguno todavía")
-            ex.candidatos.take(30).forEach { appendLine("Candidato: $it") }
-            ex.soloPerilla.take(15).forEach { appendLine("Solo con la perilla: $it") }
-            appendLine("Módulos que contestan: ${a.modulosDiag?.joinToString() ?: "no se buscó"}")
-            appendLine("Prueba del adaptador: ${a.pruebaAdaptador ?: "no se hizo"}")
-            appendLine("Consultas a módulos sin filtro del adaptador: ${if (a.diagSinFiltro) "sí" else "no"}")
-            appendLine("Módulos con búsqueda completa: ${a.modulosBuscados.joinToString().ifEmpty { "ninguno" }}")
-            appendLine("Datos de diagnóstico (${a.datosDiag.size}): ${a.datosDiag.joinToString(" ")}")
-            appendLine("(Las grabaciones completas van en el archivo exploracion.jsonl)")
+            appendLine("== Avisos en el viaje ==")
+            appendLine("Recordatorio de luces: ${if (a.avisoLuces) "desde ${a.velocidadAviso} km/h durante ${a.minutosAviso} min" else "no"}")
+            appendLine("Motor caliente: ${if (a.avisoTemperatura) "desde ${a.temperaturaMaxima} °C" else "no"}")
             appendLine()
             appendLine("== Registro técnico ==")
             append(Monitor.leerTecnico().ifEmpty { "(vacío)\n" })
@@ -74,20 +60,9 @@ object Compartir {
         val archivo = File(carpeta, nombre).apply { writeText(texto) }
         val uri = FileProvider.getUriForFile(context, context.packageName + ".archivos", archivo)
 
-        val uris = arrayListOf(uri)
-        val exploracion = Monitor.archivoExploracion()
-        if (exploracion.exists() && exploracion.length() > 0) {
-            val copia = File(carpeta, "exploracion.jsonl")
-            exploracion.copyTo(copia, overwrite = true)
-            uris += FileProvider.getUriForFile(context, context.packageName + ".archivos", copia)
-        }
-
-        val enviar = Intent(if (uris.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND)
+        val enviar = Intent(Intent.ACTION_SEND)
             .setType("text/plain")
-            .apply {
-                if (uris.size > 1) putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-                else putExtra(Intent.EXTRA_STREAM, uri)
-            }
+            .putExtra(Intent.EXTRA_STREAM, uri)
             .putExtra(Intent.EXTRA_SUBJECT, "Registro de Check GNC")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivity(Intent.createChooser(enviar, "Compartir historial"))

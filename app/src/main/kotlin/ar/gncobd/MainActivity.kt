@@ -13,7 +13,6 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -27,7 +26,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -46,7 +44,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -72,11 +69,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ar.gncobd.core.Candidato
 import ar.gncobd.core.Dtc
-import ar.gncobd.core.ClaveDiag
-import ar.gncobd.core.ModulosFord
-import ar.gncobd.core.ReglaLuces
 import ar.gncobd.core.TextoVoz
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -131,18 +124,9 @@ private fun Pantalla() {
     var confirmarBorrado by remember { mutableStateOf(false) }
     var confirmarVaciar by remember { mutableStateOf(false) }
 
-    var verExploracion by rememberSaveable { mutableStateOf(false) }
-    if (verExploracion) {
-        PantallaExploracion(estado, ajustes, permisosOk) { verExploracion = false }
-        return
-    }
-
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Check Engine GNC") },
-                actions = { TextButton(onClick = { verExploracion = true }) { Text("Luces") } },
-            )
+            TopAppBar(title = { Text("Check Engine GNC") })
         },
     ) { margen ->
         LazyColumn(
@@ -176,6 +160,8 @@ private fun Pantalla() {
             item { TarjetaAdaptador(ajustes, permisosOk, dispositivos) { dispositivos = TransporteBluetooth.emparejados(ctx) } }
 
             item { TarjetaAuto(ajustes, dispositivos) }
+
+            item { TarjetaViaje(ajustes) }
 
             item { TarjetaSegundoPlano(ajustes, permisosOk) }
 
@@ -258,9 +244,12 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
             val vivo by Monitor.vivo.collectAsStateWithLifecycle()
             vivo?.let { v ->
                 Text(
-                    "En vivo: ${v.velocidad?.let { "$it km/h" } ?: "velocidad sin dato"} · luces ${Monitor.textoLuces(v.lucesPrendidas)}",
+                    "En vivo: " + listOf(
+                        v.velocidad?.let { "$it km/h" } ?: "velocidad sin dato",
+                        v.rpm?.let { "$it rpm" } ?: "rpm sin dato",
+                    ).plus(listOfNotNull(v.temperatura?.let { "motor $it °C" })).joinToString(" · "),
                     fontWeight = FontWeight.SemiBold,
-                    color = if (v.lucesPrendidas == false && (v.velocidad ?: 0) >= ajustes.velocidadAviso) ROJO else Color.Unspecified,
+                    color = if ((v.temperatura ?: 0) >= ajustes.temperaturaMaxima) ROJO else Color.Unspecified,
                 )
             }
 
@@ -414,7 +403,7 @@ private fun TarjetaAdaptador(
                 RadioButton(
                     selected = ajustes.direccionAdaptador == direccion,
                     onClick = {
-                        Monitor.cambiarAjustes { it.copy(direccionAdaptador = direccion, nombreAdaptador = nombre, diagSinFiltro = false) }
+                        Monitor.cambiarAjustes { it.copy(direccionAdaptador = direccion, nombreAdaptador = nombre) }
                         abierta = false
                     },
                 )
@@ -492,304 +481,29 @@ private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String
     }
 }
 
-/** Pantalla para buscar en la red del auto el dato de las luces bajas. */
+/** Avisos durante el viaje: recordatorio de luces y temperatura del motor. */
 @Composable
-private fun PantallaExploracion(estado: Estado, ajustes: Ajustes, permisosOk: Boolean, onCerrar: () -> Unit) {
+private fun TarjetaViaje(ajustes: Ajustes) {
     val ctx = LocalContext.current
-    val ex by Monitor.exploracion.collectAsStateWithLifecycle()
-    var confirmarBorrar by remember { mutableStateOf(false) }
-    val puedeGrabar = permisosOk && ajustes.direccionAdaptador != null && !estado.revisando
-
-    // Pantalla común (no una ventana superpuesta), así respeta las barras del sistema.
-    BackHandler(onBack = onCerrar)
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Luces") },
-                navigationIcon = { TextButton(onClick = onCerrar) { Text("← Volver") } },
-            )
-        },
-    ) { margen ->
-        Surface(Modifier.fillMaxSize()) {
-            LazyColumn(
-                contentPadding = PaddingValues(
-                    start = 16.dp, end = 16.dp,
-                    top = margen.calculateTopPadding() + 8.dp,
-                    bottom = margen.calculateBottomPadding() + 24.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item {
-                    Text(
-                        "Sirve para encontrar en la red del auto el mensaje que dice si las luces están prendidas, " +
-                            "y con eso avisarte con la voz si vas rápido con las luces apagadas.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                item { SeccionAvisoLuces(ajustes) }
-                item { HorizontalDivider() }
-                item {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Grabar en cada revisión")
-                            Text(
-                                "Guarda lo que circula por la red junto con la velocidad. Suma unos 30 segundos a cada revisión.",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                        Switch(
-                            checked = ajustes.exploracionActiva,
-                            onCheckedChange = { v -> Monitor.cambiarAjustes { it.copy(exploracionActiva = v) } },
-                        )
-                    }
-                }
-                item { HorizontalDivider() }
-                item { SeccionModulos(estado, ajustes, puedeGrabar) }
-                item { HorizontalDivider() }
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Grabación guiada", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            "Con el contacto puesto y el auto detenido (puede estar en marcha), grabá cada caso al menos dos veces, " +
-                                "alternando (apagadas, prendidas, apagadas, prendidas):\n" +
-                                "• Perilla en apagado y perilla en luces bajas.\n" +
-                                "• Perilla en automático con las luces prendidas y con las luces apagadas. De día, para que se prendan, " +
-                                "tapá el sensor de luz (arriba del tablero, junto al parabrisas) y esperá a que se prendan antes de grabar.\n" +
-                                "Cada grabación tarda unos 30 a 40 segundos (más si hay datos de módulos para leer): " +
-                                "no cambies las luces mientras graba.",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                        Text(
-                            "Grabaciones: perilla apagado ${ex.apagadas} · perilla bajas ${ex.bajas} · " +
-                                "automático apagadas ${ex.autoApagadas} · automático prendidas ${ex.autoEncendidas}",
-                        )
-                        if (estado.revisando) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                CircularProgressIndicator(Modifier.padding(end = 8.dp))
-                                Text(estado.mensaje)
-                            }
-                        } else if (estado.mensaje.startsWith("Grabación") || estado.mensaje.startsWith("Búsqueda")) {
-                            Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
-                        }
-                        for ((etiqueta, texto) in listOf(
-                            Grabacion.APAGADAS to "Grabar: perilla en apagado",
-                            Grabacion.BAJAS to "Grabar: perilla en bajas",
-                            Grabacion.AUTO_ENCENDIDAS to "Grabar: automático, luces prendidas",
-                            Grabacion.AUTO_APAGADAS to "Grabar: automático, luces apagadas",
-                        )) {
-                            Button(
-                                onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_GRABAR_LUCES, etiqueta) },
-                                enabled = puedeGrabar,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) { Text(texto) }
-                        }
-                    }
-                }
-                item { HorizontalDivider() }
-                item {
-                    Text("Mensajes que cambian con las luces", style = MaterialTheme.typography.titleMedium)
-                }
-                if (ex.sinLuz == 0 || ex.conLuz == 0) {
-                    item {
-                        Text(
-                            "Hace falta al menos una grabación con luces apagadas y una con luces prendidas (mejor dos de cada caso).",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                } else if (ex.candidatos.isEmpty()) {
-                    item {
-                        Text(
-                            if (ex.soloPerilla.isNotEmpty()) {
-                                "Ningún mensaje sigue a las luces en automático: lo que cambia con la perilla (abajo) parece ser la " +
-                                    "posición de la perilla, no si las luces están prendidas."
-                            } else {
-                                "Ningún mensaje cambia con las luces. Puede que ese dato no pase por la red a la que llega el adaptador."
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                } else {
-                    if (ex.candidatos.none { ex.usable(it) }) {
-                        item {
-                            Text(
-                                if (ex.candidatos.none { it.confiable }) {
-                                    "Todavía no se pueden usar: hacen falta al menos dos grabaciones de cada caso (luces " +
-                                        "apagadas y prendidas), para descartar lo que coincide por casualidad."
-                                } else {
-                                    "Todavía no se pueden usar: grabá alternando (apagadas, prendidas, apagadas, prendidas). " +
-                                        "Si no, algo que sube solo con el tiempo, como el odómetro, parece seguir a las luces."
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                    }
-                    items(ex.candidatos.take(20)) { c -> FilaCandidato(c, elegible = ex.usable(c), ajustes = ajustes) }
-                }
-                if (ex.soloPerilla.isNotEmpty()) {
-                    item {
-                        Text(
-                            "Cambian con la perilla pero no con el automático (no sirven para el aviso):",
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                    items(ex.soloPerilla.take(10)) { c -> FilaCandidato(c) }
-                }
-                item {
-                    Text(
-                        "Para que lo revise yo, usá \"Compartir\" en el historial: se mandan también las grabaciones.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { confirmarBorrar = true }) { Text("Borrar grabaciones") }
-                        Button(onClick = onCerrar) { Text("Volver") }
-                    }
-                }
-            }
-        }
-    }
-
-    if (confirmarBorrar) {
-        AlertDialog(
-            onDismissRequest = { confirmarBorrar = false },
-            title = { Text("¿Borrar todas las grabaciones?") },
-            text = { Text("Se borran las guiadas y las automáticas.") },
-            confirmButton = {
-                TextButton(onClick = { confirmarBorrar = false; Monitor.borrarGrabaciones() }) { Text("Borrar") }
-            },
-            dismissButton = { TextButton(onClick = { confirmarBorrar = false }) { Text("Cancelar") } },
-        )
-    }
-}
-
-@Composable
-private fun FilaCandidato(c: Candidato, elegible: Boolean = false, ajustes: Ajustes? = null) {
-    val ctx = LocalContext.current
-    val regla = ReglaLuces.de(c)
-    val enUso = ajustes?.reglaLuces == regla.guardar()
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            val origen = ClaveDiag.separar(c.id)?.let { (modulo, did) ->
-                "${ModulosFord.nombre(modulo)}, dato %04X".format(did)
-            } ?: "ID ${c.id}"
-            Text(
-                "$origen · byte ${c.byte} · bits %02X".format(c.mascara) + if (enUso) "  ✓ en uso" else "",
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                "Luces prendidas = %02X · %d grabaciones apagadas, %d prendidas"
-                    .format(c.valorEncendidas, c.grabacionesApagadas, c.grabacionesEncendidas),
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        if (elegible && !enUso) {
-            TextButton(onClick = {
-                Monitor.cambiarAjustes { it.copy(reglaLuces = regla.guardar()) }
-                Monitor.tecnico("Aviso de luces: se usa $regla")
-                ServicioMonitor.ajustesCambiados(ctx)
-            }) { Text("Usar para el aviso") }
-        }
-    }
-}
-
-/** Consultas de diagnóstico a los módulos del auto, para buscar ahí el dato de las luces. */
-@Composable
-private fun SeccionModulos(estado: Estado, ajustes: Ajustes, puedeConsultar: Boolean) {
-    val ctx = LocalContext.current
-    val buscando = estado.revisando && estado.mensaje.startsWith("Buscando datos")
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Probar el adaptador", style = MaterialTheme.typography.titleMedium)
+    var abierta by rememberSaveable { mutableStateOf(false) }
+    val resumen = listOf(
+        if (ajustes.avisoLuces) "Luces: desde ${ajustes.velocidadAviso} km/h" else "Luces: no",
+        if (ajustes.avisoTemperatura) "motor: desde ${ajustes.temperaturaMaxima} °C" else "motor: no",
+    ).joinToString(" · ")
+    TarjetaPlegable("Avisos en el viaje", resumen, abierta, { abierta = !abierta }) {
         Text(
-            "Averigua qué chip tiene el adaptador y si puede escuchar la red de carrocería (la de las luces), " +
-                "que en Ford va por otras patas del conector. Los ELM327 comunes no llegan; los de chip STN " +
-                "(OBDLink, vLinker) sí. Solo le pregunta cosas al adaptador, al auto no le cambia nada. " +
-                "Hacelo con el contacto puesto.",
+            "Leen la velocidad, las RPM y la temperatura cada 5 segundos mientras el celular está conectado al auto " +
+                "(o con el monitoreo siempre activo). Suenan aunque el celular esté en silencio.",
             style = MaterialTheme.typography.bodySmall,
         )
-        ajustes.pruebaAdaptador?.let { Text(it) }
-        OutlinedButton(
-            onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_PROBAR_ADAPTADOR) },
-            enabled = puedeConsultar,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text("Probar el adaptador") }
 
-        Text("Preguntar a los módulos", style = MaterialTheme.typography.titleMedium)
-        Text(
-            "Además de escuchar la red, la app puede hacerle consultas de diagnóstico (solo lectura) a los módulos " +
-                "del auto. El de carrocería maneja las luces, y el tablero y SYNC reciben ese dato: en los que contesten se " +
-                "buscan los datos que tienen y después " +
-                "se leen en cada grabación guiada. Hacelo con el contacto puesto y el auto quieto.",
-            style = MaterialTheme.typography.bodySmall,
-        )
-        val modulos = ajustes.modulosDiag
-        if (modulos != null) {
-            Text(
-                if (modulos.isEmpty()) {
-                    "Ningún módulo contestó."
-                } else {
-                    "Contestan: " + modulos.joinToString { ModulosFord.nombre(it) }
-                },
-            )
-        }
-        OutlinedButton(
-            onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_BUSCAR_MODULOS) },
-            enabled = puedeConsultar,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(if (modulos == null) "Buscar módulos" else "Buscar módulos de nuevo") }
-
-        for (codigo in modulos.orEmpty().filter { it in ModulosFord.PARA_LUCES }) {
-            val nombre = ModulosFord.nombre(codigo)
-            val datos = ajustes.datosDiag.count { it.startsWith("$codigo/") }
-            val buscado = codigo in ajustes.modulosBuscados
-            Text(
-                "$nombre: " + when {
-                    buscado -> "$datos datos encontrados"
-                    datos > 0 -> "$datos datos encontrados (búsqueda sin terminar)"
-                    else -> "todavía no se buscaron datos"
-                },
-            )
-            Button(
-                onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_BUSCAR_DATOS, codigo) },
-                enabled = puedeConsultar,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("Buscar datos en $nombre (unos 15 minutos)") }
-        }
-        if (buscando) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.padding(end = 8.dp))
-                Text(estado.mensaje, Modifier.weight(1f))
-            }
-            OutlinedButton(
-                onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_CANCELAR_BUSQUEDA) },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("Cortar la búsqueda (se guarda lo encontrado)") }
-        } else if (!estado.revisando && (
-                estado.mensaje.startsWith("Contestan") || estado.mensaje.startsWith("Ningún módulo") ||
-                    estado.mensaje.startsWith("El adaptador no contesta") || estado.mensaje.startsWith("No se encontró")
-                )
-        ) {
-            Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
-        }
-    }
-}
-
-/** Configuración del aviso hablado de luces apagadas. */
-@Composable
-private fun SeccionAvisoLuces(ajustes: Ajustes) {
-    val ctx = LocalContext.current
-    var velocidad by rememberSaveable { mutableStateOf(ajustes.velocidadAviso.toString()) }
-    var segundos by rememberSaveable { mutableStateOf(ajustes.segundosAviso.toString()) }
-    val regla = ReglaLuces.leer(ajustes.reglaLuces)
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Aviso de luces apagadas", style = MaterialTheme.typography.titleMedium)
+        HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Avisar con la voz")
+                Text("Recordatorio de luces")
                 Text(
-                    "Dice \"${Monitor.TEXTO_AVISO_LUCES}\" si vas rápido con las luces apagadas, y lo repite cada minuto. " +
-                        "Suena aunque el celular esté en silencio.",
+                    "Dice \"${TextoVoz.LUCES}\" una vez por viaje, cuando vas un rato rápido. No sabe si ya están " +
+                        "prendidas. Vuelve a avisar solo después de apagar el motor y prenderlo de nuevo.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -802,56 +516,58 @@ private fun SeccionAvisoLuces(ajustes: Ajustes) {
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value = velocidad,
-                onValueChange = { t ->
-                    velocidad = t.filter(Char::isDigit).take(3)
-                    velocidad.toIntOrNull()?.takeIf { it in 10..250 }?.let { v ->
-                        Monitor.cambiarAjustes { it.copy(velocidadAviso = v) }
-                    }
-                },
-                label = { Text("Desde (km/h)") },
-                singleLine = true,
-                isError = velocidad.toIntOrNull()?.let { it !in 10..250 } ?: true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-            )
-            OutlinedTextField(
-                value = segundos,
-                onValueChange = { t ->
-                    segundos = t.filter(Char::isDigit).take(3)
-                    segundos.toIntOrNull()?.takeIf { it in 0..600 }?.let { v ->
-                        Monitor.cambiarAjustes { it.copy(segundosAviso = v) }
-                    }
-                },
-                label = { Text("Durante (segundos)") },
-                singleLine = true,
-                isError = segundos.toIntOrNull()?.let { it !in 0..600 } ?: true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-            )
-        }
-        if (regla != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Dato de las luces: $regla", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = {
-                    Monitor.cambiarAjustes { it.copy(reglaLuces = null) }
-                    ServicioMonitor.ajustesCambiados(ctx)
-                }) { Text("Quitar") }
+            CampoNumero("Desde (km/h)", ajustes.velocidadAviso, 10..250, Modifier.weight(1f)) { v ->
+                Monitor.cambiarAjustes { it.copy(velocidadAviso = v) }
             }
-            Text(
-                "Vigila mientras el celular está conectado al auto (o con el monitoreo siempre activo).",
-                style = MaterialTheme.typography.bodySmall,
-            )
-        } else {
-            Text(
-                "Todavía no hay dato de las luces: elegí abajo el mensaje con \"Usar para el aviso\". Hasta entonces no avisa.",
-                style = MaterialTheme.typography.bodySmall,
-                color = ROJO,
+            CampoNumero("Durante (minutos)", ajustes.minutosAviso, 0..60, Modifier.weight(1f)) { v ->
+                Monitor.cambiarAjustes { it.copy(minutosAviso = v) }
+            }
+        }
+        OutlinedButton(onClick = { Voz.decir(ctx, TextoVoz.LUCES) }) { Text("Probar la voz") }
+
+        HorizontalDivider()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Aviso de motor caliente")
+                Text(
+                    "Avisa con la voz y con una notificación cuando el líquido refrigerante llega a la temperatura " +
+                        "elegida, diciendo cuántos grados tiene. Mientras siga arriba, repite cada 5 minutos.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Switch(
+                checked = ajustes.avisoTemperatura,
+                onCheckedChange = { v ->
+                    Monitor.cambiarAjustes { it.copy(avisoTemperatura = v) }
+                    ServicioMonitor.ajustesCambiados(ctx)
+                },
             )
         }
-        OutlinedButton(onClick = { Voz.decir(ctx, Monitor.TEXTO_AVISO_LUCES) }) { Text("Probar la voz") }
+        CampoNumero("Desde (°C)", ajustes.temperaturaMaxima, 80..130, Modifier.fillMaxWidth()) { v ->
+            Monitor.cambiarAjustes { it.copy(temperaturaMaxima = v) }
+        }
+        OutlinedButton(onClick = { Voz.decir(ctx, TextoVoz.temperatura(ajustes.temperaturaMaxima)) }) {
+            Text("Probar la voz")
+        }
     }
+}
+
+/** Campo para un número entero; guarda solo los valores dentro de [rango]. */
+@Composable
+private fun CampoNumero(etiqueta: String, valor: Int, rango: IntRange, modifier: Modifier, guardar: (Int) -> Unit) {
+    var texto by rememberSaveable(etiqueta) { mutableStateOf(valor.toString()) }
+    OutlinedTextField(
+        value = texto,
+        onValueChange = { t ->
+            texto = t.filter(Char::isDigit).take(3)
+            texto.toIntOrNull()?.takeIf { it in rango }?.let(guardar)
+        },
+        label = { Text(etiqueta) },
+        singleLine = true,
+        isError = texto.toIntOrNull()?.let { it !in rango } ?: true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -980,7 +696,8 @@ private fun TarjetaConocidos(ajustes: Ajustes) {
 @Composable
 private fun FilaEvento(e: Evento) {
     val color = when (e.tipo) {
-        TipoEvento.FALLA_NUEVA, TipoEvento.ERROR, TipoEvento.LUCES -> ROJO
+        TipoEvento.FALLA_NUEVA, TipoEvento.ERROR, TipoEvento.TEMPERATURA -> ROJO
+        TipoEvento.LUCES -> AMBAR
         TipoEvento.BORRADO, TipoEvento.BORRADO_MANUAL -> AMBAR
         TipoEvento.INFO -> MaterialTheme.colorScheme.onSurfaceVariant
     }

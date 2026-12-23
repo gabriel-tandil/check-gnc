@@ -95,48 +95,22 @@ en el siguiente ciclo.
   molestar en "Silencio total" ni las alarmas suenan.
 - **Borrados del GNC:** notificación normal, que respeta el volumen y el modo del celular.
 
-## Exploración de luces (en prueba)
+## Avisos en el viaje
 
-Objetivo: que la app avise si vas a más de cierta velocidad con las luces bajas apagadas.
-Las luces no son un dato OBD-II estándar, así que primero hay que encontrar en la red CAN
-del auto el mensaje que las informa. El adaptador ELM327 común solo llega a la HS-CAN; si
-el dato está solo en la MS-CAN (donde suele estar el módulo de carrocería de Ford), hará
-falta un adaptador con llave HS/MS.
+Mientras el celular está conectado al auto (o con el monitoreo siempre activo), la app lee
+cada 5 segundos la velocidad, las RPM y la temperatura del líquido refrigerante. Los avisos
+se configuran en la tarjeta **Avisos en el viaje** y suenan con la voz aunque el celular
+esté en silencio o en No molestar.
 
-Botón **Luces** (arriba a la derecha):
-
-- **Grabar en cada revisión** (activado de fábrica): en cada revisión escucha la red unos
-  30 segundos y guarda los mensajes junto con la velocidad y las RPM. Solo escucha: el
-  modo monitor del ELM327 (`ATMA`) no manda nada al auto.
-- **Grabación guiada:** con el auto quieto, grabar con luces apagadas, después con luces
-  bajas, y repetir. La app muestra los bits que cambian siempre igual con las luces.
-- Las grabaciones se mandan con **Compartir** (archivo `exploracion.jsonl`).
-
-### Consultas a los módulos
-
-El estado de las luces viaja por la red de carrocería (MS-CAN), a la que un ELM327 sin llave
-no llega: escuchando la red del motor no aparece (lo que parecía el dato, el byte 7 del
-mensaje 211, resultó ser un contador). Por eso la app también puede hacer consultas de
-diagnóstico de solo lectura (UDS, servicio 22) a los módulos Ford por la red del motor:
-
-1. **Buscar módulos**: pregunta a carrocería (726), tablero (720), SYNC (7D0), motor, frenos, etc.
-2. **Buscar datos** en carrocería o tablero: prueba los datos 4000-4FFF y D000-DFFF
-   (unos 15 minutos) y guarda los que contestan.
-3. En cada grabación guiada se leen esos datos y se analizan junto con lo escuchado.
-
-El análisis descarta los bytes que cambian solos (contadores, mediciones) y un candidato
-recién se puede usar para el aviso con dos grabaciones de cada caso.
-
-### Aviso de luces apagadas
-
-Una vez elegido el mensaje de las luces (**"Usar para el aviso"** en un candidato), mientras
-el celular está conectado al auto la app deja abierta la conexión con el adaptador y cada
-5 segundos lee la velocidad (PID 0D) y escucha ese mensaje. Si vas a **80 km/h o más**
-durante **15 segundos** con las luces apagadas (las dos cosas se configuran en la
-pantalla Luces), dice con la voz del celular **"Por favor, encender las luces"** y lo
-repite cada minuto mientras siga igual. La voz sale por el canal de alarma: suena aunque
-el celular esté en silencio o en No molestar. Si no se puede leer la velocidad o las
-luces, no avisa.
+- **Recordatorio de luces:** si vas a **80 km/h** o más durante **1 minuto** seguido, dice
+  **"Por favor, encender las luces"**. No sabe si ya están prendidas: el dato de las luces
+  viaja por la red de carrocería, a la que un ELM327 común no llega. Avisa **una sola vez
+  por viaje**: frenar y volver a acelerar no lo repite. Un viaje nuevo empieza al apagar el
+  motor y volver a prenderlo (RPM en 0 o el auto sin contestar en dos lecturas seguidas), o
+  si el celular estuvo más de 2 minutos sin leer al auto.
+- **Motor caliente:** si el refrigerante llega a **110 °C**, avisa con la voz y con una
+  notificación, diciendo la temperatura. Mientras siga arriba, repite cada 5 minutos; si
+  baja 5 grados y vuelve a subir, avisa enseguida.
 
 ## Compartir el registro
 
@@ -150,7 +124,8 @@ con su respuesta y lo que tardaron, los reintentos y los errores.
 ```
 core/   Kotlin puro, sin Android: protocolo ELM327, decodificación de códigos y la
         regla de cuándo borrar, y cómo abrir y mantener la conexión (reintentos, ATI
-        para ver si sigue viva). Tiene pruebas con un adaptador simulado.
+        para ver si sigue viva), y cuándo dar los avisos del viaje (luces y
+        temperatura). Tiene pruebas con un adaptador simulado.
 app/    App Android (Jetpack Compose): Bluetooth, servicio en segundo plano,
         notificaciones, historial y pantalla.
 ```

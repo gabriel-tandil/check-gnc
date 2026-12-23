@@ -104,7 +104,7 @@ object Voz {
         }
     }
 
-    /** Libera el motor de voz (cuando deja de vigilar las luces). */
+    /** Libera el motor de voz (cuando termina la vigilancia del viaje). */
     fun cerrar(context: Context) = principal.post {
         restaurarVolumen(context.applicationContext)
         tts?.shutdown()

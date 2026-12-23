@@ -189,7 +189,5 @@ class ConexionElmTest {
         assertEquals("No se encontró el adaptador (¿auto apagado o lejos?)",
             ConexionElm.mensajeError(IOException("El Bluetooth del celular está apagado")))
         assertEquals("No se encontró el adaptador (¿auto apagado o lejos?)", ConexionElm.mensajeError(IOException()))
-        assertEquals("Sin fallas. Grabando la red para lo de las luces (unos 20 segundos)…",
-            ConexionElm.mensajeGrabando("Sin fallas"))
     }
 }

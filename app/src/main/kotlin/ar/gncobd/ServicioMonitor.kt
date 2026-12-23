@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.os.PowerManager
-import ar.gncobd.core.ReglaLuces
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
@@ -87,24 +86,6 @@ class ServicioMonitor : Service() {
 
             ACCION_BORRAR_TODO -> tarea { Monitor.revisar(this, "pedida desde la app", borrarTodo = true) }
 
-            ACCION_GRABAR_LUCES -> tarea {
-                Monitor.revisar(this, "pedida desde la app", grabarLuces = intent.getStringExtra(EXTRA_MOTIVO))
-            }
-
-            ACCION_BUSCAR_MODULOS -> tarea {
-                Monitor.revisar(this, "pedida desde la app", diagnostico = Monitor.BUSCAR_MODULOS)
-            }
-
-            ACCION_PROBAR_ADAPTADOR -> tarea {
-                Monitor.revisar(this, "pedida desde la app", diagnostico = Monitor.PROBAR_ADAPTADOR)
-            }
-
-            ACCION_BUSCAR_DATOS -> intent.getStringExtra(EXTRA_MOTIVO)?.let { modulo ->
-                tarea { Monitor.revisar(this, "pedida desde la app", diagnostico = modulo) }
-            }
-
-            ACCION_CANCELAR_BUSQUEDA -> Monitor.cancelarBusqueda = true
-
             ACCION_AUTO_CONECTADO -> when {
                 ciclo?.isActive != true -> actualizar()
                 // El SYNC suele avisar dos veces la conexión (llamadas y música): no repetir la revisión.
@@ -144,25 +125,25 @@ class ServicioMonitor : Service() {
     }
 
     /**
-     * Vigilancia de luces: mientras se revisa (auto conectado o monitoreo fijo), con el aviso
-     * activado y el dato de las luces elegido, lee velocidad y luces cada 5 segundos.
+     * Vigilancia del viaje: mientras se revisa (auto conectado o monitoreo fijo), con el aviso
+     * de luces o el de temperatura activado, lee velocidad, RPM y temperatura cada 5 segundos.
      */
     private fun actualizarVigilancia() {
         val a = Monitor.ajustes.value
-        val debe = a.debeMonitorear && a.avisoLuces && ReglaLuces.leer(a.reglaLuces) != null
+        val debe = a.debeMonitorear && (a.avisoLuces || a.avisoTemperatura)
         if (debe && vigilancia?.isActive != true) {
-            Monitor.tecnico("Servicio: empieza la vigilancia de luces")
+            Monitor.tecnico("Servicio: empieza la vigilancia del viaje")
             vigilancia = alcance.launch {
                 while (isActive) {
                     // Que el celular no se duerma entre lecturas; se renueva en cada vuelta.
                     bloqueoVigilancia.acquire(60_000)
-                    val leyo = Monitor.vigilarLuces(this@ServicioMonitor)
+                    val leyo = Monitor.vigilarViaje(this@ServicioMonitor)
                     // Si no se pudo (auto apagado, adaptador fuera de alcance), espera más.
                     delay(if (leyo) 5_000 else 30_000)
                 }
             }
         } else if (!debe && vigilancia != null) {
-            Monitor.tecnico("Servicio: termina la vigilancia de luces")
+            Monitor.tecnico("Servicio: termina la vigilancia del viaje")
             terminarVigilancia()
         }
     }
@@ -246,14 +227,6 @@ class ServicioMonitor : Service() {
         const val ACCION_REVISAR_AHORA = "ar.gncobd.REVISAR_AHORA"
         const val ACCION_BORRAR_TODO = "ar.gncobd.BORRAR_TODO"
         const val ACCION_AUTO_CONECTADO = "ar.gncobd.AUTO_CONECTADO"
-        /** Grabación guiada de la red; EXTRA_MOTIVO lleva la etiqueta (luces apagadas o bajas). */
-        const val ACCION_GRABAR_LUCES = "ar.gncobd.GRABAR_LUCES"
-        /** Pregunta qué módulos contestan consultas de diagnóstico. */
-        const val ACCION_BUSCAR_MODULOS = "ar.gncobd.BUSCAR_MODULOS"
-        const val ACCION_PROBAR_ADAPTADOR = "ar.gncobd.PROBAR_ADAPTADOR"
-        /** Busca los datos que contesta un módulo; EXTRA_MOTIVO lleva el código ("726"). */
-        const val ACCION_BUSCAR_DATOS = "ar.gncobd.BUSCAR_DATOS"
-        const val ACCION_CANCELAR_BUSQUEDA = "ar.gncobd.CANCELAR_BUSQUEDA"
         const val EXTRA_MOTIVO = "motivo"
 
         private const val REINTENTOS_RAPIDOS = 3
