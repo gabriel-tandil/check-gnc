@@ -58,8 +58,10 @@ The app uses the phone's language if it has it (English otherwise), and it can b
 the **Language** card. Languages: Spanish, English, Portuguese, Italian, Russian, Ukrainian,
 Persian, Arabic, Urdu, Hindi, Bengali, Thai, Chinese, Uzbek and Armenian, the languages of the
 countries with the most CNG cars. Each uses the local name for CNG (GNV, metano, ГБО, NGV…).
-The translations have not been reviewed by native speakers yet: corrections are welcome in
-`i18n/idiomas/<language>.py` (then run `python3 i18n/generar.py app/src/main/res`).
+**Help wanted: translation review.** Apart from Spanish and English, the translations have
+not been reviewed by native speakers yet, especially the spoken alerts. If you speak one of
+these languages, please check `i18n/idiomas/<language>.py` and open an issue or a pull
+request with corrections (after editing, run `python3 i18n/generar.py app/src/main/res`).
 
 Speed and temperature follow the phone's country (mph and °F where they are used), and can
 be chosen by hand in the **Units** card.
@@ -212,8 +214,12 @@ de texto a voz del celular lo tiene instalado.
 Idiomas: español, inglés, portugués, italiano, ruso, ucraniano, persa, árabe, urdu, hindi,
 bengalí, tailandés, chino, uzbeko y armenio (los de los países con más autos a GNC). En cada
 uno se usa el nombre local del GNC: GNV en Brasil, metano en Italia, ГБО en Rusia y Ucrania,
-NGV en Tailandia, etc. Las traducciones no fueron revisadas por hablantes nativos: si
-encontrás un error, corregilo en el archivo del idioma.
+NGV en Tailandia, etc.
+
+**Se busca ayuda para revisar las traducciones.** Salvo el español y el inglés, ningún
+hablante nativo las revisó todavía, sobre todo las de los avisos hablados. Si hablás alguno
+de estos idiomas, revisá `i18n/idiomas/<idioma>.py` y abrí un issue o un pull request con las
+correcciones.
 
 Los textos en español e inglés están en `i18n/textos.py`; los demás idiomas, en
 `i18n/idiomas/<idioma>.py`. Después de cambiarlos hay que correr
