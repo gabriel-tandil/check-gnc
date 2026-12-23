@@ -1,0 +1,1 @@
+Apaga sozinho o código do GNV no Check Engine e avisa as outras falhas

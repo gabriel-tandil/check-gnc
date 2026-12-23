@@ -1,0 +1,1 @@
+Textos dos avisos falados editáveis. Falhas desconhecidas pendentes só mostram uma notificação.

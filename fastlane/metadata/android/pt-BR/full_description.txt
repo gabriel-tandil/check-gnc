@@ -1,0 +1,11 @@
+Check GNV se conecta por Bluetooth a um adaptador OBD-II ELM327 e cuida da luz do Check Engine que o kit de GNV acende.
+
+* Se a única falha é a conhecida do GNV, ele a apaga e a luz se apaga. Cada limpeza fica registrada.
+* Se aparece qualquer outra falha, avisa por voz e com uma notificação, e não apaga nada.
+* Começa sozinho quando o celular se conecta ao Bluetooth do carro (rádio ou viva-voz).
+* Durante a viagem, lembra de acender os faróis e avisa se o motor esquentar demais.
+* 15 idiomas, km/h ou mph, °C ou °F.
+
+É preciso um adaptador ELM327 Bluetooth (um clone barato serve). Testado num Ford EcoSport 2014 2.0 com GNV; deve funcionar em qualquer carro com OBD-II.
+
+Apagar os códigos reinicia os monitores de prontidão: desligue o monitoramento alguns dias antes de uma inspeção veicular.

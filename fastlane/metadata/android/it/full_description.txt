@@ -1,0 +1,11 @@
+Check Metano si collega via Bluetooth a un adattatore OBD-II ELM327 e gestisce la spia Check Engine che l'impianto a metano accende.
+
+* Se l'unico guasto è quello noto del metano, lo cancella e la spia si spegne. Ogni cancellazione viene registrata.
+* Se compare qualsiasi altro guasto, avvisa con la voce e con una notifica, e non cancella nulla.
+* Si avvia da sola quando il telefono si collega al Bluetooth dell'auto (autoradio o vivavoce).
+* Durante il viaggio ricorda di accendere le luci e avvisa se il motore si scalda troppo.
+* 15 lingue, km/h o mph, °C o °F.
+
+Serve un adattatore ELM327 Bluetooth (va bene un clone economico). Provata su una Ford EcoSport 2014 2.0 a metano; dovrebbe funzionare su qualsiasi auto con OBD-II.
+
+Cancellare i codici azzera i monitor di prontezza: disattiva il monitoraggio qualche giorno prima della revisione.

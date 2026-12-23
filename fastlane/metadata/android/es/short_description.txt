@@ -1,0 +1,1 @@
+Borra solo el código del GNC que prende el Check Engine y avisa las demás fallas

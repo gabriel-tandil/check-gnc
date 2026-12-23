@@ -1,0 +1,1 @@
+Editable texts for the spoken alerts. Unknown pending faults only show a notification.

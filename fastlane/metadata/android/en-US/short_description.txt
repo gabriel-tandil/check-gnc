@@ -1,0 +1,1 @@
+Clears the CNG kit's Check Engine code by itself and warns you of other faults

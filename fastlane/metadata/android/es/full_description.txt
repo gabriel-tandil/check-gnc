@@ -1,0 +1,11 @@
+Check GNC se conecta por Bluetooth a un adaptador OBD-II ELM327 y se ocupa de la luz de Check Engine que prende el equipo de GNC.
+
+* Si la única falla es la conocida del GNC, la borra y la luz se apaga. Cada borrado queda registrado.
+* Si aparece cualquier otra falla, avisa con la voz y con una notificación, y no borra nada.
+* Arranca sola cuando el celular se conecta al Bluetooth del auto (radio o manos libres).
+* En el viaje, recuerda encender las luces y avisa si el motor se calienta demasiado.
+* 15 idiomas, km/h o mph, °C o °F.
+
+Hace falta un adaptador ELM327 Bluetooth (sirve un clon barato). Probada en una Ford EcoSport 2014 2.0 con GNC; debería funcionar en cualquier auto con OBD-II.
+
+Borrar los códigos reinicia los monitores de preparación: apagá el monitoreo unos días antes de la VTV.

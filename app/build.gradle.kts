@@ -14,8 +14,8 @@ android {
         applicationId = "ar.gncobd"
         minSdk = 26
         targetSdk = 35
-        versionCode = 29
-        versionName = "0.29"
+        versionCode = 30
+        versionName = "0.30"
     }
 
     // Firma fija: Android solo instala una actualización encima si tiene la misma firma.
@@ -44,8 +44,17 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.findByName("fija") ?: signingConfigs.getByName("debug")
+            // Sin la clave fija: en GitHub se firma con la de depuración (APK de prueba); en
+            // cualquier otro lado (por ejemplo, F-Droid, que firma con su propia clave) queda sin firmar.
+            signingConfig = signingConfigs.findByName("fija")
+                ?: if (System.getenv("GITHUB_ACTIONS") == "true") signingConfigs.getByName("debug") else null
         }
+    }
+
+    // F-Droid no acepta el bloque cifrado con la lista de dependencias que agrega el plugin de Android.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     compileOptions {

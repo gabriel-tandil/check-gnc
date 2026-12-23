@@ -1,0 +1,11 @@
+CNG Check connects over Bluetooth to an ELM327 OBD-II adapter and takes care of the Check Engine light that a CNG (natural gas) conversion kit turns on.
+
+* If the only fault is the known CNG one, it clears it and the light goes off. Every clear is logged.
+* If any other fault shows up, it warns you by voice and with a notification, and clears nothing.
+* It starts by itself when the phone connects to the car's Bluetooth (radio or hands-free).
+* While driving, it reminds you to turn on the headlights and warns you if the engine gets too hot.
+* 15 languages, km/h or mph, °C or °F.
+
+You need an ELM327 Bluetooth adapter (a cheap clone is fine). Tested on a 2014 Ford EcoSport 2.0 with CNG; it should work on any car with OBD-II.
+
+Clearing codes resets the readiness monitors: turn monitoring off a few days before an emissions inspection.

@@ -1,0 +1,11 @@
+Metan Check Bluetooth orqali ELM327 OBD-II adapteriga ulanadi va metan uskunasi yoqadigan Check Engine chirogʻini nazorat qiladi.
+
+* Agar yagona nosozlik metanning maʼlum nosozligi boʻlsa, uni oʻchiradi va chiroq oʻchadi. Har bir oʻchirish yozib boriladi.
+* Boshqa har qanday nosozlik chiqsa, ovoz va bildirishnoma bilan ogohlantiradi va hech narsani oʻchirmaydi.
+* Telefon mashina Bluetoothʼiga (magnitola yoki qoʻl bilan ushlamasdan gaplashish tizimi) ulanganda oʻzi ishga tushadi.
+* Yoʻlda chiroqlarni yoqishni eslatadi va dvigatel haddan tashqari qizisa ogohlantiradi.
+* 15 til, km/soat yoki mil/soat, °C yoki °F.
+
+ELM327 Bluetooth adapteri kerak (arzon nusxasi ham boʻladi). Metanli 2014-yilgi Ford EcoSport 2.0 da sinovdan oʻtgan; OBD-II boʻlgan har qanday mashinada ishlashi kerak.
+
+Kodlarni oʻchirish tayyorlik monitorlarini qaytadan boshlaydi: texnik koʻrikdan bir necha kun oldin kuzatuvni oʻchirib qoʻying.
