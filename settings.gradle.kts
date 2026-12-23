@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "gnc-obd"
+rootProject.name = "check-gnc"
 include(":core")
 // :app necesita el SDK de Android. Para compilar y probar solo :core: ./gradlew -PsoloCore :core:test
 if (!providers.gradleProperty("soloCore").isPresent) {
