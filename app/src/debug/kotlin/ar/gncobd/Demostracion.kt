@@ -42,12 +42,14 @@ class Demostracion : BroadcastReceiver() {
             Vivo(ahora, 62, 2100, 89),
         )
         if (intent.getStringExtra("que") == "notificaciones") {
+            // La de la falla, al final, para que quede arriba y abierta.
             Notificaciones.actualizarServicio(
                 context, t(R.string.se_borro, "P0171"), false,
                 Notificaciones.textoUltimoBorrado(context, eventos.first()),
             )
-            Notificaciones.fallaDesconocida(context, listOf("P0300", "P0420"), listOf("P0420"))
             Notificaciones.luces(context, 80)
+            Thread.sleep(300)
+            Notificaciones.fallaDesconocida(context, listOf("P0300", "P0420"), listOf("P0420"))
         }
     }
 }
