@@ -75,7 +75,7 @@
     <string name="quitar_ahorro">Togli il risparmio batteria</string>
     <string name="fabricantes_ayuda">Su Xiaomi, Huawei o Oppo bisogna anche attivare “Avvio automatico” per l\'app nelle impostazioni del telefono.</string>
     <string name="aviso_fallas_titulo">Avviso vocale per guasti non dovuti al metano</string>
-    <string name="aviso_fallas_ayuda">Dice a voce il codice e di che guasto si tratta, anche con il telefono in silenzioso o in Non disturbare. Le cancellazioni del metano usano una notifica normale.</string>
+    <string name="aviso_fallas_ayuda">Dice a voce il codice e di che guasto si tratta, anche con il telefono in silenzioso o in Non disturbare.</string>
     <string name="ninguno_todavia">Ancora nessuno</string>
     <string name="conocidos_titulo">Codici del metano (cancellati da soli)</string>
     <string name="conocidos_vacio">Ancora nessuno. Quando compare il codice del metano, segnalo con “È del metano” o scrivilo qui.</string>
@@ -129,7 +129,6 @@
     <string name="canal_luces">Promemoria luci</string>
     <string name="canal_servicio">Monitoraggio in background</string>
     <string name="canal_fallas">Guasti sconosciuti ed errori</string>
-    <string name="canal_borrados">Cancellazioni del codice del metano</string>
     <string name="notif_vigilando">Sorveglio la spia Check Engine</string>
     <string name="notif_activa">Check Metano attiva</string>
     <string name="notif_dejar">Smetti di controllare</string>
@@ -140,11 +139,10 @@
     <string name="notif_motor_titulo">Motore caldo: %1$s</string>
     <string name="notif_motor_texto">Se continua a salire, fermati in un posto sicuro e controlla il liquido di raffreddamento.</string>
     <string name="notif_motor_largo">Il liquido di raffreddamento è a %1$s. Se continua a salire, fermati in un posto sicuro e controlla il liquido di raffreddamento.</string>
-    <string name="notif_borrado_titulo">Spia Check Engine spenta</string>
-    <string name="notif_borrado_texto">Cancellato %1$s (metano)</string>
     <string name="notif_error_titulo">Impossibile spegnere la spia Check Engine</string>
     <string name="servicio_esperando">In attesa del collegamento con l\'auto</string>
     <string name="servicio_ultimo">In attesa del collegamento con l\'auto. Ultimo: %1$s</string>
+    <string name="notif_ultimo_borrado">Ultima cancellazione del metano: %1$s, %2$s</string>
     <string name="voz_luces">Per favore, accendi le luci</string>
     <string name="voz_motor">Attenzione. La temperatura del motore è di %1$s. Se continua a salire, fermati in un posto sicuro e controlla il liquido di raffreddamento.</string>
     <string name="voz_motor_repito">Ripeto. La temperatura del motore è di %1$s.</string>

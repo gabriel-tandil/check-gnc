@@ -75,7 +75,7 @@
     <string name="quitar_ahorro">取消省电限制</string>
     <string name="fabricantes_ayuda">在小米、华为或 OPPO 手机上，还需要在手机设置中为应用开启“自启动”。</string>
     <string name="aviso_fallas_titulo">非天然气故障的语音提醒</string>
-    <string name="aviso_fallas_ayuda">即使手机静音或处于勿扰模式，也会用语音说出故障码和故障内容。清除天然气故障码时使用普通通知。</string>
+    <string name="aviso_fallas_ayuda">即使手机静音或处于勿扰模式，也会用语音说出故障码和故障内容。</string>
     <string name="ninguno_todavia">暂无</string>
     <string name="conocidos_titulo">天然气故障码（自动清除）</string>
     <string name="conocidos_vacio">暂无。出现天然气故障码时，用“是天然气的”标记，或在这里输入。</string>
@@ -129,7 +129,6 @@
     <string name="canal_luces">开灯提醒</string>
     <string name="canal_servicio">后台监控</string>
     <string name="canal_fallas">未知故障和错误</string>
-    <string name="canal_borrados">天然气故障码清除</string>
     <string name="notif_vigilando">正在监视故障灯</string>
     <string name="notif_activa">天然气检查运行中</string>
     <string name="notif_dejar">停止检查</string>
@@ -140,11 +139,10 @@
     <string name="notif_motor_titulo">发动机过热：%1$s</string>
     <string name="notif_motor_texto">如果继续升高，请在安全的地方停车并检查冷却液。</string>
     <string name="notif_motor_largo">冷却液温度为 %1$s。如果继续升高，请在安全的地方停车并检查冷却液。</string>
-    <string name="notif_borrado_titulo">故障灯已熄灭</string>
-    <string name="notif_borrado_texto">已清除 %1$s（天然气）</string>
     <string name="notif_error_titulo">无法熄灭故障灯</string>
     <string name="servicio_esperando">等待与车辆连接</string>
     <string name="servicio_ultimo">等待与车辆连接。上次：%1$s</string>
+    <string name="notif_ultimo_borrado">上次清除天然气故障码：%1$s，%2$s</string>
     <string name="voz_luces">请打开车灯</string>
     <string name="voz_motor">注意。发动机温度为 %1$s。如果继续升高，请在安全的地方停车并检查冷却液。</string>
     <string name="voz_motor_repito">重复一遍。发动机温度为 %1$s。</string>

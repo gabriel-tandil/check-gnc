@@ -75,7 +75,7 @@
     <string name="quitar_ahorro">Quitar el ahorro de batería</string>
     <string name="fabricantes_ayuda">En Xiaomi, Huawei u Oppo además hay que activar \"Inicio automático\" para la app en los ajustes del celular.</string>
     <string name="aviso_fallas_titulo">Aviso hablado para fallas que no son del GNC</string>
-    <string name="aviso_fallas_ayuda">Dice con la voz el código y qué es la falla, aunque el celular esté en silencio o en No molestar. Los borrados del GNC usan una notificación normal.</string>
+    <string name="aviso_fallas_ayuda">Dice con la voz el código y qué es la falla, aunque el celular esté en silencio o en No molestar.</string>
     <string name="ninguno_todavia">Ninguno todavía</string>
     <string name="conocidos_titulo">Códigos del GNC (se borran solos)</string>
     <string name="conocidos_vacio">Ninguno todavía. Cuando aparezca el código del GNC, marcalo con \"Es del GNC\" o escribilo acá.</string>
@@ -129,7 +129,6 @@
     <string name="canal_luces">Recordatorio de luces</string>
     <string name="canal_servicio">Monitoreo en segundo plano</string>
     <string name="canal_fallas">Fallas desconocidas y errores</string>
-    <string name="canal_borrados">Borrados del código del GNC</string>
     <string name="notif_vigilando">Vigilando el Check Engine</string>
     <string name="notif_activa">Check GNC activo</string>
     <string name="notif_dejar">Dejar de revisar</string>
@@ -140,11 +139,10 @@
     <string name="notif_motor_titulo">Motor caliente: %1$s</string>
     <string name="notif_motor_texto">Si sigue subiendo, pará en un lugar seguro y revisá el refrigerante.</string>
     <string name="notif_motor_largo">El líquido refrigerante está a %1$s. Si sigue subiendo, pará en un lugar seguro y revisá el refrigerante.</string>
-    <string name="notif_borrado_titulo">Check Engine apagado</string>
-    <string name="notif_borrado_texto">Se borró %1$s (GNC)</string>
     <string name="notif_error_titulo">No se pudo apagar el Check Engine</string>
     <string name="servicio_esperando">Esperando la conexión con el auto</string>
     <string name="servicio_ultimo">Esperando la conexión con el auto. Último: %1$s</string>
+    <string name="notif_ultimo_borrado">Último borrado del GNC: %1$s, %2$s</string>
     <string name="voz_luces">Por favor, encender las luces</string>
     <string name="voz_motor">Atención. La temperatura del motor está en %1$s. Si sigue subiendo, pará en un lugar seguro y revisá el líquido refrigerante.</string>
     <string name="voz_motor_repito">Repito. La temperatura del motor está en %1$s.</string>

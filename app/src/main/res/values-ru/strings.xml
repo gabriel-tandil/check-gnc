@@ -75,7 +75,7 @@
     <string name="quitar_ahorro">Отключить экономию батареи</string>
     <string name="fabricantes_ayuda">На Xiaomi, Huawei или Oppo нужно ещё включить «Автозапуск» для приложения в настройках телефона.</string>
     <string name="aviso_fallas_titulo">Голосовое предупреждение об ошибках не от ГБО</string>
-    <string name="aviso_fallas_ayuda">Называет вслух код и что это за неисправность, даже в беззвучном режиме или «Не беспокоить». Стирание кодов ГБО сопровождается обычным уведомлением.</string>
+    <string name="aviso_fallas_ayuda">Называет вслух код и что это за неисправность, даже в беззвучном режиме или «Не беспокоить».</string>
     <string name="ninguno_todavia">Пока нет</string>
     <string name="conocidos_titulo">Коды ГБО (стираются автоматически)</string>
     <string name="conocidos_vacio">Пока нет. Когда появится код от ГБО, отметьте его кнопкой «Это от ГБО» или введите здесь.</string>
@@ -129,7 +129,6 @@
     <string name="canal_luces">Напоминание о фарах</string>
     <string name="canal_servicio">Фоновый контроль</string>
     <string name="canal_fallas">Неизвестные ошибки и сбои</string>
-    <string name="canal_borrados">Стирание кода ГБО</string>
     <string name="notif_vigilando">Слежу за Check Engine</string>
     <string name="notif_activa">Check ГБО работает</string>
     <string name="notif_dejar">Прекратить проверку</string>
@@ -140,11 +139,10 @@
     <string name="notif_motor_titulo">Перегрев: %1$s</string>
     <string name="notif_motor_texto">Если температура растёт, остановитесь в безопасном месте и проверьте охлаждающую жидкость.</string>
     <string name="notif_motor_largo">Охлаждающая жидкость нагрелась до %1$s. Если температура растёт, остановитесь в безопасном месте и проверьте охлаждающую жидкость.</string>
-    <string name="notif_borrado_titulo">Check Engine погашена</string>
-    <string name="notif_borrado_texto">Стёрто %1$s (ГБО)</string>
     <string name="notif_error_titulo">Не удалось погасить Check Engine</string>
     <string name="servicio_esperando">Ожидание подключения к машине</string>
     <string name="servicio_ultimo">Ожидание подключения к машине. Последнее: %1$s</string>
+    <string name="notif_ultimo_borrado">Последнее стирание ГБО: %1$s, %2$s</string>
     <string name="voz_luces">Пожалуйста, включите фары</string>
     <string name="voz_motor">Внимание. Температура двигателя %1$s. Если она растёт, остановитесь в безопасном месте и проверьте охлаждающую жидкость.</string>
     <string name="voz_motor_repito">Повторяю. Температура двигателя %1$s.</string>

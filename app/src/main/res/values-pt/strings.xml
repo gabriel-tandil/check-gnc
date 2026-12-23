@@ -75,7 +75,7 @@
     <string name="quitar_ahorro">Tirar a economia de bateria</string>
     <string name="fabricantes_ayuda">Em Xiaomi, Huawei ou Oppo também é preciso ativar “Início automático” para o app nas configurações do celular.</string>
     <string name="aviso_fallas_titulo">Aviso falado para falhas que não são do GNV</string>
-    <string name="aviso_fallas_ayuda">Diz em voz alta o código e o que é a falha, mesmo com o celular no silencioso ou em Não perturbe. As limpezas do GNV usam uma notificação normal.</string>
+    <string name="aviso_fallas_ayuda">Diz em voz alta o código e o que é a falha, mesmo com o celular no silencioso ou em Não perturbe.</string>
     <string name="ninguno_todavia">Nenhum ainda</string>
     <string name="conocidos_titulo">Códigos do GNV (apagados automaticamente)</string>
     <string name="conocidos_vacio">Nenhum ainda. Quando aparecer o código do GNV, marque-o com “É do GNV” ou digite-o aqui.</string>
@@ -129,7 +129,6 @@
     <string name="canal_luces">Lembrete dos faróis</string>
     <string name="canal_servicio">Monitoramento em segundo plano</string>
     <string name="canal_fallas">Falhas desconhecidas e erros</string>
-    <string name="canal_borrados">Limpezas do código do GNV</string>
     <string name="notif_vigilando">Vigiando o Check Engine</string>
     <string name="notif_activa">Check GNV ativo</string>
     <string name="notif_dejar">Parar de verificar</string>
@@ -140,11 +139,10 @@
     <string name="notif_motor_titulo">Motor quente: %1$s</string>
     <string name="notif_motor_texto">Se continuar subindo, pare em um lugar seguro e verifique o líquido de arrefecimento.</string>
     <string name="notif_motor_largo">O líquido de arrefecimento está a %1$s. Se continuar subindo, pare em um lugar seguro e verifique o líquido de arrefecimento.</string>
-    <string name="notif_borrado_titulo">Check Engine apagado</string>
-    <string name="notif_borrado_texto">Apagado %1$s (GNV)</string>
     <string name="notif_error_titulo">Não foi possível apagar o Check Engine</string>
     <string name="servicio_esperando">Esperando a conexão com o carro</string>
     <string name="servicio_ultimo">Esperando a conexão com o carro. Último: %1$s</string>
+    <string name="notif_ultimo_borrado">Última limpeza do GNV: %1$s, %2$s</string>
     <string name="voz_luces">Por favor, acenda os faróis</string>
     <string name="voz_motor">Atenção. A temperatura do motor está em %1$s. Se continuar subindo, pare em um lugar seguro e verifique o líquido de arrefecimento.</string>
     <string name="voz_motor_repito">Repito. A temperatura do motor está em %1$s.</string>

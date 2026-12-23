@@ -320,7 +320,6 @@ object Monitor {
                             t(R.string.borrado_apagado)
                         }
                         registrar(TipoEvento.BORRADO, d.codigos, txt)
-                        Notificaciones.borrado(context, d.codigos)
                         terminar(t(R.string.se_borro, d.codigos.joinToString()), emptyList(), r.pendientesDespues, emptyList())
                     }
 

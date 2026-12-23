@@ -75,7 +75,7 @@
     <string name="quitar_ahorro">برداشتن صرفه‌جویی باتری</string>
     <string name="fabricantes_ayuda">در شیائومی، هواوی یا اوپو باید «شروع خودکار» را هم برای برنامه در تنظیمات گوشی فعال کنید.</string>
     <string name="aviso_fallas_titulo">هشدار صوتی برای خطاهایی که مال سی‌ان‌جی نیستند</string>
-    <string name="aviso_fallas_ayuda">کد و نوع خرابی را با صدا می‌گوید، حتی وقتی گوشی بی‌صدا یا در حالت مزاحم نشوید است. پاک کردن کدهای سی‌ان‌جی با یک اعلان معمولی همراه است.</string>
+    <string name="aviso_fallas_ayuda">کد و نوع خرابی را با صدا می‌گوید، حتی وقتی گوشی بی‌صدا یا در حالت مزاحم نشوید است.</string>
     <string name="ninguno_todavia">هنوز هیچ‌کدام</string>
     <string name="conocidos_titulo">کدهای سی‌ان‌جی (خودکار پاک می‌شوند)</string>
     <string name="conocidos_vacio">هنوز هیچ‌کدام. وقتی کد سی‌ان‌جی ظاهر شد، آن را با «مال سی‌ان‌جی است» علامت بزنید یا اینجا بنویسید.</string>
@@ -129,7 +129,6 @@
     <string name="canal_luces">یادآوری چراغ‌ها</string>
     <string name="canal_servicio">پایش در پس‌زمینه</string>
     <string name="canal_fallas">خطاهای ناشناخته و اشکالات</string>
-    <string name="canal_borrados">پاک کردن کد سی‌ان‌جی</string>
     <string name="notif_vigilando">در حال پایش چراغ چک</string>
     <string name="notif_activa">بررسی سی‌ان‌جی فعال است</string>
     <string name="notif_dejar">توقف بررسی</string>
@@ -140,11 +139,10 @@
     <string name="notif_motor_titulo">موتور داغ: %1$s</string>
     <string name="notif_motor_texto">اگر دما بالاتر رفت، در جای امنی توقف کنید و مایع خنک‌کننده را بررسی کنید.</string>
     <string name="notif_motor_largo">دمای مایع خنک‌کننده %1$s است. اگر بالاتر رفت، در جای امنی توقف کنید و مایع خنک‌کننده را بررسی کنید.</string>
-    <string name="notif_borrado_titulo">چراغ چک خاموش شد</string>
-    <string name="notif_borrado_texto">پاک شد: %1$s (سی‌ان‌جی)</string>
     <string name="notif_error_titulo">خاموش کردن چراغ چک ممکن نشد</string>
     <string name="servicio_esperando">در انتظار اتصال به خودرو</string>
     <string name="servicio_ultimo">در انتظار اتصال به خودرو. آخرین: %1$s</string>
+    <string name="notif_ultimo_borrado">آخرین پاک کردن سی‌ان‌جی: %1$s، %2$s</string>
     <string name="voz_luces">لطفاً چراغ‌ها را روشن کنید</string>
     <string name="voz_motor">توجه. دمای موتور %1$s است. اگر بالاتر رفت، در جای امنی توقف کنید و مایع خنک‌کننده را بررسی کنید.</string>
     <string name="voz_motor_repito">تکرار می‌کنم. دمای موتور %1$s است.</string>

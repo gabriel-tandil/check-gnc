@@ -75,7 +75,7 @@
     <string name="quitar_ahorro">Batareya tejashni oʻchirish</string>
     <string name="fabricantes_ayuda">Xiaomi, Huawei yoki Oppo telefonlarida sozlamalardan ilova uchun “Avtomatik ishga tushish”ni ham yoqish kerak.</string>
     <string name="aviso_fallas_titulo">Metanga aloqasi yoʻq nosozliklar uchun ovozli ogohlantirish</string>
-    <string name="aviso_fallas_ayuda">Telefon ovozsiz yoki “Bezovta qilinmasin” rejimida boʻlsa ham kodni va nosozlik nimaligini ovoz chiqarib aytadi. Metan kodlari oʻchirilganda oddiy bildirishnoma chiqadi.</string>
+    <string name="aviso_fallas_ayuda">Telefon ovozsiz yoki “Bezovta qilinmasin” rejimida boʻlsa ham kodni va nosozlik nimaligini ovoz chiqarib aytadi.</string>
     <string name="ninguno_todavia">Hozircha yoʻq</string>
     <string name="conocidos_titulo">Metan kodlari (avtomatik oʻchiriladi)</string>
     <string name="conocidos_vacio">Hozircha yoʻq. Metan kodi chiqqanda uni “Metandan” bilan belgilang yoki shu yerga yozing.</string>
@@ -129,7 +129,6 @@
     <string name="canal_luces">Chiroqlar haqida eslatma</string>
     <string name="canal_servicio">Fonda kuzatuv</string>
     <string name="canal_fallas">Nomaʼlum nosozliklar va xatolar</string>
-    <string name="canal_borrados">Metan kodini oʻchirish</string>
     <string name="notif_vigilando">Check Engine kuzatilmoqda</string>
     <string name="notif_activa">Metan Check ishlamoqda</string>
     <string name="notif_dejar">Tekshirishni toʻxtatish</string>
@@ -140,11 +139,10 @@
     <string name="notif_motor_titulo">Dvigatel qizidi: %1$s</string>
     <string name="notif_motor_texto">Agar koʻtarilishda davom etsa, xavfsiz joyda toʻxtang va sovutish suyuqligini tekshiring.</string>
     <string name="notif_motor_largo">Sovutish suyuqligi %1$s. Agar koʻtarilishda davom etsa, xavfsiz joyda toʻxtang va sovutish suyuqligini tekshiring.</string>
-    <string name="notif_borrado_titulo">Check Engine oʻchdi</string>
-    <string name="notif_borrado_texto">Oʻchirildi %1$s (metan)</string>
     <string name="notif_error_titulo">Check Engine chirogʻini oʻchirib boʻlmadi</string>
     <string name="servicio_esperando">Mashinaga ulanish kutilmoqda</string>
     <string name="servicio_ultimo">Mashinaga ulanish kutilmoqda. Oxirgisi: %1$s</string>
+    <string name="notif_ultimo_borrado">Oxirgi metan kodi oʻchirilishi: %1$s, %2$s</string>
     <string name="voz_luces">Iltimos, chiroqlarni yoqing</string>
     <string name="voz_motor">Diqqat. Dvigatel harorati %1$s. Agar koʻtarilishda davom etsa, xavfsiz joyda toʻxtang va sovutish suyuqligini tekshiring.</string>
     <string name="voz_motor_repito">Takrorlayman. Dvigatel harorati %1$s.</string>

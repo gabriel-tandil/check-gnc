@@ -43,10 +43,12 @@ object Notificaciones {
             listOf(
                 NotificationChannel(CANAL_SERVICIO, t(R.string.canal_servicio), NotificationManager.IMPORTANCE_LOW),
                 NotificationChannel(CANAL_FALLAS, t(R.string.canal_fallas), NotificationManager.IMPORTANCE_HIGH),
-                // Normal: suena y vibra según la configuración del celular (silencio, No molestar, volumen).
-                NotificationChannel(CANAL_BORRADOS, t(R.string.canal_borrados), NotificationManager.IMPORTANCE_DEFAULT),
             ),
         )
+        // Los borrados del GNC ahora se muestran en la notificación fija: se quita el canal y
+        // el aviso aparte que tenían las versiones anteriores.
+        nm.deleteNotificationChannel(CANAL_BORRADOS)
+        nm.cancel(ID_BORRADO)
     }
 
     private fun abrirApp(context: Context): PendingIntent =
@@ -56,7 +58,8 @@ object Notificaciones {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    fun servicio(context: Context, texto: String, revisando: Boolean): Notification {
+    /** @param ultimoBorrado línea con el último borrado del GNC, o null si no hubo. */
+    fun servicio(context: Context, texto: String, revisando: Boolean, ultimoBorrado: String? = null): Notification {
         val detener = PendingIntent.getService(
             context, 1,
             Intent(context, ServicioMonitor::class.java).setAction(ServicioMonitor.ACCION_DETENER),
@@ -69,12 +72,30 @@ object Notificaciones {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(abrirApp(context))
+        if (ultimoBorrado != null) {
+            n.setStyle(NotificationCompat.BigTextStyle().bigText(texto + "\n" + ultimoBorrado))
+        }
         if (revisando) n.addAction(0, Idioma.texto(context, R.string.notif_dejar), detener)
         return n.build()
     }
 
-    fun actualizarServicio(context: Context, texto: String, revisando: Boolean) =
-        mostrar(context, ID_SERVICIO, servicio(context, texto, revisando))
+    fun actualizarServicio(context: Context, texto: String, revisando: Boolean, ultimoBorrado: String? = null) =
+        mostrar(context, ID_SERVICIO, servicio(context, texto, revisando, ultimoBorrado))
+
+    /** "Último borrado del GNC: P0171, 08:06" (con la fecha si no fue hoy). */
+    fun textoUltimoBorrado(context: Context, evento: Evento): String {
+        val locale = Idioma.locale(context)
+        val hoy = android.text.format.DateUtils.isToday(evento.momento)
+        val formato = if (hoy) {
+            java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, locale)
+        } else {
+            java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT, locale)
+        }
+        return Idioma.texto(
+            context, R.string.notif_ultimo_borrado,
+            evento.codigos.joinToString(), formato.format(java.util.Date(evento.momento)),
+        )
+    }
 
     fun fallaDesconocida(context: Context, codigos: List<String>) {
         val detalle = codigos.joinToString("\n") { Monitor.conDescripcion(it) }
@@ -116,17 +137,6 @@ object Notificaciones {
                     .bigText(Idioma.texto(context, R.string.notif_motor_largo, Unidades.textoTemperatura(context, grados))),
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
-            .setContentIntent(abrirApp(context))
-            .build(),
-    )
-
-    fun borrado(context: Context, codigos: List<String>) = mostrar(
-        context, ID_BORRADO,
-        NotificationCompat.Builder(context, CANAL_BORRADOS)
-            .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle(Idioma.texto(context, R.string.notif_borrado_titulo))
-            .setContentText(Idioma.texto(context, R.string.notif_borrado_texto, codigos.joinToString()))
             .setAutoCancel(true)
             .setContentIntent(abrirApp(context))
             .build(),

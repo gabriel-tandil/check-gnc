@@ -75,7 +75,7 @@
     <string name="quitar_ahorro">Remove battery saving</string>
     <string name="fabricantes_ayuda">On Xiaomi, Huawei or Oppo you also need to enable \"Autostart\" for the app in the phone settings.</string>
     <string name="aviso_fallas_titulo">Spoken alert for faults not caused by the CNG system</string>
-    <string name="aviso_fallas_ayuda">Says the code and what the fault is out loud, even if the phone is on silent or Do Not Disturb. CNG clears use a normal notification.</string>
+    <string name="aviso_fallas_ayuda">Says the code and what the fault is out loud, even if the phone is on silent or Do Not Disturb.</string>
     <string name="ninguno_todavia">None yet</string>
     <string name="conocidos_titulo">CNG codes (cleared automatically)</string>
     <string name="conocidos_vacio">None yet. When the CNG code shows up, mark it with \"It\'s CNG\" or type it here.</string>
@@ -129,7 +129,6 @@
     <string name="canal_luces">Headlight reminder</string>
     <string name="canal_servicio">Background monitoring</string>
     <string name="canal_fallas">Unknown faults and errors</string>
-    <string name="canal_borrados">CNG code clears</string>
     <string name="notif_vigilando">Watching the Check Engine light</string>
     <string name="notif_activa">CNG Check running</string>
     <string name="notif_dejar">Stop checking</string>
@@ -140,11 +139,10 @@
     <string name="notif_motor_titulo">Hot engine: %1$s</string>
     <string name="notif_motor_texto">If it keeps rising, stop in a safe place and check the coolant.</string>
     <string name="notif_motor_largo">The coolant is at %1$s. If it keeps rising, stop in a safe place and check the coolant.</string>
-    <string name="notif_borrado_titulo">Check Engine light off</string>
-    <string name="notif_borrado_texto">Cleared %1$s (CNG)</string>
     <string name="notif_error_titulo">Could not turn off the Check Engine light</string>
     <string name="servicio_esperando">Waiting for the connection with the car</string>
     <string name="servicio_ultimo">Waiting for the connection with the car. Last: %1$s</string>
+    <string name="notif_ultimo_borrado">Last CNG clear: %1$s, %2$s</string>
     <string name="voz_luces">Please turn on the headlights</string>
     <string name="voz_motor">Warning. The engine temperature is %1$s. If it keeps rising, stop in a safe place and check the coolant.</string>
     <string name="voz_motor_repito">Again. The engine temperature is %1$s.</string>

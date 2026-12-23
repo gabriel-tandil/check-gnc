@@ -75,7 +75,7 @@
     <string name="quitar_ahorro">Անջատել մարտկոցի խնայողությունը</string>
     <string name="fabricantes_ayuda">Xiaomi, Huawei կամ Oppo հեռախոսներում պետք է նաև կարգավորումներում միացնել «Ինքնագործարկում» հավելվածի համար։</string>
     <string name="aviso_fallas_titulo">Ձայնային զգուշացում գազից չեղող անսարքությունների համար</string>
-    <string name="aviso_fallas_ayuda">Բարձրաձայն ասում է կոդը և թե ինչ անսարքություն է, նույնիսկ անձայն կամ «Չանհանգստացնել» ռեժիմում։ Գազի կոդերի ջնջումն ուղեկցվում է սովորական ծանուցումով։</string>
+    <string name="aviso_fallas_ayuda">Բարձրաձայն ասում է կոդը և թե ինչ անսարքություն է, նույնիսկ անձայն կամ «Չանհանգստացնել» ռեժիմում։</string>
     <string name="ninguno_todavia">Դեռ ոչ մեկը</string>
     <string name="conocidos_titulo">Գազի կոդեր (ջնջվում են ինքնաբերաբար)</string>
     <string name="conocidos_vacio">Դեռ ոչ մեկը։ Երբ գազի կոդը հայտնվի, նշեք այն «Գազից է» կոճակով կամ գրեք այստեղ։</string>
@@ -129,7 +129,6 @@
     <string name="canal_luces">Լույսերի հիշեցում</string>
     <string name="canal_servicio">Ֆոնային հսկողություն</string>
     <string name="canal_fallas">Անհայտ անսարքություններ և սխալներ</string>
-    <string name="canal_borrados">Գազի կոդի ջնջում</string>
     <string name="notif_vigilando">Հսկում է Check Engine-ը</string>
     <string name="notif_activa">Գազի ստուգումն աշխատում է</string>
     <string name="notif_dejar">Դադարեցնել ստուգումը</string>
@@ -140,11 +139,10 @@
     <string name="notif_motor_titulo">Շարժիչը տաք է՝ %1$s</string>
     <string name="notif_motor_texto">Եթե շարունակի բարձրանալ, կանգնեք ապահով տեղում և ստուգեք հովացման հեղուկը։</string>
     <string name="notif_motor_largo">Հովացման հեղուկը %1$s է։ Եթե շարունակի բարձրանալ, կանգնեք ապահով տեղում և ստուգեք հովացման հեղուկը։</string>
-    <string name="notif_borrado_titulo">Check Engine-ը մարեց</string>
-    <string name="notif_borrado_texto">Ջնջվեց %1$s (գազ)</string>
     <string name="notif_error_titulo">Չհաջողվեց մարել Check Engine-ը</string>
     <string name="servicio_esperando">Սպասում է մեքենայի հետ կապին</string>
     <string name="servicio_ultimo">Սպասում է մեքենայի հետ կապին։ Վերջինը՝ %1$s</string>
+    <string name="notif_ultimo_borrado">Գազի վերջին ջնջում՝ %1$s, %2$s</string>
     <string name="voz_luces">Խնդրում եմ, վառեք լույսերը</string>
     <string name="voz_motor">Ուշադրություն։ Շարժիչի ջերմաստիճանը %1$s է։ Եթե շարունակի բարձրանալ, կանգնեք ապահով տեղում և ստուգեք հովացման հեղուկը։</string>
     <string name="voz_motor_repito">Կրկնում եմ։ Շարժիչի ջերմաստիճանը %1$s է։</string>

@@ -183,7 +183,8 @@ en el siguiente ciclo.
   de alarma: suena aunque el celular esté en silencio o en No molestar; si el volumen de
   alarma está muy bajo, lo sube mientras habla. Hay un botón "Probar la voz". Con No
   molestar en "Silencio total" ni las alarmas suenan.
-- **Borrados del GNC:** notificación normal, que respeta el volumen y el modo del celular.
+- **Borrados del GNC:** no tienen un aviso aparte. Se ven en la notificación fija: al
+  expandirla aparece "Último borrado del GNC: P0171, 08:06".
 
 ### Avisos en el viaje
 

@@ -75,7 +75,7 @@
     <string name="quitar_ahorro">बैटरी बचत हटाएँ</string>
     <string name="fabricantes_ayuda">Xiaomi, Huawei या Oppo में फ़ोन की सेटिंग में ऐप के लिए “ऑटो-स्टार्ट” भी चालू करना होता है।</string>
     <string name="aviso_fallas_titulo">उन खराबियों की आवाज़ वाली चेतावनी जो सीएनजी की नहीं हैं</string>
-    <string name="aviso_fallas_ayuda">कोड और खराबी क्या है, यह बोलकर बताता है, भले फ़ोन साइलेंट या “परेशान न करें” पर हो। सीएनजी के कोड मिटने पर साधारण सूचना आती है।</string>
+    <string name="aviso_fallas_ayuda">कोड और खराबी क्या है, यह बोलकर बताता है, भले फ़ोन साइलेंट या “परेशान न करें” पर हो।</string>
     <string name="ninguno_todavia">अभी कोई नहीं</string>
     <string name="conocidos_titulo">सीएनजी के कोड (अपने-आप मिटते हैं)</string>
     <string name="conocidos_vacio">अभी कोई नहीं। जब सीएनजी का कोड आए, उसे “सीएनजी का है” से चिह्नित करें या यहाँ लिखें।</string>
@@ -129,7 +129,6 @@
     <string name="canal_luces">लाइटों का रिमाइंडर</string>
     <string name="canal_servicio">बैकग्राउंड निगरानी</string>
     <string name="canal_fallas">अज्ञात खराबियाँ और त्रुटियाँ</string>
-    <string name="canal_borrados">सीएनजी कोड का मिटना</string>
     <string name="notif_vigilando">चेक इंजन पर नज़र</string>
     <string name="notif_activa">सीएनजी चेक चालू</string>
     <string name="notif_dejar">जाँच रोकें</string>
@@ -140,11 +139,10 @@
     <string name="notif_motor_titulo">इंजन गरम: %1$s</string>
     <string name="notif_motor_texto">अगर यह बढ़ता रहे, तो सुरक्षित जगह रुकें और कूलेंट जाँचें।</string>
     <string name="notif_motor_largo">कूलेंट %1$s पर है। अगर यह बढ़ता रहे, तो सुरक्षित जगह रुकें और कूलेंट जाँचें।</string>
-    <string name="notif_borrado_titulo">चेक इंजन बुझ गया</string>
-    <string name="notif_borrado_texto">मिटाया %1$s (सीएनजी)</string>
     <string name="notif_error_titulo">चेक इंजन बुझाया नहीं जा सका</string>
     <string name="servicio_esperando">गाड़ी से जुड़ने का इंतज़ार</string>
     <string name="servicio_ultimo">गाड़ी से जुड़ने का इंतज़ार। पिछला: %1$s</string>
+    <string name="notif_ultimo_borrado">सीएनजी का पिछला मिटाना: %1$s, %2$s</string>
     <string name="voz_luces">कृपया लाइटें जलाएँ</string>
     <string name="voz_motor">ध्यान दें। इंजन का तापमान %1$s है। अगर यह बढ़ता रहे, तो सुरक्षित जगह रुकें और कूलेंट जाँचें।</string>
     <string name="voz_motor_repito">फिर से। इंजन का तापमान %1$s है।</string>

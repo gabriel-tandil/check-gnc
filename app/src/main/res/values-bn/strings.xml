@@ -75,7 +75,7 @@
     <string name="quitar_ahorro">ব্যাটারি সাশ্রয় বন্ধ করুন</string>
     <string name="fabricantes_ayuda">Xiaomi, Huawei বা Oppo-তে ফোনের সেটিংসে অ্যাপের জন্য “অটো-স্টার্ট”ও চালু করতে হয়।</string>
     <string name="aviso_fallas_titulo">সিএনজির নয় এমন ত্রুটির জন্য কণ্ঠ সতর্কতা</string>
-    <string name="aviso_fallas_ayuda">কোড আর ত্রুটিটা কী তা কণ্ঠে বলে, ফোন সাইলেন্ট বা “বিরক্ত করবেন না”-তে থাকলেও। সিএনজির কোড মুছলে সাধারণ নোটিফিকেশন আসে।</string>
+    <string name="aviso_fallas_ayuda">কোড আর ত্রুটিটা কী তা কণ্ঠে বলে, ফোন সাইলেন্ট বা “বিরক্ত করবেন না”-তে থাকলেও।</string>
     <string name="ninguno_todavia">এখনো নেই</string>
     <string name="conocidos_titulo">সিএনজির কোড (নিজে মুছে যায়)</string>
     <string name="conocidos_vacio">এখনো নেই। সিএনজির কোড এলে “সিএনজির” দিয়ে চিহ্নিত করুন বা এখানে লিখুন।</string>
@@ -129,7 +129,6 @@
     <string name="canal_luces">বাতি জ্বালানোর রিমাইন্ডার</string>
     <string name="canal_servicio">ব্যাকগ্রাউন্ড নজরদারি</string>
     <string name="canal_fallas">অজানা ত্রুটি ও সমস্যা</string>
-    <string name="canal_borrados">সিএনজি কোড মোছা</string>
     <string name="notif_vigilando">চেক ইঞ্জিনে নজর রাখছে</string>
     <string name="notif_activa">সিএনজি চেক চালু</string>
     <string name="notif_dejar">পরীক্ষা বন্ধ করুন</string>
@@ -140,11 +139,10 @@
     <string name="notif_motor_titulo">ইঞ্জিন গরম: %1$s</string>
     <string name="notif_motor_texto">বাড়তে থাকলে নিরাপদ জায়গায় থামুন আর কুল্যান্ট দেখুন।</string>
     <string name="notif_motor_largo">কুল্যান্ট %1$s-এ আছে। বাড়তে থাকলে নিরাপদ জায়গায় থামুন আর কুল্যান্ট দেখুন।</string>
-    <string name="notif_borrado_titulo">চেক ইঞ্জিন নিভেছে</string>
-    <string name="notif_borrado_texto">মুছেছে %1$s (সিএনজি)</string>
     <string name="notif_error_titulo">চেক ইঞ্জিন নেভানো যায়নি</string>
     <string name="servicio_esperando">গাড়ির সাথে সংযোগের অপেক্ষা</string>
     <string name="servicio_ultimo">গাড়ির সাথে সংযোগের অপেক্ষা। শেষ: %1$s</string>
+    <string name="notif_ultimo_borrado">সিএনজির শেষ মোছা: %1$s, %2$s</string>
     <string name="voz_luces">দয়া করে বাতি জ্বালান</string>
     <string name="voz_motor">সতর্কতা। ইঞ্জিনের তাপমাত্রা %1$s। বাড়তে থাকলে নিরাপদ জায়গায় থামুন আর কুল্যান্ট দেখুন।</string>
     <string name="voz_motor_repito">আবার বলছি। ইঞ্জিনের তাপমাত্রা %1$s।</string>
