@@ -19,9 +19,9 @@ android {
     }
 
     // Firma fija: Android solo instala una actualización encima si tiene la misma firma.
-    // Por ahora la clave está en app/firma/ (el repositorio es privado). Si se definen las
-    // variables FIRMA_ALMACEN, FIRMA_CLAVE y FIRMA_ALIAS (por ejemplo desde secretos de
-    // GitHub), se usan esas en su lugar.
+    // La clave no está en el repositorio: se toma de las variables FIRMA_ALMACEN, FIRMA_CLAVE y
+    // FIRMA_ALIAS (en GitHub, de los secretos del repositorio), o de app/firma/ si existe
+    // localmente (ignorada por git).
     val propiedadesFirma = Properties().apply {
         val archivo = file("firma/firma.properties")
         if (archivo.exists()) archivo.inputStream().use { load(it) }

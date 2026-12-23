@@ -34,8 +34,6 @@ jobs:
             echo "$FIRMA_ALMACEN_BASE64" | base64 -d > "$RUNNER_TEMP/firma.jks"
             echo "FIRMA_ALMACEN=$RUNNER_TEMP/firma.jks" >> "$GITHUB_ENV"
             echo "FIRMA=fija" >> "$GITHUB_ENV"
-          elif [ -f app/firma/check-gnc.jks ]; then
-            echo "FIRMA=fija" >> "$GITHUB_ENV"
           else
             echo "::warning::Sin clave de firma: el APK se firma con una clave de depuración temporal"
             echo "FIRMA=temporal" >> "$GITHUB_ENV"
@@ -54,7 +52,8 @@ jobs:
 
       # En main, publica el APK en la release "ultima" (se reemplaza en cada push).
       - name: Publicar release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        # Solo con la firma fija: un APK con otra firma no se instala encima del anterior.
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.FIRMA == 'fija'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

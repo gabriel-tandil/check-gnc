@@ -10,4 +10,4 @@ captures/
 *.aab
 *.jks
 *.keystore
-!app/firma/check-gnc.jks
+app/firma/

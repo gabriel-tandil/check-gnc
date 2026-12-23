@@ -136,14 +136,13 @@ app/    App Android (Jetpack Compose): Bluetooth, servicio en segundo plano,
   **"ultima"** (`check-gnc.apk`). Para instalarlo hay que permitir "instalar apps
   desconocidas".
 - **Firma:** para que cada versión se instale encima de la anterior, todas tienen que
-  estar firmadas con la misma clave. Por ahora la clave está en `app/firma/`
-  (`check-gnc.jks` y `firma.properties`), porque el repositorio es privado. **Si el
-  repositorio se hace público, antes hay que sacarla de ahí** y cargarla en tres secretos
-  de GitHub: `FIRMA_ALMACEN_BASE64` (el `.jks` en base64), `FIRMA_CLAVE` y `FIRMA_ALIAS`.
-  Además, la clave queda en el historial de git, así que habría que limpiarlo o
-  cambiar de clave.
-  **Guardá una copia de la clave:** si se pierde, la próxima versión no se va a poder
-  instalar encima y habrá que desinstalar la app (se pierde el historial).
+  estar firmadas con la misma clave. La clave no está en el repositorio: GitHub la toma
+  de tres secretos del repositorio, `FIRMA_ALMACEN_BASE64` (el `.jks` en base64),
+  `FIRMA_CLAVE` y `FIRMA_ALIAS`. Sin ellos no se publica la release. Para compilar firmado
+  en otra máquina, poné `check-gnc.jks` y `firma.properties` en `app/firma/` (git la ignora).
+  **Guardá una copia de la clave fuera de GitHub:** los secretos no se pueden volver a leer,
+  y si se pierde la clave la próxima versión no se va a poder instalar encima (hay que
+  desinstalar la app y se pierde el historial).
 - **Local**, con Android Studio o con el SDK de Android instalado:
 
   ```bash
