@@ -93,6 +93,12 @@
     <string name="unidad_auto">อัตโนมัติ (ตามประเทศ)</string>
     <string name="voz_temp_c">%1$d องศา</string>
     <string name="voz_temp_f">%1$d องศาฟาเรนไฮต์</string>
+    <string name="editar_texto">แก้ข้อความ</string>
+    <string name="guardar">บันทึก</string>
+    <string name="restablecer">กลับเป็นข้อความเดิม</string>
+    <string name="voz_editar_titulo">ข้อความเตือนด้วยเสียง</string>
+    <string name="voz_ayuda_motor">พิมพ์ {temp} ตรงที่ต้องการให้พูดอุณหภูมิ</string>
+    <string name="voz_ayuda_fallas">นี่คือประโยคเริ่มต้น หลังจากนั้นจะพูดรหัสและบอกว่าแต่ละรายการผิดปกติอะไร</string>
     <string name="idioma_auto">อัตโนมัติ (ภาษาของโทรศัพท์)</string>
     <string name="estado_sin_revisar">ยังไม่ได้ตรวจ</string>
     <string name="elegi_adaptador">เลือกอะแดปเตอร์ OBD จากรายการ</string>

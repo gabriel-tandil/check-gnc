@@ -93,6 +93,12 @@
     <string name="unidad_auto">Ավտոմատ (ըստ երկրի)</string>
     <string name="voz_temp_c">%1$d աստիճան</string>
     <string name="voz_temp_f">%1$d աստիճան Ֆարենհայտ</string>
+    <string name="editar_texto">Փոխել տեքստը</string>
+    <string name="guardar">Պահել</string>
+    <string name="restablecer">Վերադարձնել բնօրինակը</string>
+    <string name="voz_editar_titulo">Ձայնային զգուշացման տեքստ</string>
+    <string name="voz_ayuda_motor">Գրեք {temp} այնտեղ, որտեղ պետք է լինի ջերմաստիճանը։</string>
+    <string name="voz_ayuda_fallas">Սա սկզբնական նախադասությունն է։ Դրանից հետո ասվում են կոդերը և ինչ անսարքություն է յուրաքանչյուրը։</string>
     <string name="idioma_auto">Ավտոմատ (հեռախոսի լեզուն)</string>
     <string name="estado_sin_revisar">Դեռ չի ստուգվել</string>
     <string name="elegi_adaptador">Ընտրեք OBD ադապտերը ցուցակից</string>

@@ -93,6 +93,12 @@
     <string name="unidad_auto">Автоматично (за країною)</string>
     <string name="voz_temp_c">%1$d градусів</string>
     <string name="voz_temp_f">%1$d градусів за Фаренгейтом</string>
+    <string name="editar_texto">Змінити текст</string>
+    <string name="guardar">Зберегти</string>
+    <string name="restablecer">Повернути початковий</string>
+    <string name="voz_editar_titulo">Текст голосового попередження</string>
+    <string name="voz_ayuda_motor">Напишіть {temp} там, де має бути температура.</string>
+    <string name="voz_ayuda_fallas">Це початкова фраза. Після неї називаються коди й що це за несправності.</string>
     <string name="idioma_auto">Автоматично (мова телефона)</string>
     <string name="estado_sin_revisar">Ще не перевірялося</string>
     <string name="elegi_adaptador">Виберіть адаптер OBD у списку</string>

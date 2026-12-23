@@ -93,6 +93,12 @@
     <string name="unidad_auto">अपने-आप (देश के अनुसार)</string>
     <string name="voz_temp_c">%1$d डिग्री</string>
     <string name="voz_temp_f">%1$d डिग्री फ़ारेनहाइट</string>
+    <string name="editar_texto">पाठ बदलें</string>
+    <string name="guardar">सहेजें</string>
+    <string name="restablecer">मूल पाठ वापस लाएँ</string>
+    <string name="voz_editar_titulo">आवाज़ वाली चेतावनी का पाठ</string>
+    <string name="voz_ayuda_motor">जहाँ तापमान आना है वहाँ {temp} लिखें।</string>
+    <string name="voz_ayuda_fallas">यह शुरुआती वाक्य है। इसके बाद कोड और हर खराबी क्या है, बताया जाता है।</string>
     <string name="idioma_auto">अपने-आप (फ़ोन की भाषा)</string>
     <string name="estado_sin_revisar">अभी जाँच नहीं हुई</string>
     <string name="elegi_adaptador">सूची में से OBD एडैप्टर चुनें</string>

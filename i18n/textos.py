@@ -92,6 +92,12 @@ T = [
 ("unidad_auto", "Automática (según el país)", "Automatic (by country)"),
 ("voz_temp_c", "%1$d grados", "%1$d degrees"),
 ("voz_temp_f", "%1$d grados Fahrenheit", "%1$d degrees Fahrenheit"),
+("editar_texto", "Cambiar el texto", "Change the text"),
+("guardar", "Guardar", "Save"),
+("restablecer", "Volver al original", "Restore original"),
+("voz_editar_titulo", "Texto del aviso hablado", "Spoken alert text"),
+("voz_ayuda_motor", "Escribí {temp} donde va la temperatura.", "Write {temp} where the temperature goes."),
+("voz_ayuda_fallas", "Es la frase del principio. Después se dicen los códigos y qué es cada falla.", "This is the opening sentence. The codes and what each fault is are said after it."),
 ("idioma_auto", "Automático (idioma del celular)", "Automatic (phone language)"),
 # Monitor
 ("estado_sin_revisar", "Todavía no se revisó", "Not checked yet"),

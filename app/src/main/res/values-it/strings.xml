@@ -93,6 +93,12 @@
     <string name="unidad_auto">Automatica (in base al paese)</string>
     <string name="voz_temp_c">%1$d gradi</string>
     <string name="voz_temp_f">%1$d gradi Fahrenheit</string>
+    <string name="editar_texto">Cambia il testo</string>
+    <string name="guardar">Salva</string>
+    <string name="restablecer">Ripristina l\'originale</string>
+    <string name="voz_editar_titulo">Testo dell\'avviso vocale</string>
+    <string name="voz_ayuda_motor">Scrivi {temp} dove va la temperatura.</string>
+    <string name="voz_ayuda_fallas">È la frase iniziale. Dopo vengono detti i codici e di che guasto si tratta.</string>
     <string name="idioma_auto">Automatica (lingua del telefono)</string>
     <string name="estado_sin_revisar">Non ancora controllato</string>
     <string name="elegi_adaptador">Scegli l\'adattatore OBD nell\'elenco</string>

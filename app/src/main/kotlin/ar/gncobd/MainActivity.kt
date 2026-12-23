@@ -537,7 +537,10 @@ private fun TarjetaViaje(ajustes: Ajustes) {
                 Monitor.cambiarAjustes { it.copy(minutosAviso = v) }
             }
         }
-        OutlinedButton(onClick = { Voz.decir(ctx, Frases.luces(ctx)) }) { Text(stringResource(R.string.probar_voz)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { Voz.decir(ctx, Frases.luces(ctx)) }) { Text(stringResource(R.string.probar_voz)) }
+            EditarVoz(ajustes.vozLuces, Frases.lucesOriginal(ctx), null) { v -> Monitor.cambiarAjustes { it.copy(vozLuces = v) } }
+        }
 
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -564,10 +567,47 @@ private fun TarjetaViaje(ajustes: Ajustes) {
         ) { v ->
             Monitor.cambiarAjustes { it.copy(temperaturaMaxima = Unidades.aCelsius(v, it)) }
         }
-        OutlinedButton(onClick = { Voz.decir(ctx, Frases.motor(ctx, ajustes.temperaturaMaxima)) }) {
-            Text(stringResource(R.string.probar_voz))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { Voz.decir(ctx, Frases.motor(ctx, ajustes.temperaturaMaxima)) }) {
+                Text(stringResource(R.string.probar_voz))
+            }
+            EditarVoz(ajustes.vozMotor, Frases.motorOriginal(ctx), stringResource(R.string.voz_ayuda_motor)) { v ->
+                Monitor.cambiarAjustes { it.copy(vozMotor = v) }
+            }
         }
     }
+}
+
+/**
+ * Botón para cambiar el texto de un aviso hablado. Guarda null si queda vacío, igual al
+ * original o si se vuelve al original.
+ */
+@Composable
+private fun EditarVoz(actual: String?, original: String, ayuda: String?, guardar: (String?) -> Unit) {
+    var abierto by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { abierto = true }) { Text(stringResource(R.string.editar_texto)) }
+    if (!abierto) return
+    var texto by rememberSaveable { mutableStateOf(actual ?: original) }
+    AlertDialog(
+        onDismissRequest = { abierto = false },
+        title = { Text(stringResource(R.string.voz_editar_titulo)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (ayuda != null) Text(ayuda, style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(value = texto, onValueChange = { texto = it }, modifier = Modifier.fillMaxWidth())
+                TextButton(onClick = { texto = original }) { Text(stringResource(R.string.restablecer)) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                guardar(texto.trim().takeIf { it.isNotEmpty() && it != original })
+                abierto = false
+            }) { Text(stringResource(R.string.guardar)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { abierto = false }) { Text(stringResource(R.string.cancelar)) }
+        },
+    )
 }
 
 /** Campo para un número entero; guarda solo los valores dentro de [rango]. */
@@ -653,6 +693,9 @@ private fun TarjetaSegundoPlano(ajustes: Ajustes, permisosOk: Boolean) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { Voz.decir(ctx, Frases.fallas(ctx, listOf("P0300"))) }) {
                 Text(stringResource(R.string.probar_voz))
+            }
+            EditarVoz(ajustes.vozFallas, Frases.fallasOriginal(ctx), stringResource(R.string.voz_ayuda_fallas)) { v ->
+                Monitor.cambiarAjustes { it.copy(vozFallas = v) }
             }
         }
     }

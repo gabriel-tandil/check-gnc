@@ -93,6 +93,12 @@
     <string name="unidad_auto">خودکار (ملک کے مطابق)</string>
     <string name="voz_temp_c">%1$d ڈگری</string>
     <string name="voz_temp_f">%1$d ڈگری فارن ہائیٹ</string>
+    <string name="editar_texto">متن بدلیں</string>
+    <string name="guardar">محفوظ کریں</string>
+    <string name="restablecer">اصل متن بحال کریں</string>
+    <string name="voz_editar_titulo">آواز والے انتباہ کا متن</string>
+    <string name="voz_ayuda_motor">جہاں درجہ حرارت آنا ہے وہاں {temp} لکھیں۔</string>
+    <string name="voz_ayuda_fallas">یہ ابتدائی جملہ ہے۔ اس کے بعد کوڈ اور ہر خرابی کی تفصیل بتائی جاتی ہے۔</string>
     <string name="idioma_auto">خودکار (فون کی زبان)</string>
     <string name="estado_sin_revisar">ابھی جانچ نہیں ہوئی</string>
     <string name="elegi_adaptador">فہرست میں سے OBD اڈاپٹر منتخب کریں</string>

@@ -93,6 +93,12 @@
     <string name="unidad_auto">自动（按国家）</string>
     <string name="voz_temp_c">%1$d 度</string>
     <string name="voz_temp_f">华氏 %1$d 度</string>
+    <string name="editar_texto">修改文字</string>
+    <string name="guardar">保存</string>
+    <string name="restablecer">恢复原文</string>
+    <string name="voz_editar_titulo">语音提醒文字</string>
+    <string name="voz_ayuda_motor">在要说温度的地方写 {temp}。</string>
+    <string name="voz_ayuda_fallas">这是开头的一句话，之后会说出故障码和每个故障的内容。</string>
     <string name="idioma_auto">自动（手机语言）</string>
     <string name="estado_sin_revisar">尚未检查</string>
     <string name="elegi_adaptador">请在列表中选择 OBD 适配器</string>

@@ -93,6 +93,12 @@
     <string name="unidad_auto">Automática (pelo país)</string>
     <string name="voz_temp_c">%1$d graus</string>
     <string name="voz_temp_f">%1$d graus Fahrenheit</string>
+    <string name="editar_texto">Mudar o texto</string>
+    <string name="guardar">Salvar</string>
+    <string name="restablecer">Voltar ao original</string>
+    <string name="voz_editar_titulo">Texto do aviso falado</string>
+    <string name="voz_ayuda_motor">Escreva {temp} onde vai a temperatura.</string>
+    <string name="voz_ayuda_fallas">É a frase do início. Depois são ditos os códigos e o que é cada falha.</string>
     <string name="idioma_auto">Automático (idioma do celular)</string>
     <string name="estado_sin_revisar">Ainda não verificado</string>
     <string name="elegi_adaptador">Escolha o adaptador OBD na lista</string>

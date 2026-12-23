@@ -93,6 +93,12 @@
     <string name="unidad_auto">Avtomatik (mamlakatga qarab)</string>
     <string name="voz_temp_c">%1$d daraja</string>
     <string name="voz_temp_f">Farengeyt boʻyicha %1$d daraja</string>
+    <string name="editar_texto">Matnni oʻzgartirish</string>
+    <string name="guardar">Saqlash</string>
+    <string name="restablecer">Asl matnga qaytarish</string>
+    <string name="voz_editar_titulo">Ovozli ogohlantirish matni</string>
+    <string name="voz_ayuda_motor">Harorat aytiladigan joyga {temp} deb yozing.</string>
+    <string name="voz_ayuda_fallas">Bu boshlangʻich gap. Undan keyin kodlar va har bir nosozlik nimaligi aytiladi.</string>
     <string name="idioma_auto">Avtomatik (telefon tili)</string>
     <string name="estado_sin_revisar">Hali tekshirilmagan</string>
     <string name="elegi_adaptador">Roʻyxatdan OBD adapterni tanlang</string>
