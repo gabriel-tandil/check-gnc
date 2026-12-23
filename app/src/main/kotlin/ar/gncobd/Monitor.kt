@@ -276,7 +276,8 @@ object Monitor {
             } catch (e: Exception) {
                 tecnico("Vigilancia del viaje: ${e.javaClass.simpleName}: ${e.message}")
                 cerrarConexionTomada()
-                _vivo.value = null
+                // Los últimos valores quedan a la vista (la pantalla los muestra apagados si son
+                // viejos): con un error suelto del adaptador no desaparecen y vuelven.
                 false
             }
         }

@@ -21,6 +21,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import kotlinx.coroutines.delay
+import androidx.compose.ui.draw.alpha
+import androidx.compose.runtime.produceState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.contentDescription
@@ -255,10 +258,21 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
                 Text(stringResource(R.string.ultima_revision, FECHA.format(Date(it))), style = MaterialTheme.typography.bodySmall)
             }
             val vivo by Monitor.vivo.collectAsStateWithLifecycle()
+            // Para apagar los valores cuando dejan de llegar lecturas nuevas.
+            val ahora by produceState(System.currentTimeMillis()) {
+                while (true) {
+                    delay(5_000)
+                    value = System.currentTimeMillis()
+                }
+            }
             vivo?.let { v ->
                 val caliente = (v.temperatura ?: 0) >= ajustes.temperaturaMaxima
+                val viejo = ahora - v.momento > 15_000
                 // Una fila de tres recuadros iguales, para que los valores no se corran al cambiar.
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().alpha(if (viejo) 0.4f else 1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     DatoVivo(
                         "🚗",
                         v.velocidad?.let { Unidades.textoVelocidad(ctx, it, ajustes) },

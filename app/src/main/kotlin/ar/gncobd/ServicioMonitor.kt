@@ -141,12 +141,15 @@ class ServicioMonitor : Service() {
         if (debe && vigilancia?.isActive != true) {
             Monitor.tecnico("Servicio: empieza la vigilancia del viaje")
             vigilancia = alcance.launch {
+                var fallos = 0
                 while (isActive) {
                     // Que el celular no se duerma entre lecturas; se renueva en cada vuelta.
                     bloqueoVigilancia.acquire(60_000)
                     val leyo = Monitor.vigilarViaje(this@ServicioMonitor)
-                    // Si no se pudo (auto apagado, adaptador fuera de alcance), espera más.
-                    delay(if (leyo) 5_000 else 30_000)
+                    fallos = if (leyo) 0 else fallos + 1
+                    // Un error suelto del adaptador se reintenta enseguida; si sigue sin poder
+                    // (auto apagado, adaptador fuera de alcance), espera más.
+                    delay(if (fallos in 0..FALLOS_RAPIDOS) 5_000 else 30_000)
                 }
             }
         } else if (!debe && vigilancia != null) {
@@ -237,6 +240,9 @@ class ServicioMonitor : Service() {
         const val EXTRA_MOTIVO = "motivo"
 
         private const val REINTENTOS_RAPIDOS = 3
+
+        /** Lecturas fallidas seguidas del viaje que se reintentan a los 5 s, antes de esperar 30 s. */
+        private const val FALLOS_RAPIDOS = 2
         private const val ESPERA_REINTENTO_MS = 30_000L
         private const val ESPERA_INICIAL_MS = 6_000L
 
