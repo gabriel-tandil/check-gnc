@@ -12,9 +12,9 @@ Repo: https://github.com/gabriel-tandil/check-gnc.git
 Binaries: https://github.com/gabriel-tandil/check-gnc/releases/download/v%v/check-gnc-%v.apk
 
 Builds:
-  - versionName: '0.31'
-    versionCode: 31
-    commit: 74384105ef2f29cd7e6262c8fb35a8a7d045e92d
+  - versionName: '0.32'
+    versionCode: 32
+    commit: d0ed264489bce24340259c9c631cc6901c279cac
     subdir: app
     gradle:
       - yes
@@ -23,5 +23,5 @@ AllowedAPKSigningKeys: f2bee1f27668fb1074fdd618228deec4643d86642b8256468966ed620
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: '0.31'
-CurrentVersionCode: 31
+CurrentVersion: '0.32'
+CurrentVersionCode: 32
