@@ -39,6 +39,10 @@ for par in en-US:en es:es pt-BR:pt it:it ru:ru uk:uk fa:fa ar:ar ur:ur hi:hi bn:
   adb shell am force-stop $PAQ
   adb shell cmd notification cancel_all $PAQ 2>/dev/null || adb shell service call notification 1 > /dev/null || true
   demo --es idioma "$idioma"
+  # También para el sistema, así el nombre de la app en las notificaciones sale en ese idioma.
+  adb shell cmd locale set-app-locales $PAQ --locales "$idioma" > /dev/null 2>&1 || true
+  # Los ajustes de ejemplo antes de abrir la pantalla, para que arranque como con el auto elegido.
+  demo
   adb shell am force-stop $PAQ
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
   adb shell am start -W -n $PAQ/.MainActivity > /dev/null
@@ -56,6 +60,9 @@ for par in en-US:en es:es pt-BR:pt it:it ru:ru uk:uk fa:fa ar:ar ur:ur hi:hi bn:
   ocultarAjenas
   adb shell cmd statusbar expand-notifications
   sleep 3
+  # Android agrupa las notificaciones de la app: se abre el grupo (flecha a la derecha).
+  adb shell input tap 945 642
+  sleep 2
   captura "$dir/3.png"
   adb shell cmd statusbar collapse
   echo "$carpeta listo"
