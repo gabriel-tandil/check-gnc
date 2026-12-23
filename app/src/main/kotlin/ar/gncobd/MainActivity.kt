@@ -21,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material3.LocalTextStyle
@@ -629,19 +630,21 @@ private fun EditarVoz(actual: String?, original: String, ayuda: String?, guardar
  */
 @Composable
 private fun RowScope.DatoVivo(emoji: String, valor: String?, descripcion: String, color: Color = Color.Unspecified) {
+    // El emoji a la izquierda y el valor alineado a la derecha, con cifras de ancho fijo: como en
+    // una planilla, al sumar una cifra el número crece hacia la izquierda y la unidad no se mueve.
     Row(
-        Modifier.weight(1f).clearAndSetSemantics { contentDescription = descripcion },
-        horizontalArrangement = Arrangement.Center,
+        Modifier.weight(1f).padding(horizontal = 6.dp).clearAndSetSemantics { contentDescription = descripcion },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(emoji)
         Spacer(Modifier.width(4.dp))
         Text(
             valor ?: "—",
+            modifier = Modifier.weight(1f),
             fontWeight = FontWeight.SemiBold,
             color = color,
             maxLines = 1,
-            // Cifras de ancho fijo: el valor no cambia de ancho al cambiar los números.
+            textAlign = TextAlign.End,
             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
         )
     }
