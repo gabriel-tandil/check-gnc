@@ -7,11 +7,9 @@ import ar.gncobd.core.AvisoViaje
 import ar.gncobd.core.Decision
 import ar.gncobd.core.TransporteElm
 import ar.gncobd.core.VigiaViaje
-import ar.gncobd.core.Dtc
 import ar.gncobd.core.ObdException
 import ar.gncobd.core.SesionElm
 import ar.gncobd.core.TransporteRegistrado
-import ar.gncobd.core.TextoVoz
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +23,7 @@ import java.io.IOException
 data class Estado(
     val revisando: Boolean = false,
     val ultimaRevision: Long? = null,
-    val mensaje: String = "Todavía no se revisó",
+    val mensaje: String = "",
     val confirmados: List<String> = emptyList(),
     val pendientes: List<String> = emptyList(),
     val desconocidas: List<String> = emptyList(),
@@ -40,6 +38,10 @@ private class Conexion(val transporte: TransporteBluetooth, val sesion: SesionEl
 /** Estado compartido entre la pantalla y el servicio, y la revisión en sí. */
 object Monitor {
     private lateinit var almacen: Almacen
+    private lateinit var app: Context
+
+    /** Un texto en el idioma de la app. */
+    private fun t(id: Int, vararg args: Any) = Idioma.texto(app, id, *args)
     private val candado = Mutex()
 
     private val _estado = MutableStateFlow(Estado())
@@ -66,13 +68,26 @@ object Monitor {
     private var vigia: VigiaViaje? = null
     private var vigiaConfig: List<Any>? = null
 
+    /** Cambia cuando se elige otro idioma, para rehacer los textos que se muestran. */
+    private val _idioma = MutableStateFlow(0)
+    val idioma: StateFlow<Int> = _idioma.asStateFlow()
+
+    fun idiomaCambiado() {
+        val antes = _estado.value
+        // Si todavía no se revisó, el mensaje se puede traducir; los demás quedan hasta la próxima revisión.
+        if (antes.ultimaRevision == null) _estado.update { it.copy(mensaje = t(R.string.estado_sin_revisar)) }
+        _idioma.value++
+    }
+
     private val _historial = MutableStateFlow<List<Evento>>(emptyList())
     val historial: StateFlow<List<Evento>> = _historial.asStateFlow()
 
     @Synchronized
     fun iniciar(context: Context) {
         if (::almacen.isInitialized) return
-        almacen = Almacen(context.applicationContext)
+        app = context.applicationContext
+        almacen = Almacen(app)
+        _estado.update { it.copy(mensaje = t(R.string.estado_sin_revisar)) }
         _ajustes.value = almacen.leerAjustes()
         _historial.value = almacen.leerHistorial()
         _estado.update { it.copy(desconocidas = almacen.ultimasDesconocidas.sorted()) }
@@ -90,7 +105,7 @@ object Monitor {
         // Si era una de las desconocidas, deja de serlo.
         _estado.update { it.copy(desconocidas = it.desconocidas - codigo) }
         almacen.ultimasDesconocidas = almacen.ultimasDesconocidas - codigo
-        registrar(TipoEvento.INFO, listOf(codigo), "Marcado como falla conocida del GNC")
+        registrar(TipoEvento.INFO, listOf(codigo), t(R.string.marcado_gnc))
     }
 
     fun quitarConocido(codigo: String) = cambiarAjustes { it.copy(conocidos = it.conocidos - codigo) }
@@ -123,37 +138,38 @@ object Monitor {
             tecnico("=== Revisión ($motivo)$extra ===")
             if (direccion == null) {
                 tecnico("Sin adaptador elegido")
-                _estado.update { it.copy(mensaje = "Elegí el adaptador OBD en la lista") }
+                _estado.update { it.copy(mensaje = t(R.string.elegi_adaptador)) }
                 return@withLock false
             }
             val inicio = System.currentTimeMillis()
-            _estado.update { it.copy(revisando = true, mensaje = "Conectando con el adaptador…") }
+            _estado.update { it.copy(revisando = true, mensaje = t(R.string.conectando)) }
             val pm = context.getSystemService(PowerManager::class.java)
             val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "gncobd:revision")
             wakeLock.acquire(2 * 60_000L)
             try {
                 val c = conexion?.takeIf { sigueViva(it) } ?: abrirConexion(context, direccion, inicio)
-                _estado.update { it.copy(mensaje = "Consultando al auto…") }
+                _estado.update { it.copy(mensaje = t(R.string.consultando)) }
                 if (borrarTodo) borrarManual(context, c.sesion) else revisarYActuar(context, c.sesion, ajustes.conocidos)
                 true
             } catch (e: ObdException) {
                 cerrarConexionTomada()
-                terminar("El auto no responde (¿contacto apagado?): ${e.message}")
+                tecnico("El auto no responde: ${e.message}")
+                terminar(t(R.string.auto_no_responde))
                 false
             } catch (e: IOException) {
                 cerrarConexionTomada()
                 tecnico("Error de conexión: ${e.message}${ConexionElm.causa(e)}")
-                terminar(ConexionElm.mensajeError(e))
+                terminar(t(if (ConexionElm.noContesta(e)) R.string.adaptador_no_contesta else R.string.adaptador_no_encontrado))
                 false
             } catch (e: SecurityException) {
                 cerrarConexionTomada()
-                terminar("Falta el permiso de Bluetooth: abrí la app y aceptalo")
+                terminar(t(R.string.falta_permiso_bt))
                 false
             } catch (e: Exception) {
                 cerrarConexionTomada()
                 // Cualquier otra cosa inesperada: que no tire abajo el servicio y quede registrada.
                 tecnico("Error inesperado: ${e.javaClass.name}: ${e.message}\n" + e.stackTraceToString().take(2000))
-                terminar("Error inesperado: ${e.message}")
+                terminar(t(R.string.error_inesperado, e.message.orEmpty()))
                 false
             } finally {
                 if (!mantenerConexion) cerrarConexionTomada()
@@ -268,15 +284,15 @@ object Monitor {
         when (aviso) {
             is AvisoViaje.Luces -> {
                 tecnico("Recordatorio de luces: ${aviso.velocidad} km/h")
-                registrar(TipoEvento.LUCES, emptyList(), "Recordatorio de luces a ${aviso.velocidad} km/h")
-                Voz.decir(context, TextoVoz.LUCES)
+                registrar(TipoEvento.LUCES, emptyList(), t(R.string.evento_luces_texto, aviso.velocidad))
+                Voz.decir(context, Frases.luces(context))
                 Notificaciones.luces(context, aviso.velocidad)
             }
 
             is AvisoViaje.Temperatura -> {
                 tecnico("Aviso de temperatura: ${aviso.grados} °C")
-                registrar(TipoEvento.TEMPERATURA, emptyList(), "El motor llegó a ${aviso.grados} °C")
-                Voz.decir(context, TextoVoz.temperatura(aviso.grados))
+                registrar(TipoEvento.TEMPERATURA, emptyList(), t(R.string.evento_motor_texto, aviso.grados))
+                Voz.decir(context, Frases.motor(context, aviso.grados))
                 Notificaciones.temperatura(context, aviso.grados)
             }
         }
@@ -290,7 +306,7 @@ object Monitor {
         when (val d = r.decision) {
             is Decision.SinFallas -> {
                 almacen.ultimasDesconocidas = emptySet()
-                terminar("Sin fallas", r.confirmados, r.pendientes, emptyList())
+                terminar(t(R.string.sin_fallas), r.confirmados, r.pendientes, emptyList())
             }
 
             is Decision.BorrarConocidas -> {
@@ -298,24 +314,24 @@ object Monitor {
                 when {
                     r.borrado && r.despuesDeBorrar.isEmpty() -> {
                         val txt = if (r.confirmados.isEmpty()) {
-                            "Se borró antes de que se prenda el Check Engine (estaba pendiente)"
+                            t(R.string.borrado_pendiente)
                         } else {
-                            "Se borró y se apagó el Check Engine"
+                            t(R.string.borrado_apagado)
                         }
                         registrar(TipoEvento.BORRADO, d.codigos, txt)
                         Notificaciones.borrado(context, d.codigos)
-                        terminar("Se borró ${d.codigos.joinToString()}", emptyList(), r.pendientesDespues, emptyList())
+                        terminar(t(R.string.se_borro, d.codigos.joinToString()), emptyList(), r.pendientesDespues, emptyList())
                     }
 
                     r.borrado -> {
-                        val txt = "Se mandó el borrado pero siguen: ${r.despuesDeBorrar.joinToString()}"
+                        val txt = t(R.string.siguen_tras_borrar, r.despuesDeBorrar.joinToString())
                         registrar(TipoEvento.ERROR, r.despuesDeBorrar, txt)
                         Notificaciones.error(context, txt)
                         terminar(txt, r.despuesDeBorrar, r.pendientes, emptyList())
                     }
 
                     else -> {
-                        val txt = "El auto rechazó el borrado (puede que no lo acepte con el motor en marcha)"
+                        val txt = t(R.string.rechazo_borrado_motor)
                         registrar(TipoEvento.ERROR, d.codigos, txt)
                         Notificaciones.error(context, txt)
                         terminar(txt, r.confirmados, r.pendientes, emptyList())
@@ -327,18 +343,18 @@ object Monitor {
                 val nuevas = d.desconocidas.toSet()
                 if (nuevas != almacen.ultimasDesconocidas) {
                     almacen.ultimasDesconocidas = nuevas
-                    val txt = "No se borró nada. " + d.desconocidas.joinToString("; ") {
-                        conDescripcion(it) + if (it in d.soloPendientes) " [pendiente, todavía no prende la luz]" else ""
-                    }
+                    val txt = t(R.string.no_se_borro_detalle, d.desconocidas.joinToString("; ") {
+                        if (it in d.soloPendientes) t(R.string.pendiente_sin_luz, conDescripcion(it)) else conDescripcion(it)
+                    })
                     registrar(TipoEvento.FALLA_NUEVA, (r.confirmados + r.pendientes).distinct(), txt)
                     Notificaciones.fallaDesconocida(context, d.desconocidas)
                     if (_ajustes.value.alarmaDesconocidas) {
                         tecnico("Aviso hablado por falla desconocida")
-                        Voz.decir(context, TextoVoz.fallasDesconocidas(d.desconocidas, d.soloPendientes))
+                        Voz.decir(context, Frases.fallas(context, d.desconocidas, d.soloPendientes))
                     }
                 }
                 terminar(
-                    "Falla desconocida: ${d.desconocidas.joinToString()}. No se borró nada.",
+                    t(R.string.falla_desconocida_estado, d.desconocidas.joinToString()),
                     r.confirmados, r.pendientes, d.desconocidas,
                 )
             }
@@ -350,10 +366,10 @@ object Monitor {
         val (aceptado, despues) = sesion.borrarYVerificar()
         if (aceptado && despues.isEmpty()) {
             almacen.ultimasDesconocidas = emptySet()
-            registrar(TipoEvento.BORRADO_MANUAL, antes, "Borrado pedido desde la app")
-            terminar("Se borraron todos los códigos", emptyList(), emptyList(), emptyList())
+            registrar(TipoEvento.BORRADO_MANUAL, antes, t(R.string.borrado_desde_app))
+            terminar(t(R.string.se_borraron_todos), emptyList(), emptyList(), emptyList())
         } else {
-            val txt = if (aceptado) "Siguen: ${despues.joinToString()}" else "El auto rechazó el borrado"
+            val txt = if (aceptado) t(R.string.siguen, despues.joinToString()) else t(R.string.rechazo_borrado)
             registrar(TipoEvento.ERROR, despues, txt)
             Notificaciones.error(context, txt)
             terminar(txt, despues, emptyList(), despues.filter { it !in _ajustes.value.conocidos })
@@ -384,7 +400,7 @@ object Monitor {
     }
 
     fun conDescripcion(codigo: String): String =
-        Dtc.descripcion(codigo)?.let { "$codigo ($it)" } ?: codigo
+        Descripciones.de(app, codigo)?.let { "$codigo ($it)" } ?: codigo
 }
 
 private fun <T> MutableStateFlow<T>.updateAndGet(f: (T) -> T): T {

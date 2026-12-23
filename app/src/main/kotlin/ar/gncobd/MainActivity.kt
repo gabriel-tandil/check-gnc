@@ -3,6 +3,7 @@
 package ar.gncobd
 
 import android.Manifest
+import android.app.Activity
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.os.PowerManager
@@ -61,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
@@ -70,12 +72,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.gncobd.core.Dtc
-import ar.gncobd.core.TextoVoz
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+    // El idioma elegido en la app (si no se eligió, el del celular).
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(Idioma.envolver(base))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -126,7 +130,7 @@ private fun Pantalla() {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Check Engine GNC") })
+            TopAppBar(title = { Text(stringResource(R.string.titulo_barra)) })
         },
     ) { margen ->
         LazyColumn(
@@ -142,16 +146,16 @@ private fun Pantalla() {
 
             if (!permisosOk) {
                 item {
-                    Tarjeta("Faltan permisos") {
-                        Text("La app necesita permiso de Bluetooth (\"dispositivos cercanos\") para hablar con el adaptador, y de notificaciones para avisarte.")
+                    Tarjeta(stringResource(R.string.permisos_titulo)) {
+                        Text(stringResource(R.string.permisos_texto))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { pedirPermisos.launch(permisosNecesarios()) }) { Text("Dar permisos") }
+                            Button(onClick = { pedirPermisos.launch(permisosNecesarios()) }) { Text(stringResource(R.string.permisos_dar)) }
                             OutlinedButton(onClick = {
                                 ctx.startActivity(
                                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                                         .setData(Uri.fromParts("package", ctx.packageName, null)),
                                 )
-                            }) { Text("Ajustes") }
+                            }) { Text(stringResource(R.string.permisos_ajustes)) }
                         }
                     }
                 }
@@ -167,15 +171,17 @@ private fun Pantalla() {
 
             item { TarjetaConocidos(ajustes) }
 
+            item { TarjetaIdioma() }
+
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Historial", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { Compartir.historial(ctx) }) { Text("Compartir") }
-                    if (historial.isNotEmpty()) TextButton(onClick = { confirmarVaciar = true }) { Text("Vaciar") }
+                    Text(stringResource(R.string.historial), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { Compartir.historial(ctx) }) { Text(stringResource(R.string.compartir)) }
+                    if (historial.isNotEmpty()) TextButton(onClick = { confirmarVaciar = true }) { Text(stringResource(R.string.vaciar)) }
                 }
             }
             if (historial.isEmpty()) {
-                item { Text("Sin eventos todavía.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { Text(stringResource(R.string.historial_vacio), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             items(historial) { FilaEvento(it) }
         }
@@ -184,28 +190,28 @@ private fun Pantalla() {
     if (confirmarBorrado) {
         AlertDialog(
             onDismissRequest = { confirmarBorrado = false },
-            title = { Text("¿Borrar todos los códigos?") },
+            title = { Text(stringResource(R.string.borrar_todo_titulo)) },
             text = {
-                Text("Se borran todos juntos, incluida la falla desconocida, y se apaga el Check Engine. Si la falla es real, va a volver a aparecer. Hacelo solo si ya sabés qué es.")
+                Text(stringResource(R.string.borrar_todo_texto))
             },
             confirmButton = {
                 TextButton(onClick = {
                     confirmarBorrado = false
                     ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_BORRAR_TODO)
-                }) { Text("Borrar todo") }
+                }) { Text(stringResource(R.string.borrar_todo_confirmar)) }
             },
-            dismissButton = { TextButton(onClick = { confirmarBorrado = false }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { confirmarBorrado = false }) { Text(stringResource(R.string.cancelar)) } },
         )
     }
     if (confirmarVaciar) {
         AlertDialog(
             onDismissRequest = { confirmarVaciar = false },
-            title = { Text("¿Vaciar el historial?") },
-            text = { Text("También se borra el registro técnico. Si querés guardarlo, compartilo antes.") },
+            title = { Text(stringResource(R.string.vaciar_titulo)) },
+            text = { Text(stringResource(R.string.vaciar_texto)) },
             confirmButton = {
-                TextButton(onClick = { confirmarVaciar = false; Monitor.vaciarHistorial() }) { Text("Vaciar") }
+                TextButton(onClick = { confirmarVaciar = false; Monitor.vaciarHistorial() }) { Text(stringResource(R.string.vaciar)) }
             },
-            dismissButton = { TextButton(onClick = { confirmarVaciar = false }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { confirmarVaciar = false }) { Text(stringResource(R.string.cancelar)) } },
         )
     }
 }
@@ -234,58 +240,61 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Estado", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.estado), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 if (estado.revisando) CircularProgressIndicator(Modifier.padding(4.dp))
             }
             Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
             estado.ultimaRevision?.let {
-                Text("Última revisión: ${FECHA.format(Date(it))}", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.ultima_revision, FECHA.format(Date(it))), style = MaterialTheme.typography.bodySmall)
             }
             val vivo by Monitor.vivo.collectAsStateWithLifecycle()
             vivo?.let { v ->
                 Text(
-                    "En vivo: " + listOf(
-                        v.velocidad?.let { "$it km/h" } ?: "velocidad sin dato",
-                        v.rpm?.let { "$it rpm" } ?: "rpm sin dato",
-                    ).plus(listOfNotNull(v.temperatura?.let { "motor $it °C" })).joinToString(" · "),
+                    stringResource(
+                        R.string.en_vivo,
+                        listOfNotNull(
+                            v.velocidad?.let { stringResource(R.string.vivo_velocidad, it) } ?: stringResource(R.string.vivo_sin_velocidad),
+                            v.rpm?.let { stringResource(R.string.vivo_rpm, it) } ?: stringResource(R.string.vivo_sin_rpm),
+                            v.temperatura?.let { stringResource(R.string.vivo_motor, it) },
+                        ).joinToString(" · "),
+                    ),
                     fontWeight = FontWeight.SemiBold,
                     color = if ((v.temperatura ?: 0) >= ajustes.temperaturaMaxima) ROJO else Color.Unspecified,
                 )
             }
 
             if (estado.confirmados.isNotEmpty()) {
-                Text("Códigos activos (prenden el Check Engine):", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.codigos_activos), style = MaterialTheme.typography.labelLarge)
                 for (c in estado.confirmados) {
                     FilaCodigo(c, conocido = c in ajustes.conocidos)
                 }
             }
             val soloPendientes = estado.pendientes.filter { it !in estado.confirmados }
             if (soloPendientes.isNotEmpty()) {
-                Text("Pendientes (detectados, todavía no prenden la luz):", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.codigos_pendientes), style = MaterialTheme.typography.labelLarge)
                 for (c in soloPendientes) {
                     FilaCodigo(c, conocido = c in ajustes.conocidos)
                 }
             }
             if (hayDesconocidas) {
                 Text(
-                    "Si un código es el que genera el GNC, tocá \"Es del GNC\" y a partir de ahí se va a borrar solo.",
+                    stringResource(R.string.ayuda_es_del_gnc),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 OutlinedButton(onClick = onBorrarTodo, enabled = permisosOk && !estado.revisando) {
-                    Text("Borrar todo igual…")
+                    Text(stringResource(R.string.borrar_todo_igual))
                 }
             }
 
             HorizontalDivider()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Monitoreo siempre activo")
+                    Text(stringResource(R.string.monitoreo_siempre))
                     Text(
                         if (ajustes.direccionAuto != null) {
-                            "Con el Bluetooth del auto elegido, revisa cada ${ajustes.intervaloMin} min solo mientras " +
-                                "el celular está conectado al auto. Para usar esto, sacá el Bluetooth del auto."
+                            stringResource(R.string.monitoreo_con_auto, ajustes.intervaloMin)
                         } else {
-                            "Revisa cada ${ajustes.intervaloMin} min en segundo plano, aunque no estés en el auto"
+                            stringResource(R.string.monitoreo_sin_auto, ajustes.intervaloMin)
                         },
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -310,7 +319,7 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
                     FilterChip(
                         selected = ajustes.intervaloMin == m,
                         onClick = { Monitor.cambiarAjustes { it.copy(intervaloMin = m) } },
-                        label = { Text("$m min") },
+                        label = { Text(stringResource(R.string.minutos_chip, m)) },
                     )
                 }
             }
@@ -318,7 +327,7 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
                 onClick = { ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_REVISAR_AHORA) },
                 enabled = permisosOk && ajustes.direccionAdaptador != null && !estado.revisando,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Revisar ahora") }
+            ) { Text(stringResource(R.string.revisar_ahora)) }
         }
     }
 }
@@ -337,13 +346,13 @@ private fun FilaCodigo(codigo: String, conocido: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
-                codigo + if (conocido) "  · GNC" else "",
+                codigo + if (conocido) "  · " + stringResource(R.string.gnc) else "",
                 fontWeight = FontWeight.Bold,
                 color = if (conocido) AMBAR else ROJO,
             )
-            Dtc.descripcion(codigo)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            Descripciones.de(ctx, codigo)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
-        if (!conocido) TextButton(onClick = { marcarDelGnc(ctx, codigo) }) { Text("Es del GNC") }
+        if (!conocido) TextButton(onClick = { marcarDelGnc(ctx, codigo) }) { Text(stringResource(R.string.es_del_gnc)) }
     }
 }
 
@@ -386,17 +395,17 @@ private fun TarjetaAdaptador(
     // Cerrada si ya hay un adaptador elegido; se puede abrir para cambiarlo.
     var abierta by rememberSaveable { mutableStateOf(ajustes.direccionAdaptador == null) }
     TarjetaPlegable(
-        titulo = "Adaptador OBD",
-        resumen = ajustes.nombreAdaptador ?: ajustes.direccionAdaptador ?: "Sin elegir",
+        titulo = stringResource(R.string.adaptador_titulo),
+        resumen = ajustes.nombreAdaptador ?: ajustes.direccionAdaptador ?: stringResource(R.string.sin_elegir),
         abierta = abierta,
         onAlternar = { abierta = !abierta },
     ) {
         Text(
-            "Emparejalo primero desde los ajustes de Bluetooth del celular (PIN habitual: 1234 o 0000). Suele llamarse OBDII, OBD2 o V-LINK.",
+            stringResource(R.string.adaptador_ayuda),
             style = MaterialTheme.typography.bodySmall,
         )
         if (dispositivos.isEmpty()) {
-            Text("No hay dispositivos emparejados.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.sin_emparejados), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         for ((nombre, direccion) in dispositivos) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -414,7 +423,7 @@ private fun TarjetaAdaptador(
             }
         }
         TextButton(onClick = onActualizar, enabled = permisosOk) {
-            Text("Actualizar lista")
+            Text(stringResource(R.string.actualizar_lista))
         }
     }
 }
@@ -425,13 +434,13 @@ private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String
     var abierta by rememberSaveable { mutableStateOf(ajustes.direccionAuto == null) }
     val estadoAuto = when {
         ajustes.direccionAuto == null -> null
-        ajustes.autoConectado -> "Conectado al auto: revisando"
-        else -> "Esperando que el celular se conecte al auto"
+        ajustes.autoConectado -> stringResource(R.string.auto_revisando)
+        else -> stringResource(R.string.auto_esperando)
     }
     TarjetaPlegable(
-        titulo = "Arrancar con el auto (SYNC)",
+        titulo = stringResource(R.string.auto_titulo),
         resumen = if (ajustes.direccionAuto == null) {
-            "Ninguno: no arranca sola al subir al auto"
+            stringResource(R.string.auto_ninguno)
         } else {
             (ajustes.nombreAuto ?: ajustes.direccionAuto) + " · " + estadoAuto
         },
@@ -439,7 +448,7 @@ private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String
         onAlternar = { abierta = !abierta },
     ) {
         Text(
-            "Elegí el Bluetooth del auto. Cuando el celular se conecte, empieza a revisar cada ${ajustes.intervaloMin} min, y al desconectarse se detiene.",
+            stringResource(R.string.auto_ayuda, ajustes.intervaloMin),
             style = MaterialTheme.typography.bodySmall,
         )
         if (estadoAuto != null) Text(estadoAuto, fontWeight = FontWeight.SemiBold)
@@ -463,7 +472,7 @@ private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String
                     },
                 )
                 if (op == null) {
-                    Text("Ninguno")
+                    Text(stringResource(R.string.ninguno))
                 } else {
                     Column {
                         Text(op.first)
@@ -474,7 +483,7 @@ private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String
         }
         if (ajustes.direccionAuto != null && !ajustes.autoConectado) {
             Text(
-                "Si el celular ya estaba conectado y no lo detectó, empieza la próxima vez que se conecte.",
+                stringResource(R.string.auto_no_detectado),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -487,23 +496,21 @@ private fun TarjetaViaje(ajustes: Ajustes) {
     val ctx = LocalContext.current
     var abierta by rememberSaveable { mutableStateOf(false) }
     val resumen = listOf(
-        if (ajustes.avisoLuces) "Luces: desde ${ajustes.velocidadAviso} km/h" else "Luces: no",
-        if (ajustes.avisoTemperatura) "motor: desde ${ajustes.temperaturaMaxima} °C" else "motor: no",
+        if (ajustes.avisoLuces) stringResource(R.string.viaje_luces_si, ajustes.velocidadAviso) else stringResource(R.string.viaje_luces_no),
+        if (ajustes.avisoTemperatura) stringResource(R.string.viaje_motor_si, ajustes.temperaturaMaxima) else stringResource(R.string.viaje_motor_no),
     ).joinToString(" · ")
-    TarjetaPlegable("Avisos en el viaje", resumen, abierta, { abierta = !abierta }) {
+    TarjetaPlegable(stringResource(R.string.viaje_titulo), resumen, abierta, { abierta = !abierta }) {
         Text(
-            "Leen la velocidad, las RPM y la temperatura cada 5 segundos mientras el celular está conectado al auto " +
-                "(o con el monitoreo siempre activo). Suenan aunque el celular esté en silencio.",
+            stringResource(R.string.viaje_ayuda),
             style = MaterialTheme.typography.bodySmall,
         )
 
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Recordatorio de luces")
+                Text(stringResource(R.string.luces_titulo))
                 Text(
-                    "Dice \"${TextoVoz.LUCES}\" una vez por viaje, cuando vas un rato rápido. No sabe si ya están " +
-                        "prendidas. Vuelve a avisar solo después de apagar el motor y prenderlo de nuevo.",
+                    stringResource(R.string.luces_ayuda, stringResource(R.string.voz_luces)),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -516,22 +523,21 @@ private fun TarjetaViaje(ajustes: Ajustes) {
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CampoNumero("Desde (km/h)", ajustes.velocidadAviso, 10..250, Modifier.weight(1f)) { v ->
+            CampoNumero(stringResource(R.string.campo_desde_kmh), ajustes.velocidadAviso, 10..250, Modifier.weight(1f)) { v ->
                 Monitor.cambiarAjustes { it.copy(velocidadAviso = v) }
             }
-            CampoNumero("Durante (minutos)", ajustes.minutosAviso, 0..60, Modifier.weight(1f)) { v ->
+            CampoNumero(stringResource(R.string.campo_durante_min), ajustes.minutosAviso, 0..60, Modifier.weight(1f)) { v ->
                 Monitor.cambiarAjustes { it.copy(minutosAviso = v) }
             }
         }
-        OutlinedButton(onClick = { Voz.decir(ctx, TextoVoz.LUCES) }) { Text("Probar la voz") }
+        OutlinedButton(onClick = { Voz.decir(ctx, Frases.luces(ctx)) }) { Text(stringResource(R.string.probar_voz)) }
 
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Aviso de motor caliente")
+                Text(stringResource(R.string.motor_titulo))
                 Text(
-                    "Avisa con la voz y con una notificación cuando el líquido refrigerante llega a la temperatura " +
-                        "elegida, diciendo cuántos grados tiene. Mientras siga arriba, repite cada 5 minutos.",
+                    stringResource(R.string.motor_ayuda),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -543,11 +549,11 @@ private fun TarjetaViaje(ajustes: Ajustes) {
                 },
             )
         }
-        CampoNumero("Desde (°C)", ajustes.temperaturaMaxima, 80..130, Modifier.fillMaxWidth()) { v ->
+        CampoNumero(stringResource(R.string.campo_desde_c), ajustes.temperaturaMaxima, 80..130, Modifier.fillMaxWidth()) { v ->
             Monitor.cambiarAjustes { it.copy(temperaturaMaxima = v) }
         }
-        OutlinedButton(onClick = { Voz.decir(ctx, TextoVoz.temperatura(ajustes.temperaturaMaxima)) }) {
-            Text("Probar la voz")
+        OutlinedButton(onClick = { Voz.decir(ctx, Frases.motor(ctx, ajustes.temperaturaMaxima)) }) {
+            Text(stringResource(R.string.probar_voz))
         }
     }
 }
@@ -581,16 +587,16 @@ private fun TarjetaSegundoPlano(ajustes: Ajustes, permisosOk: Boolean) {
 
     var abierta by rememberSaveable { mutableStateOf(false) }
     val resumen = listOfNotNull(
-        if (ajustes.mantenerActiva) "Activa siempre" else "No queda activa",
-        if (!sinOptimizar) "⚠ Android puede cerrarla" else null,
-        if (ajustes.alarmaDesconocidas) "aviso hablado activado" else "sin aviso hablado",
+        if (ajustes.mantenerActiva) stringResource(R.string.activa_siempre) else stringResource(R.string.no_queda_activa),
+        if (!sinOptimizar) stringResource(R.string.android_puede_cerrarla) else null,
+        if (ajustes.alarmaDesconocidas) stringResource(R.string.aviso_hablado_si) else stringResource(R.string.aviso_hablado_no),
     ).joinToString(" · ")
-    TarjetaPlegable("Segundo plano y avisos", resumen, abierta, { abierta = !abierta }) {
+    TarjetaPlegable(stringResource(R.string.segundo_titulo), resumen, abierta, { abierta = !abierta }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Mantener activa siempre")
+                Text(stringResource(R.string.mantener_activa))
                 Text(
-                    "Arranca al prender el celular y queda esperando la conexión con el auto. Solo revisa cuando corresponde.",
+                    stringResource(R.string.mantener_ayuda),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -605,26 +611,25 @@ private fun TarjetaSegundoPlano(ajustes: Ajustes, permisosOk: Boolean) {
         }
 
         if (sinOptimizar) {
-            Text("✓ Android no la cierra por ahorro de batería.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.sin_optimizar_ok), style = MaterialTheme.typography.bodySmall)
         } else {
             Text(
-                "Android puede cerrarla para ahorrar batería. Permitile funcionar sin restricciones:",
+                stringResource(R.string.optimizar_aviso),
                 style = MaterialTheme.typography.bodySmall,
             )
-            OutlinedButton(onClick = { pedirSinOptimizacion(ctx) }) { Text("Quitar el ahorro de batería") }
+            OutlinedButton(onClick = { pedirSinOptimizacion(ctx) }) { Text(stringResource(R.string.quitar_ahorro)) }
         }
         Text(
-            "En Xiaomi, Huawei u Oppo además hay que activar \"Inicio automático\" para la app en los ajustes del celular.",
+            stringResource(R.string.fabricantes_ayuda),
             style = MaterialTheme.typography.bodySmall,
         )
 
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Aviso hablado para fallas que no son del GNC")
+                Text(stringResource(R.string.aviso_fallas_titulo))
                 Text(
-                    "Dice con la voz el código y qué es la falla, aunque el celular esté en silencio o en No molestar. " +
-                        "Los borrados del GNC usan una notificación normal.",
+                    stringResource(R.string.aviso_fallas_ayuda),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -634,8 +639,8 @@ private fun TarjetaSegundoPlano(ajustes: Ajustes, permisosOk: Boolean) {
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { Voz.decir(ctx, TextoVoz.fallasDesconocidas(listOf("P0300"))) }) {
-                Text("Probar la voz")
+            OutlinedButton(onClick = { Voz.decir(ctx, Frases.fallas(ctx, listOf("P0300"))) }) {
+                Text(stringResource(R.string.probar_voz))
             }
         }
     }
@@ -658,11 +663,12 @@ private fun TarjetaConocidos(ajustes: Ajustes) {
     var nuevo by remember { mutableStateOf("") }
     val valido = Dtc.normalizar(nuevo)
     var abierta by rememberSaveable { mutableStateOf(false) }
-    val resumen = ajustes.conocidos.sorted().joinToString().ifEmpty { "Ninguno todavía" }
-    TarjetaPlegable("Códigos del GNC (se borran solos)", resumen, abierta, { abierta = !abierta }) {
+    val ninguno = stringResource(R.string.ninguno_todavia)
+    val resumen = ajustes.conocidos.sorted().joinToString().ifEmpty { ninguno }
+    TarjetaPlegable(stringResource(R.string.conocidos_titulo), resumen, abierta, { abierta = !abierta }) {
         if (ajustes.conocidos.isEmpty()) {
             Text(
-                "Ninguno todavía. Cuando aparezca el código del GNC, marcalo con \"Es del GNC\" o escribilo acá.",
+                stringResource(R.string.conocidos_vacio),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -670,16 +676,16 @@ private fun TarjetaConocidos(ajustes: Ajustes) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(c, fontWeight = FontWeight.Bold)
-                    Dtc.descripcion(c)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    Descripciones.de(ctx, c)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 }
-                TextButton(onClick = { Monitor.quitarConocido(c) }) { Text("Quitar") }
+                TextButton(onClick = { Monitor.quitarConocido(c) }) { Text(stringResource(R.string.quitar)) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = nuevo,
                 onValueChange = { nuevo = it.uppercase().take(5) },
-                label = { Text("Código, ej. P0171") },
+                label = { Text(stringResource(R.string.codigo_ejemplo)) },
                 singleLine = true,
                 isError = nuevo.isNotEmpty() && valido == null && nuevo.length == 5,
                 modifier = Modifier.weight(1f),
@@ -688,9 +694,41 @@ private fun TarjetaConocidos(ajustes: Ajustes) {
             Button(onClick = {
                 valido?.let { marcarDelGnc(ctx, it) }
                 nuevo = ""
-            }, enabled = valido != null) { Text("Agregar") }
+            }, enabled = valido != null) { Text(stringResource(R.string.agregar)) }
         }
     }
+}
+
+/** Idioma de la app: automático (el del celular) o uno elegido. */
+@Composable
+private fun TarjetaIdioma() {
+    val ctx = LocalContext.current
+    val elegido = remember { Idioma.elegido(ctx) }
+    var abierta by rememberSaveable { mutableStateOf(false) }
+    val automatico = stringResource(R.string.idioma_auto)
+    val resumen = elegido?.let { Idioma.DISPONIBLES[it] } ?: automatico
+    TarjetaPlegable(stringResource(R.string.idioma_titulo), resumen, abierta, { abierta = !abierta }) {
+        val opciones = listOf<Pair<String?, String>>(null to automatico) + Idioma.DISPONIBLES.toList()
+        for ((etiqueta, nombre) in opciones) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().clickable { cambiarIdioma(ctx, etiqueta) },
+            ) {
+                RadioButton(selected = elegido == etiqueta, onClick = { cambiarIdioma(ctx, etiqueta) })
+                Text(nombre)
+            }
+        }
+    }
+}
+
+private fun cambiarIdioma(context: Context, etiqueta: String?) {
+    if (Idioma.elegido(context) == etiqueta) return
+    Idioma.elegir(context, etiqueta)
+    Monitor.tecnico("Idioma: ${etiqueta ?: "el del celular"}")
+    Notificaciones.crearCanales(context)
+    Voz.cerrar(context) // Se vuelve a preparar con el idioma nuevo.
+    Monitor.idiomaCambiado()
+    (context as? Activity)?.recreate()
 }
 
 @Composable
@@ -703,7 +741,7 @@ private fun FilaEvento(e: Evento) {
     }
     Column(Modifier.fillMaxWidth()) {
         Row {
-            Text(e.tipo.titulo, color = color, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(stringResource(e.tipo.titulo), color = color, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text(FECHA.format(Date(e.momento)), style = MaterialTheme.typography.bodySmall)
         }
         if (e.codigos.isNotEmpty()) Text(e.codigos.joinToString(), fontWeight = FontWeight.Bold)

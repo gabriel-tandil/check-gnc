@@ -92,7 +92,7 @@ class ConexionElmTest {
         assertEquals("El adaptador no respondió a ATZ (llegó: 3)", e.message)
         assertEquals(3, enchufes.size)
         assertTrue(enchufes.all { it.cerrado })
-        assertEquals("El adaptador no contesta: se conecta por Bluetooth pero no responde", ConexionElm.mensajeError(e))
+        assertTrue(ConexionElm.noContesta(e))
     }
 
     @Test
@@ -112,7 +112,7 @@ class ConexionElmTest {
         assertEquals(1, intentos, "lo normal es que el adaptador no esté: no insiste")
         assertEquals(0, esperas)
         assertEquals(listOf("No conectó: No se pudo conectar con el adaptador (IOException: read failed)"), notas)
-        assertEquals("No se encontró el adaptador (¿auto apagado o lejos?)", ConexionElm.mensajeError(e))
+        assertFalse(ConexionElm.noContesta(e))
     }
 
     @Test
@@ -186,8 +186,7 @@ class ConexionElmTest {
         assertEquals("", ConexionElm.causa(IOException("x")))
         assertEquals(" (IOException: read failed, socket might closed)",
             ConexionElm.causa(IOException("x", IOException("read failed, socket might closed"))))
-        assertEquals("No se encontró el adaptador (¿auto apagado o lejos?)",
-            ConexionElm.mensajeError(IOException("El Bluetooth del celular está apagado")))
-        assertEquals("No se encontró el adaptador (¿auto apagado o lejos?)", ConexionElm.mensajeError(IOException()))
+        assertFalse(ConexionElm.noContesta(IOException("El Bluetooth del celular está apagado")))
+        assertFalse(ConexionElm.noContesta(IOException()))
     }
 }

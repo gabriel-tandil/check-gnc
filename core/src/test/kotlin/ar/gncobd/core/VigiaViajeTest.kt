@@ -77,9 +77,4 @@ class VigiaViajeTest {
         val v = vigia()
         assertTrue(v.durante(0, 60, null, temp = null).isEmpty())
     }
-
-    @Test
-    fun textos() {
-        assertTrue(TextoVoz.temperatura(112).startsWith("Atención. La temperatura del motor está en 112 grados."))
-    }
 }

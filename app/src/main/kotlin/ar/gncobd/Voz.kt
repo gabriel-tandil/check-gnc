@@ -49,9 +49,10 @@ object Voz {
             tts = null
             return
         }
-        val idioma = t.setLanguage(Locale.forLanguageTag("es-AR"))
-        if (idioma < 0 && t.setLanguage(Locale.forLanguageTag("es")) < 0) {
-            Monitor.tecnico("Voz: el motor de texto a voz no tiene castellano instalado")
+        // El idioma de la app; con el del celular se respeta también el país (es-AR, pt-BR…).
+        val locale = Idioma.locale(context)
+        if (t.setLanguage(locale) < 0 && t.setLanguage(Locale.forLanguageTag(locale.language)) < 0) {
+            Monitor.tecnico("Voz: el motor de texto a voz no tiene el idioma ${locale.toLanguageTag()} instalado")
         }
         t.setAudioAttributes(atributos)
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {

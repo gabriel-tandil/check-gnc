@@ -28,21 +28,23 @@ object Notificaciones {
     private const val ID_LUCES = 5
     private const val ID_TEMPERATURA = 6
 
+    /** Crea los canales, o les cambia el nombre si cambió el idioma. */
     fun crearCanales(context: Context) {
+        fun t(id: Int) = Idioma.texto(context, id)
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.deleteNotificationChannel("borrados")
         // El sonido del aviso de luces es la voz: la notificación en sí es muda.
         nm.createNotificationChannel(
-            NotificationChannel(CANAL_LUCES, "Recordatorio de luces", NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(CANAL_LUCES, t(R.string.canal_luces), NotificationManager.IMPORTANCE_HIGH).apply {
                 setSound(null, null)
             },
         )
         nm.createNotificationChannels(
             listOf(
-                NotificationChannel(CANAL_SERVICIO, "Monitoreo en segundo plano", NotificationManager.IMPORTANCE_LOW),
-                NotificationChannel(CANAL_FALLAS, "Fallas desconocidas y errores", NotificationManager.IMPORTANCE_HIGH),
+                NotificationChannel(CANAL_SERVICIO, t(R.string.canal_servicio), NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(CANAL_FALLAS, t(R.string.canal_fallas), NotificationManager.IMPORTANCE_HIGH),
                 // Normal: suena y vibra según la configuración del celular (silencio, No molestar, volumen).
-                NotificationChannel(CANAL_BORRADOS, "Borrados del código del GNC", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(CANAL_BORRADOS, t(R.string.canal_borrados), NotificationManager.IMPORTANCE_DEFAULT),
             ),
         )
     }
@@ -62,12 +64,12 @@ object Notificaciones {
         )
         val n = NotificationCompat.Builder(context, CANAL_SERVICIO)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle(if (revisando) "Vigilando el Check Engine" else "Check GNC activo")
+            .setContentTitle(Idioma.texto(context, if (revisando) R.string.notif_vigilando else R.string.notif_activa))
             .setContentText(texto)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(abrirApp(context))
-        if (revisando) n.addAction(0, "Dejar de revisar", detener)
+        if (revisando) n.addAction(0, Idioma.texto(context, R.string.notif_dejar), detener)
         return n.build()
     }
 
@@ -80,9 +82,9 @@ object Notificaciones {
             context, ID_FALLA,
             NotificationCompat.Builder(context, CANAL_FALLAS)
                 .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle("Falla desconocida: ${codigos.joinToString()}")
-                .setContentText("No se borró nada. Revisala en la app.")
-                .setStyle(NotificationCompat.BigTextStyle().bigText("$detalle\n\nNo se borró nada. Revisala en la app."))
+                .setContentTitle(Idioma.texto(context, R.string.notif_falla_titulo, codigos.joinToString()))
+                .setContentText(Idioma.texto(context, R.string.notif_falla_texto))
+                .setStyle(NotificationCompat.BigTextStyle().bigText("$detalle\n\n" + Idioma.texto(context, R.string.notif_falla_texto)))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .setContentIntent(abrirApp(context))
@@ -94,8 +96,8 @@ object Notificaciones {
         context, ID_LUCES,
         NotificationCompat.Builder(context, CANAL_LUCES)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle("¿Luces prendidas?")
-            .setContentText("Vas a $velocidad km/h: acordate de encender las luces")
+            .setContentTitle(Idioma.texto(context, R.string.notif_luces_titulo))
+            .setContentText(Idioma.texto(context, R.string.notif_luces_texto, velocidad))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setTimeoutAfter(120_000)
@@ -107,11 +109,11 @@ object Notificaciones {
         context, ID_TEMPERATURA,
         NotificationCompat.Builder(context, CANAL_FALLAS)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle("Motor caliente: $grados °C")
-            .setContentText("Si sigue subiendo, pará en un lugar seguro y revisá el refrigerante.")
+            .setContentTitle(Idioma.texto(context, R.string.notif_motor_titulo, grados))
+            .setContentText(Idioma.texto(context, R.string.notif_motor_texto))
             .setStyle(
                 NotificationCompat.BigTextStyle()
-                    .bigText("El líquido refrigerante está a $grados °C. Si sigue subiendo, pará en un lugar seguro y revisá el refrigerante."),
+                    .bigText(Idioma.texto(context, R.string.notif_motor_largo, grados)),
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
@@ -123,8 +125,8 @@ object Notificaciones {
         context, ID_BORRADO,
         NotificationCompat.Builder(context, CANAL_BORRADOS)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle("Check Engine apagado")
-            .setContentText("Se borró ${codigos.joinToString()} (GNC)")
+            .setContentTitle(Idioma.texto(context, R.string.notif_borrado_titulo))
+            .setContentText(Idioma.texto(context, R.string.notif_borrado_texto, codigos.joinToString()))
             .setAutoCancel(true)
             .setContentIntent(abrirApp(context))
             .build(),
@@ -134,7 +136,7 @@ object Notificaciones {
         context, ID_ERROR,
         NotificationCompat.Builder(context, CANAL_FALLAS)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle("No se pudo apagar el Check Engine")
+            .setContentTitle(Idioma.texto(context, R.string.notif_error_titulo))
             .setContentText(texto)
             .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
             .setAutoCancel(true)

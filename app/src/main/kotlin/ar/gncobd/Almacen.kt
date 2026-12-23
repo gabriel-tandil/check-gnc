@@ -1,6 +1,7 @@
 package ar.gncobd
 
 import android.content.Context
+import androidx.annotation.StringRes
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -42,14 +43,14 @@ data class Ajustes(
     val servicioNecesario: Boolean get() = mantenerActiva || debeMonitorear
 }
 
-enum class TipoEvento(val titulo: String) {
-    BORRADO("Borrado automático"),
-    BORRADO_MANUAL("Borrado manual"),
-    FALLA_NUEVA("Falla desconocida"),
-    ERROR("Error"),
-    LUCES("Luces"),
-    TEMPERATURA("Motor caliente"),
-    INFO("Info"),
+enum class TipoEvento(@StringRes val titulo: Int) {
+    BORRADO(R.string.evento_borrado),
+    BORRADO_MANUAL(R.string.evento_borrado_manual),
+    FALLA_NUEVA(R.string.evento_falla),
+    ERROR(R.string.evento_error),
+    LUCES(R.string.evento_luces),
+    TEMPERATURA(R.string.evento_temperatura),
+    INFO(R.string.evento_info),
 }
 
 data class Evento(val momento: Long, val tipo: TipoEvento, val codigos: List<String>, val texto: String)

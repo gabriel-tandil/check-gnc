@@ -46,12 +46,16 @@ class ServicioMonitor : Service() {
         Monitor.iniciar(this)
         // La notificación fija muestra si está revisando o esperando, y el último resultado.
         alcance.launch {
-            combine(Monitor.estado, Monitor.ajustes) { e, a -> e to a }.collect { (e, a) ->
+            combine(Monitor.estado, Monitor.ajustes, Monitor.idioma) { e, a, _ -> e to a }.collect { (e, a) ->
                 val hora = e.ultimaRevision?.let { " (" + HORA.format(Date(it)) + ")" } ?: ""
                 val texto = if (a.debeMonitorear || e.revisando) {
                     e.mensaje + hora
                 } else {
-                    "Esperando la conexión con el auto" + (e.ultimaRevision?.let { ". Último: ${e.mensaje}$hora" } ?: "")
+                    if (e.ultimaRevision == null) {
+                        Idioma.texto(this@ServicioMonitor, R.string.servicio_esperando)
+                    } else {
+                        Idioma.texto(this@ServicioMonitor, R.string.servicio_ultimo, e.mensaje + hora)
+                    }
                 }
                 Notificaciones.actualizarServicio(this@ServicioMonitor, texto, a.debeMonitorear)
             }

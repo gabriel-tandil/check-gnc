@@ -23,6 +23,7 @@ object Compartir {
 
         val texto = buildString {
             appendLine("Check GNC $version — registro generado el ${fecha.format(Date())}")
+            appendLine("Idioma: ${Idioma.locale(context).toLanguageTag()}${if (Idioma.elegido(context) == null) " (del celular)" else ""}")
             appendLine("Celular: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine()
             appendLine("== Ajustes ==")
@@ -41,7 +42,7 @@ object Compartir {
             val historial = Monitor.historial.value
             if (historial.isEmpty()) appendLine("(vacío)")
             for (ev in historial) {
-                append(fecha.format(Date(ev.momento))).append("  ").append(ev.tipo.titulo)
+                append(fecha.format(Date(ev.momento))).append("  ").append(Idioma.texto(context, ev.tipo.titulo))
                 if (ev.codigos.isNotEmpty()) append("  [").append(ev.codigos.joinToString()).append("]")
                 append("  ").appendLine(ev.texto)
             }

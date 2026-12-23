@@ -112,6 +112,16 @@ esté en silencio o en No molestar.
   notificación, diciendo la temperatura. Mientras siga arriba, repite cada 5 minutos; si
   baja 5 grados y vuelve a subir, avisa enseguida.
 
+## Idiomas
+
+La app elige sola el idioma del celular, si lo tiene (si no, usa inglés), y se puede
+cambiar en la tarjeta **Idioma**. Los avisos hablados usan ese mismo idioma, si el motor
+de texto a voz del celular lo tiene instalado.
+
+Los textos están en `i18n/textos.py`, una fila por texto con una columna por idioma. Después
+de cambiarlos hay que correr `python3 i18n/generar.py app/src/main/res`, que arma los
+`strings.xml` de cada idioma y la tabla de descripciones de los códigos.
+
 ## Compartir el registro
 
 En **Historial → Compartir** se genera un `.txt` con los ajustes, el estado, el historial

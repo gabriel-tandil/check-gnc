@@ -72,11 +72,9 @@ object ConexionElm {
     /** " (Clase: mensaje)" de la causa, para el registro técnico; vacío si no hay. */
     fun causa(e: Throwable): String = e.cause?.let { " (${it.javaClass.simpleName}: ${it.message})" } ?: ""
 
-    /** Lo que se muestra cuando la conexión falla. */
-    fun mensajeError(e: IOException): String =
-        if (e.message.orEmpty().contains("no respondió")) {
-            "El adaptador no contesta: se conecta por Bluetooth pero no responde"
-        } else {
-            "No se encontró el adaptador (¿auto apagado o lejos?)"
-        }
+    /**
+     * true si el adaptador conectó por Bluetooth pero no contestó; false si directamente no
+     * se encontró (auto apagado o lejos). La app elige el mensaje.
+     */
+    fun noContesta(e: IOException): Boolean = e.message.orEmpty().contains("no respondió")
 }
