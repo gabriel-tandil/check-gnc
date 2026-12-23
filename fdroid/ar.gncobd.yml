@@ -1,7 +1,7 @@
 Categories:
   - Connectivity
-  - System
 License: GPL-3.0-or-later
+AuthorName: gabriel-tandil
 SourceCode: https://github.com/gabriel-tandil/check-gnc
 IssueTracker: https://github.com/gabriel-tandil/check-gnc/issues
 
@@ -13,7 +13,7 @@ Repo: https://github.com/gabriel-tandil/check-gnc.git
 Builds:
   - versionName: '0.30'
     versionCode: 30
-    commit: v0.30
+    commit: b7ca1a486dafc80ae42a0f7b706fc30af49c2a36
     subdir: app
     gradle:
       - yes
