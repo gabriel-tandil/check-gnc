@@ -148,7 +148,8 @@ empezar el viaje**.
 Hay autos que no dejan borrar los códigos con el motor en marcha. Si el auto rechaza el
 borrado dos veces seguidas con el motor andando, la app lo aprende y lo avisa con una
 notificación. Desde ahí borra con el motor parado: al poner el contacto antes de arrancar, o
-cuando se apaga el motor. Si la luz ya está prendida, avisa una vez por viaje que se va a
+cuando se apaga el motor. Al apagar el motor pide, con la voz y una notificación, dejar el
+contacto puesto unos segundos, y avisa cuando ya se puede apagar. Si la luz ya está prendida, avisa una vez por viaje que se va a
 borrar al apagar el motor. Lo aprendido se ve en la tarjeta de códigos del GNC, con un botón
 **Olvidar** para volver a probar con el motor en marcha.
 

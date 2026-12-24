@@ -121,6 +121,10 @@
     <string name="motor_parado_titulo">यह गाड़ी सिर्फ़ इंजन बंद होने पर मिटाती है</string>
     <string name="motor_parado_ayuda">ऐप ने यह इसलिए सीखा क्योंकि गाड़ी ने इंजन चलते हुए मिटाने से मना किया। सीएनजी के कोड स्टार्ट से पहले इग्निशन ऑन करने पर या इंजन बंद करने पर मिटते हैं। «भूल जाएँ» फिर से इंजन चलते हुए कोशिश करता है।</string>
     <string name="olvidar">भूल जाएँ</string>
+    <string name="esperar_contacto">कुछ सेकंड इग्निशन ऑन रहने दें, स्टार्ट न करें: मैं सीएनजी की खराबी मिटा रहा हूँ।</string>
+    <string name="voz_listo_contacto">हो गया, अब आप इग्निशन बंद कर सकते हैं।</string>
+    <string name="listo_contacto">हो गया, %1$s मिट गया। अब आप इग्निशन बंद कर सकते हैं।</string>
+    <string name="no_llego_borrar">इंजन बंद होने पर मिटाया नहीं जा सका: अगली बार इग्निशन ऑन करने पर फिर कोशिश होगी।</string>
     <string name="idioma_auto">अपने-आप (फ़ोन की भाषा)</string>
     <string name="estado_sin_revisar">अभी जाँच नहीं हुई</string>
     <string name="elegi_adaptador">सूची में से OBD एडैप्टर चुनें</string>

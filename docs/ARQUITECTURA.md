@@ -85,8 +85,10 @@ OBD-II **no permite borrar un código solo**: el modo `04` borra todos juntos. P
   se activa el ajuste, se anota en el historial y se avisa con una notificación. Desde ahí, con
   el motor en marcha no se manda el `04`: se marca `borrarAlApagar` y, si la luz ya está
   prendida, se avisa una vez por viaje. La vigilancia del viaje corre aunque estén apagados los
-  avisos de luces y temperatura; cuando ve que el motor se apaga, pone `motorParado` y el
-  servicio revisa (y borra) en el momento. Con el motor parado se borran también los
+  avisos de luces y temperatura; cuando ve que el motor se apaga, pone `motorParado`, pide con
+  la voz y una notificación dejar el contacto puesto (`esperandoContacto`) y el servicio revisa
+  (y borra) en el momento. Al terminar dice "Listo, ya podés apagar el contacto"; si no se
+  llegó a borrar, la notificación lo dice y se intenta al empezar el viaje siguiente. Con el motor parado se borran también los
   pendientes. En la tarjeta de códigos del GNC, **Olvidar** (`Monitor.olvidarMotorParado`)
   vuelve al comportamiento normal.
 

@@ -121,6 +121,10 @@
     <string name="motor_parado_titulo">这辆车只能在熄火时清除</string>
     <string name="motor_parado_ayuda">应用之所以知道这一点，是因为车辆在发动机运转时拒绝清除。天然气故障码会在启动前打开点火开关时或熄火时清除。“忘记”会重新尝试在发动机运转时清除。</string>
     <string name="olvidar">忘记</string>
+    <string name="esperar_contacto">请保持点火开关打开几秒钟，不要启动：正在清除天然气故障。</string>
+    <string name="voz_listo_contacto">好了，现在可以关闭点火开关了。</string>
+    <string name="listo_contacto">好了，%1$s 已清除。现在可以关闭点火开关了。</string>
+    <string name="no_llego_borrar">熄火时未能清除：下次打开点火开关时会再试。</string>
     <string name="idioma_auto">自动（手机语言）</string>
     <string name="estado_sin_revisar">尚未检查</string>
     <string name="elegi_adaptador">请在列表中选择 OBD 适配器</string>

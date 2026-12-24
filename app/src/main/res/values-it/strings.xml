@@ -121,6 +121,10 @@
     <string name="motor_parado_titulo">Quest\'auto cancella solo a motore spento</string>
     <string name="motor_parado_ayuda">L\'app l\'ha imparato perché l\'auto ha rifiutato la cancellazione a motore acceso. I codici del metano si cancellano girando la chiave prima di avviare o spegnendo il motore. «Dimentica» riprova a motore acceso.</string>
     <string name="olvidar">Dimentica</string>
+    <string name="esperar_contacto">Lascia il quadro acceso per qualche secondo, senza avviare: sto cancellando il guasto del metano.</string>
+    <string name="voz_listo_contacto">Fatto, ora puoi spegnere il quadro.</string>
+    <string name="listo_contacto">Fatto, %1$s è stato cancellato. Ora puoi spegnere il quadro.</string>
+    <string name="no_llego_borrar">Non è stato possibile cancellare a motore spento: si riprova la prossima volta che giri la chiave.</string>
     <string name="idioma_auto">Automatica (lingua del telefono)</string>
     <string name="estado_sin_revisar">Non ancora controllato</string>
     <string name="elegi_adaptador">Scegli l\'adattatore OBD nell\'elenco</string>

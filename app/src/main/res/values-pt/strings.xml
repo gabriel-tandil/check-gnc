@@ -121,6 +121,10 @@
     <string name="motor_parado_titulo">Este carro só apaga com o motor desligado</string>
     <string name="motor_parado_ayuda">O app aprendeu isso porque o carro recusou o apagamento com o motor ligado. Os códigos do GNV são apagados ao ligar a ignição antes da partida ou ao desligar o motor. “Esquecer” volta a tentar com o motor ligado.</string>
     <string name="olvidar">Esquecer</string>
+    <string name="esperar_contacto">Deixe a ignição ligada por alguns segundos, sem dar a partida: estou apagando a falha do GNV.</string>
+    <string name="voz_listo_contacto">Pronto, já pode desligar a ignição.</string>
+    <string name="listo_contacto">Pronto, %1$s foi apagado. Já pode desligar a ignição.</string>
+    <string name="no_llego_borrar">Não deu para apagar com o motor desligado: será tentado de novo na próxima vez que ligar a ignição.</string>
     <string name="idioma_auto">Automático (idioma do celular)</string>
     <string name="estado_sin_revisar">Ainda não verificado</string>
     <string name="elegi_adaptador">Escolha o adaptador OBD na lista</string>

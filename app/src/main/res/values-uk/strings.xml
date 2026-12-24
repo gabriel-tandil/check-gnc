@@ -121,6 +121,10 @@
     <string name="motor_parado_titulo">Це авто стирає коди лише при заглушеному двигуні</string>
     <string name="motor_parado_ayuda">Застосунок дізнався це, бо авто відмовилося стирати коди при працюючому двигуні. Коди ГБО стираються, коли вмикаєте запалювання перед запуском або глушите двигун. «Забути» знову пробує при працюючому двигуні.</string>
     <string name="olvidar">Забути</string>
+    <string name="esperar_contacto">Залиште запалювання увімкненим на кілька секунд, не заводячи двигун: я стираю помилку ГБО.</string>
+    <string name="voz_listo_contacto">Готово, можна вимикати запалювання.</string>
+    <string name="listo_contacto">Готово, %1$s стерто. Можна вимикати запалювання.</string>
+    <string name="no_llego_borrar">Не вдалося стерти при заглушеному двигуні: спробуємо знову, коли наступного разу ввімкнете запалювання.</string>
     <string name="idioma_auto">Автоматично (мова телефона)</string>
     <string name="estado_sin_revisar">Ще не перевірялося</string>
     <string name="elegi_adaptador">Виберіть адаптер OBD у списку</string>

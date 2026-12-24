@@ -121,6 +121,10 @@
     <string name="motor_parado_titulo">Այս մեքենան ջնջում է միայն անջատված շարժիչով</string>
     <string name="motor_parado_ayuda">Հավելվածը սա սովորեց, քանի որ մեքենան մերժեց ջնջումը աշխատող շարժիչով։ Գազի կոդերը ջնջվում են, երբ միացնում եք բռնկումը մինչև գործարկելը կամ անջատում եք շարժիչը։ «Մոռանալ»-ը կրկին փորձում է աշխատող շարժիչով։</string>
     <string name="olvidar">Մոռանալ</string>
+    <string name="esperar_contacto">Մի քանի վայրկյան թողեք բռնկումը միացված՝ առանց գործարկելու. ջնջում եմ գազի անսարքությունը։</string>
+    <string name="voz_listo_contacto">Պատրաստ է, հիմա կարող եք անջատել բռնկումը։</string>
+    <string name="listo_contacto">Պատրաստ է, %1$s-ը ջնջվեց։ Հիմա կարող եք անջատել բռնկումը։</string>
+    <string name="no_llego_borrar">Չհաջողվեց ջնջել անջատված շարժիչով. կփորձենք կրկին հաջորդ անգամ բռնկումը միացնելիս։</string>
     <string name="idioma_auto">Ավտոմատ (հեռախոսի լեզուն)</string>
     <string name="estado_sin_revisar">Դեռ չի ստուգվել</string>
     <string name="elegi_adaptador">Ընտրեք OBD ադապտերը ցուցակից</string>

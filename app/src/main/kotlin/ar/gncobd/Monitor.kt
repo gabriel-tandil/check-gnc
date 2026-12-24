@@ -126,6 +126,10 @@ object Monitor {
     @Volatile
     private var avisoEsperaDado = false
 
+    /** Se le pidió al usuario que deje el contacto puesto hasta que termine el borrado. */
+    @Volatile
+    private var esperandoContacto = false
+
     /** El motor se apagó con un código esperando ([borrarAlApagar]): el servicio revisa enseguida. */
     @Volatile
     var motorParado = false
@@ -245,6 +249,12 @@ object Monitor {
                 terminar(t(R.string.error_inesperado, e.message.orEmpty()))
                 false
             } finally {
+                if (esperandoContacto) {
+                    // Se había pedido dejar el contacto puesto y no se llegó a borrar.
+                    esperandoContacto = false
+                    tecnico("No se llegó a borrar con el motor apagado")
+                    Notificaciones.motorParado(context, t(R.string.no_llego_borrar))
+                }
                 if (!mantenerConexion) cerrarConexionTomada()
                 tecnico("Resultado: ${_estado.value.mensaje} (${System.currentTimeMillis() - inicio} ms en total)")
                 if (wakeLock.isHeld) wakeLock.release()
@@ -354,7 +364,15 @@ object Monitor {
                 val avisos = v.actualizar(ahora, velocidad, rpm, temperatura)
                 if (v.motorEncendido != motorAntes && v.motorEncendido != null) {
                     tecnico("Motor ${if (v.motorEncendido == true) "en marcha" else "apagado"} (${rpm ?: "?"} rpm)")
-                    if (motorAntes == true && v.motorEncendido == false && borrarAlApagar) motorParado = true
+                    if (motorAntes == true && v.motorEncendido == false && borrarAlApagar) {
+                        // Se borra enseguida: que no saque la llave hasta que termine.
+                        motorParado = true
+                        esperandoContacto = true
+                        val aviso = t(R.string.esperar_contacto)
+                        tecnico("Motor apagado con un código esperando: se pide dejar el contacto puesto")
+                        Voz.decir(context, aviso)
+                        Notificaciones.motorParado(context, aviso)
+                    }
                     if (motorAntes == false && v.motorEncendido == true) {
                         nuevoViaje("el motor se volvió a prender")
                         motorRearrancado = true
@@ -411,6 +429,13 @@ object Monitor {
         val r = sesion.revisar(conocidos, permitirBorrar = !esperarMotor, borrarPendientes = borrarPendientes)
         when (val d = r.decision) {
             is Decision.SinFallas -> {
+                borrarAlApagar = false
+                if (esperandoContacto) {
+                    // El código ya no estaba: no hace falta esperar más.
+                    esperandoContacto = false
+                    Voz.decir(context, t(R.string.voz_listo_contacto))
+                    Notificaciones.motorParado(context, t(R.string.voz_listo_contacto))
+                }
                 almacen.ultimasDesconocidas = emptySet()
                 almacen.ultimasConfirmadas = emptySet()
                 terminar(t(R.string.sin_fallas), r.confirmados, r.pendientes, emptyList())
@@ -447,6 +472,11 @@ object Monitor {
                         registrar(TipoEvento.BORRADO, d.codigos, txt)
                         borrarAlApagar = false
                         almacen.rechazosConMotor = 0
+                        if (esperandoContacto) {
+                            esperandoContacto = false
+                            Voz.decir(context, t(R.string.voz_listo_contacto))
+                            Notificaciones.motorParado(context, t(R.string.listo_contacto, d.codigos.joinToString()))
+                        }
                         // Uno que se había dejado para el próximo viaje prendió la luz: en este auto
                         // conviene borrar en el momento. Se avisa (no se cambia el ajuste solo).
                         val seConfirmaron = r.confirmados.filter { it in almacen.postergados }

@@ -121,6 +121,10 @@
     <string name="motor_parado_titulo">یہ گاڑی صرف انجن بند ہونے پر مٹاتی ہے</string>
     <string name="motor_parado_ayuda">ایپ نے یہ اس لیے سیکھا کہ گاڑی نے انجن چلتے ہوئے مٹانے سے انکار کیا۔ سی این جی کے کوڈ اسٹارٹ سے پہلے اگنیشن آن کرنے پر یا انجن بند کرنے پر مٹتے ہیں۔ «بھول جائیں» دوبارہ انجن چلتے ہوئے کوشش کرتا ہے۔</string>
     <string name="olvidar">بھول جائیں</string>
+    <string name="esperar_contacto">چند سیکنڈ اگنیشن آن رہنے دیں، اسٹارٹ نہ کریں: میں سی این جی کی خرابی مٹا رہا ہوں۔</string>
+    <string name="voz_listo_contacto">ہو گیا، اب آپ اگنیشن بند کر سکتے ہیں۔</string>
+    <string name="listo_contacto">ہو گیا، %1$s مٹ گیا۔ اب آپ اگنیشن بند کر سکتے ہیں۔</string>
+    <string name="no_llego_borrar">انجن بند ہونے پر مٹایا نہ جا سکا: اگلی بار اگنیشن آن کرنے پر دوبارہ کوشش ہوگی۔</string>
     <string name="idioma_auto">خودکار (فون کی زبان)</string>
     <string name="estado_sin_revisar">ابھی جانچ نہیں ہوئی</string>
     <string name="elegi_adaptador">فہرست میں سے OBD اڈاپٹر منتخب کریں</string>
