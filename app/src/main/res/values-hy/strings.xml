@@ -98,12 +98,11 @@
     <string name="voz_editar_titulo">Ձայնային զգուշացման տեքստ</string>
     <string name="voz_ayuda_motor">Գրեք {temp} այնտեղ, որտեղ պետք է լինի ջերմաստիճանը։</string>
     <string name="voz_ayuda_fallas">Սա սկզբնական նախադասությունն է։ Դրանից հետո ասվում են կոդերը և ինչ անսարքություն է յուրաքանչյուրը։</string>
-    <string name="con_auto">Մեքենա</string>
+    <string name="con_auto">Մեքենայի Bluetooth</string>
     <string name="con_adaptador">OBD ադապտեր</string>
     <string name="con_conectado">միացված է</string>
-    <string name="con_no_conectado">միացված չէ</string>
+    <string name="con_no_conectado">անջատված է</string>
     <string name="con_conectando">միանում է…</string>
-    <string name="con_sin_conexion">կապ չկա</string>
     <string name="con_no_responde">չի պատասխանում</string>
     <string name="con_sin_elegir">ընտրված չէ</string>
     <string name="acerca_titulo">Հավելվածի մասին</string>

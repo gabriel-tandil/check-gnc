@@ -98,12 +98,11 @@
     <string name="voz_editar_titulo">متن هشدار صوتی</string>
     <string name="voz_ayuda_motor">{temp} را جایی بنویسید که دما باید گفته شود.</string>
     <string name="voz_ayuda_fallas">این جمله آغازین است. بعد از آن کدها و نوع هر خرابی گفته می‌شود.</string>
-    <string name="con_auto">خودرو</string>
+    <string name="con_auto">بلوتوث خودرو</string>
     <string name="con_adaptador">آداپتور OBD</string>
     <string name="con_conectado">وصل</string>
-    <string name="con_no_conectado">وصل نیست</string>
+    <string name="con_no_conectado">قطع</string>
     <string name="con_conectando">در حال اتصال…</string>
-    <string name="con_sin_conexion">بدون اتصال</string>
     <string name="con_no_responde">پاسخ نمی‌دهد</string>
     <string name="con_sin_elegir">انتخاب نشده</string>
     <string name="acerca_titulo">درباره</string>

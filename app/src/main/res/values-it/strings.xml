@@ -98,12 +98,11 @@
     <string name="voz_editar_titulo">Testo dell\'avviso vocale</string>
     <string name="voz_ayuda_motor">Scrivi {temp} dove va la temperatura.</string>
     <string name="voz_ayuda_fallas">È la frase iniziale. Dopo vengono detti i codici e di che guasto si tratta.</string>
-    <string name="con_auto">Auto</string>
+    <string name="con_auto">Bluetooth dell\'auto</string>
     <string name="con_adaptador">Adattatore OBD</string>
     <string name="con_conectado">connesso</string>
-    <string name="con_no_conectado">non connesso</string>
+    <string name="con_no_conectado">disconnesso</string>
     <string name="con_conectando">connessione…</string>
-    <string name="con_sin_conexion">non connesso</string>
     <string name="con_no_responde">non risponde</string>
     <string name="con_sin_elegir">non scelto</string>
     <string name="acerca_titulo">Informazioni</string>

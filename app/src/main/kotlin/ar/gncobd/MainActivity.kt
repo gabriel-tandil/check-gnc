@@ -21,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
@@ -310,7 +311,7 @@ private fun TarjetaEstado(
                         EstadoAdaptador.CONECTADO -> VERDE to R.string.con_conectado
                         EstadoAdaptador.CONECTANDO -> AMARILLO to R.string.con_conectando
                         EstadoAdaptador.NO_RESPONDE -> ROJO to R.string.con_no_responde
-                        EstadoAdaptador.SIN_CONEXION -> GRIS to R.string.con_sin_conexion
+                        EstadoAdaptador.SIN_CONEXION -> GRIS to R.string.con_no_conectado
                     }
                 }
                 RecuadroConexion(stringResource(R.string.con_adaptador), stringResource(textoObd), colorObd, onAbrirAdaptador)
@@ -714,8 +715,8 @@ private fun RowScope.RecuadroConexion(nombre: String, estado: String, color: Col
             Box(Modifier.size(10.dp).background(color, CircleShape))
             Spacer(Modifier.width(8.dp))
             Column {
-                Text(nombre, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                Text(estado, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(nombre, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(estado, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

@@ -98,12 +98,11 @@
     <string name="voz_editar_titulo">Ovozli ogohlantirish matni</string>
     <string name="voz_ayuda_motor">Harorat aytiladigan joyga {temp} deb yozing.</string>
     <string name="voz_ayuda_fallas">Bu boshlangʻich gap. Undan keyin kodlar va har bir nosozlik nimaligi aytiladi.</string>
-    <string name="con_auto">Mashina</string>
+    <string name="con_auto">Mashina Bluetoothʼi</string>
     <string name="con_adaptador">OBD adapteri</string>
     <string name="con_conectado">ulangan</string>
-    <string name="con_no_conectado">ulanmagan</string>
+    <string name="con_no_conectado">uzilgan</string>
     <string name="con_conectando">ulanmoqda…</string>
-    <string name="con_sin_conexion">aloqa yoʻq</string>
     <string name="con_no_responde">javob bermayapti</string>
     <string name="con_sin_elegir">tanlanmagan</string>
     <string name="acerca_titulo">Ilova haqida</string>
