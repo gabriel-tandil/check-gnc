@@ -156,7 +156,7 @@ flowchart TB
 | `Idioma.kt`, `Idiomas.kt` | El idioma de la app (el del celular o uno elegido). |
 | `Unidades.kt` | km/h ↔ mph y °C ↔ °F. Por dentro todo va en km/h y °C; solo se convierte para mostrar y decir. |
 | `Compartir.kt` | Arma un `.txt` con un resumen del auto y del adaptador, ajustes, historial y registro técnico para mandar por WhatsApp/mail cuando algo falla. El resumen lo arma `Monitor.guardarInfo` en cada conexión con `SesionElm.leerInfo` (`core/InfoAuto.kt`): ATI, AT@1, ATRV, ATDP, VIN (09 02, solo los primeros 11 caracteres) y nombre de la computadora (09 0A). |
-| `Ayuda.kt` | La ayuda dentro de la app (botón "Ayuda" de la barra de arriba), sin internet: lee `assets/ayuda/<idioma>.md` y muestra ese Markdown sencillo. |
+| `Ayuda.kt` | La ayuda dentro de la app (botón "Ayuda" de la barra de arriba), sin internet. Se muestra en lugar de la pantalla principal y no en un diálogo, porque en un diálogo los botones de navegación del celular tapaban el final; "Atrás" la cierra: lee `assets/ayuda/<idioma>.md` y muestra ese Markdown sencillo. |
 
 **La pantalla** (Jetpack Compose) está repartida en:
 
