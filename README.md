@@ -139,6 +139,12 @@ También se pueden escribir los códigos a mano o quitarlos de la lista.
 Con GNC lo más común es **P0171 / P0174** (mezcla pobre) o **P0300–P0304** (fallos de
 encendido).
 
+Un código que todavía no prendió la luz (pendiente) necesita un segundo viaje para prenderla.
+Por eso, de fábrica, la app lo borra **una sola vez por viaje**, en la primera revisión, y si
+reaparece en el mismo viaje lo deja para el próximo. Si la luz ya se prendió, lo borra
+enseguida. Se cambia en la tarjeta de códigos del GNC: **Borrar los pendientes solo al
+empezar el viaje**.
+
 ### Uso
 
 1. Enchufá el ELM327 en el conector OBD, debajo del volante.

@@ -218,6 +218,17 @@ internal fun TarjetaConocidos(ajustes: Ajustes) {
                 nuevo = ""
             }, enabled = valido != null) { Text(stringResource(R.string.agregar)) }
         }
+        HorizontalDivider()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.borrar_inicio_titulo))
+                Text(stringResource(R.string.borrar_inicio_ayuda), style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(
+                checked = ajustes.borrarAlInicio,
+                onCheckedChange = { activo -> Monitor.cambiarAjustes { it.copy(borrarAlInicio = activo) } },
+            )
+        }
     }
 }
 

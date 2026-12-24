@@ -109,6 +109,9 @@
     <string name="acerca_version">Versão %1$s</string>
     <string name="acerca_codigo">Código-fonte, relatos de erros e sugestões:</string>
     <string name="acerca_licencia">Software livre sob a licença GPL-3.0 ou posterior.</string>
+    <string name="borrar_inicio_titulo">Apagar os pendentes só no início da viagem</string>
+    <string name="borrar_inicio_ayuda">Um código do GNV que ainda não acendeu a luz é apagado na primeira verificação de cada viagem. Se aparecer de novo na mesma viagem, fica para a próxima, porque não chega a acender a luz antes disso. Assim é apagado no máximo uma vez por viagem. Se a luz já estiver acesa, é sempre apagado na hora. Desligado: é apagado toda vez que aparece.</string>
+    <string name="pendiente_postergado">Pendente do GNV (%1$s): será apagado no início da próxima viagem</string>
     <string name="idioma_auto">Automático (idioma do celular)</string>
     <string name="estado_sin_revisar">Ainda não verificado</string>
     <string name="elegi_adaptador">Escolha o adaptador OBD na lista</string>

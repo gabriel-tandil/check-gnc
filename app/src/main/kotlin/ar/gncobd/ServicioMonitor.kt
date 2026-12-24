@@ -148,6 +148,12 @@ class ServicioMonitor : Service() {
                     bloqueoVigilancia.acquire(60_000)
                     val leyo = Monitor.vigilarViaje(this@ServicioMonitor)
                     fallos = if (leyo) 0 else fallos + 1
+                    if (Monitor.motorRearrancado) {
+                        // Viaje nuevo sin desconectarse del auto: revisar ya, antes de que la
+                        // computadora vuelva a detectar la falla con el motor caliente.
+                        Monitor.motorRearrancado = false
+                        Monitor.revisar(this@ServicioMonitor, "el motor se volvió a prender")
+                    }
                     // Un error suelto del adaptador se reintenta enseguida; si sigue sin poder
                     // (auto apagado, adaptador fuera de alcance), espera más.
                     delay(if (fallos in 0..FALLOS_RAPIDOS) 5_000 else 30_000)
@@ -168,6 +174,7 @@ class ServicioMonitor : Service() {
 
     private fun iniciarCiclo() {
         if (ciclo?.isActive == true) return
+        Monitor.nuevoViaje("inicio del monitoreo")
         ciclo = alcance.launch {
             var reintentos = 0
             var motivo = "inicio del monitoreo"

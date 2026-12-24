@@ -109,6 +109,9 @@
     <string name="acerca_version">版本 %1$s</string>
     <string name="acerca_codigo">源代码、问题反馈和建议：</string>
     <string name="acerca_licencia">自由软件，采用 GPL-3.0 或更高版本许可证。</string>
+    <string name="borrar_inicio_titulo">待定故障码只在行程开始时清除</string>
+    <string name="borrar_inicio_ayuda">尚未点亮故障灯的天然气故障码，会在每次行程的第一次检查时清除。如果在同一行程中再次出现，就留到下一次行程，因为在那之前它还不会点亮故障灯。这样每次行程最多清除一次。如果故障灯已经亮了，总是立即清除。关闭：每次出现都清除。</string>
+    <string name="pendiente_postergado">天然气待定故障码（%1$s）：将在下一次行程开始时清除</string>
     <string name="idioma_auto">自动（手机语言）</string>
     <string name="estado_sin_revisar">尚未检查</string>
     <string name="elegi_adaptador">请在列表中选择 OBD 适配器</string>

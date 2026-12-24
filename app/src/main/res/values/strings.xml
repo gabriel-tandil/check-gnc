@@ -109,6 +109,9 @@
     <string name="acerca_version">Version %1$s</string>
     <string name="acerca_codigo">Source code, bug reports and suggestions:</string>
     <string name="acerca_licencia">Free software under the GPL-3.0-or-later license.</string>
+    <string name="borrar_inicio_titulo">Clear pending codes only when a trip starts</string>
+    <string name="borrar_inicio_ayuda">A CNG code that has not turned the light on yet is cleared in the first check of each trip. If it shows up again in the same trip it is left for the next one, because it can\'t turn the light on before then. This way it is cleared at most once per trip. If the light is already on, it is always cleared right away. Off: it is cleared every time it shows up.</string>
+    <string name="pendiente_postergado">Pending CNG code (%1$s): it will be cleared when the next trip starts</string>
     <string name="idioma_auto">Automatic (phone language)</string>
     <string name="estado_sin_revisar">Not checked yet</string>
     <string name="elegi_adaptador">Choose the OBD adapter in the list</string>

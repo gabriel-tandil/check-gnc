@@ -73,6 +73,12 @@ OBD-II **no permite borrar un código solo**: el modo `04` borra todos juntos. P
   la falla nueva, y un pendiente borrado en cada viaje nunca llegaría a prender la luz.
 - Las desconocidas que todavía son solo **pendientes** se avisan con notificación; la **voz**
   avisa recién cuando la falla se confirma (prende el Check Engine).
+- **Una vez por viaje** (ajuste "Borrar los pendientes solo al empezar el viaje", activado de
+  fábrica): un pendiente del GNC se borra en la primera revisión con respuesta de cada viaje; si
+  reaparece en el mismo viaje se deja (`Revision.postergado`), porque un pendiente necesita un
+  segundo viaje para prender la luz. Los confirmados se borran siempre enseguida. Empieza un
+  viaje nuevo al conectarse al auto, al arrancar el monitoreo, cuando el motor se vuelve a
+  prender (y ahí se revisa en el momento) o cuando el auto deja de contestar.
 
 ### El vigía del viaje (`VigiaViaje`)
 

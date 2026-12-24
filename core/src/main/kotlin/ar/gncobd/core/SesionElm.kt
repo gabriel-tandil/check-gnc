@@ -20,6 +20,11 @@ data class Revision(
     val despuesDeBorrar: List<String> = emptyList(),
     /** Códigos pendientes leídos después de borrar (informativo). */
     val pendientesDespues: List<String> = emptyList(),
+    /**
+     * true si había que borrar solo pendientes del GNC y se dejó para el próximo viaje
+     * (ver [SesionElm.revisar], borrarPendientes).
+     */
+    val postergado: Boolean = false,
 )
 
 /**
@@ -121,12 +126,17 @@ class SesionElm(
      * Lee los códigos y, si todos los confirmados son conocidos, los borra.
      * Si hay alguno desconocido, no borra nada.
      */
-    fun revisar(conocidos: Set<String>, permitirBorrar: Boolean = true): Revision {
+    fun revisar(conocidos: Set<String>, permitirBorrar: Boolean = true, borrarPendientes: Boolean = true): Revision {
         val confirmados = leerConfirmados()
         val pendientes = leerPendientesSinFallar()
         val decision = Politica.decidir(confirmados, pendientes, conocidos)
         if (decision !is Decision.BorrarConocidas || !permitirBorrar) {
             return Revision(confirmados, pendientes, decision)
+        }
+        // Solo pendientes (la luz apagada): un pendiente no llega a prender la luz en el mismo
+        // viaje, así que se puede dejar para la primera revisión del viaje siguiente.
+        if (confirmados.isEmpty() && !borrarPendientes) {
+            return Revision(confirmados, pendientes, decision, postergado = true)
         }
         val aceptado = borrarCodigos()
         esperar(1_000)

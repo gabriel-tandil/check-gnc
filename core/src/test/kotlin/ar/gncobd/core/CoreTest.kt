@@ -206,6 +206,27 @@ class SesionElmTest {
     }
 
     @Test
+    fun postergaElPendienteDelGncFueraDelInicioDelViaje() {
+        val falso = elm("03" to listOf("43 00 \r\r"), "07" to listOf("47 01 01 71 \r\r"))
+        val s = SesionElm(falso) {}
+        s.inicializar()
+        val r = s.revisar(setOf("P0171"), borrarPendientes = false)
+        assertTrue(r.postergado)
+        assertFalse(r.borrado)
+        assertFalse("04" in falso.enviados)
+    }
+
+    @Test
+    fun conLuzPrendidaBorraAunqueNoSeaElInicioDelViaje() {
+        val falso = elm("03" to listOf("43 01 01 71 \r\r", "43 00 \r\r"), "07" to listOf("47 01 01 71 \r\r", "47 00 \r\r"), "04" to listOf("44 \r\r"))
+        val s = SesionElm(falso) {}
+        s.inicializar()
+        val r = s.revisar(setOf("P0171"), borrarPendientes = false)
+        assertTrue(r.borrado)
+        assertFalse(r.postergado)
+    }
+
+    @Test
     fun noBorraSiHayPendienteDesconocido() {
         val falso = elm("03" to listOf("43 01 01 71 \r\r"), "07" to listOf("47 01 04 20 \r\r"))
         val s = SesionElm(falso) {}

@@ -29,6 +29,7 @@ object Compartir {
             appendLine("== Ajustes ==")
             appendLine("Adaptador OBD: ${a.nombreAdaptador ?: "-"} ${a.direccionAdaptador ?: ""}")
             appendLine("Bluetooth del auto: ${a.nombreAuto ?: "-"} ${a.direccionAuto ?: ""} (conectado: ${if (a.autoConectado) "sí" else "no"})")
+            appendLine("Borrar pendientes solo al empezar el viaje: ${if (a.borrarAlInicio) "sí" else "no"}")
             appendLine("Monitoreo siempre activo: ${if (a.monitoreoActivo) "sí" else "no"}, cada ${a.intervaloMin} min")
             appendLine("Códigos del GNC: ${a.conocidos.sorted().joinToString().ifEmpty { "-" }}")
             appendLine()

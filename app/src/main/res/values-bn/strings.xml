@@ -109,6 +109,9 @@
     <string name="acerca_version">সংস্করণ %1$s</string>
     <string name="acerca_codigo">সোর্স কোড, ত্রুটির রিপোর্ট ও পরামর্শ:</string>
     <string name="acerca_licencia">GPL-3.0 বা পরবর্তী লাইসেন্সের অধীনে মুক্ত সফটওয়্যার।</string>
+    <string name="borrar_inicio_titulo">অপেক্ষমাণ কোড শুধু যাত্রার শুরুতে মুছুন</string>
+    <string name="borrar_inicio_ayuda">সিএনজি-র যে কোড এখনও বাতি জ্বালায়নি, প্রতিটি যাত্রার প্রথম পরীক্ষায় তা মুছে ফেলা হয়। একই যাত্রায় আবার এলে পরের যাত্রা পর্যন্ত রেখে দেওয়া হয়, কারণ তার আগে সেটি বাতি জ্বালাতে পারে না। এভাবে প্রতি যাত্রায় সর্বোচ্চ একবার মোছা হয়। বাতি জ্বলে গেলে সবসময় সঙ্গে সঙ্গে মোছা হয়। বন্ধ: যতবার আসে ততবার মোছা হয়।</string>
+    <string name="pendiente_postergado">সিএনজি-র অপেক্ষমাণ কোড (%1$s): পরের যাত্রার শুরুতে মোছা হবে</string>
     <string name="idioma_auto">স্বয়ংক্রিয় (ফোনের ভাষা)</string>
     <string name="estado_sin_revisar">এখনো পরীক্ষা হয়নি</string>
     <string name="elegi_adaptador">তালিকা থেকে OBD অ্যাডাপ্টার বাছুন</string>

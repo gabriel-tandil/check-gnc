@@ -109,6 +109,9 @@
     <string name="acerca_version">Versiya %1$s</string>
     <string name="acerca_codigo">Manba kodi, xatolar haqida xabarlar va takliflar:</string>
     <string name="acerca_licencia">GPL-3.0 yoki undan keyingi litsenziya ostidagi erkin dastur.</string>
+    <string name="borrar_inicio_titulo">Kutilayotgan kodlarni faqat safar boshida oʻchirish</string>
+    <string name="borrar_inicio_ayuda">Hali chiroqni yoqmagan metan kodi har safarning birinchi tekshiruvida oʻchiriladi. Agar oʻsha safarda yana chiqsa, keyingi safarga qoldiriladi, chunki undan oldin chiroqni yoqa olmaydi. Shunday qilib har safarda koʻpi bilan bir marta oʻchiriladi. Agar chiroq allaqachon yongan boʻlsa, doim darhol oʻchiriladi. Oʻchiq: har safar chiqqanda oʻchiriladi.</string>
+    <string name="pendiente_postergado">Kutilayotgan metan kodi (%1$s): keyingi safar boshida oʻchiriladi</string>
     <string name="idioma_auto">Avtomatik (telefon tili)</string>
     <string name="estado_sin_revisar">Hali tekshirilmagan</string>
     <string name="elegi_adaptador">Roʻyxatdan OBD adapterni tanlang</string>

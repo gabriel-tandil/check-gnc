@@ -108,6 +108,9 @@ T = [
 ("acerca_version", "Versión %1$s", "Version %1$s"),
 ("acerca_codigo", "Código fuente, avisos de errores y sugerencias:", "Source code, bug reports and suggestions:"),
 ("acerca_licencia", "Software libre bajo la licencia GPL-3.0 o posterior.", "Free software under the GPL-3.0-or-later license."),
+("borrar_inicio_titulo", "Borrar los pendientes solo al empezar el viaje", "Clear pending codes only when a trip starts"),
+("borrar_inicio_ayuda", "Un código del GNC que todavía no prendió la luz se borra en la primera revisión de cada viaje. Si vuelve a aparecer en el mismo viaje se deja para el próximo, porque no alcanza a prender la luz. Así se borra como mucho una vez por viaje. Si la luz ya está prendida, se borra siempre enseguida. Apagado: se borra cada vez que aparece.", "A CNG code that has not turned the light on yet is cleared in the first check of each trip. If it shows up again in the same trip it is left for the next one, because it can't turn the light on before then. This way it is cleared at most once per trip. If the light is already on, it is always cleared right away. Off: it is cleared every time it shows up."),
+("pendiente_postergado", "Pendiente del GNC (%1$s): se borra al empezar el próximo viaje", "Pending CNG code (%1$s): it will be cleared when the next trip starts"),
 ("idioma_auto", "Automático (idioma del celular)", "Automatic (phone language)"),
 # Monitor
 ("estado_sin_revisar", "Todavía no se revisó", "Not checked yet"),

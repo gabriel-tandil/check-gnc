@@ -109,6 +109,9 @@
     <string name="acerca_version">نسخه %1$s</string>
     <string name="acerca_codigo">کد منبع، گزارش خطا و پیشنهادها:</string>
     <string name="acerca_licencia">نرم‌افزار آزاد با مجوز GPL-3.0 یا نسخه‌های بعدی.</string>
+    <string name="borrar_inicio_titulo">پاک کردن کدهای معلق فقط در شروع سفر</string>
+    <string name="borrar_inicio_ayuda">کد سی‌ان‌جی که هنوز چراغ را روشن نکرده، در اولین بررسی هر سفر پاک می‌شود. اگر در همان سفر دوباره ظاهر شود، برای سفر بعد می‌ماند، چون تا آن موقع نمی‌تواند چراغ را روشن کند. به این ترتیب حداکثر یک بار در هر سفر پاک می‌شود. اگر چراغ روشن باشد، همیشه فوراً پاک می‌شود. خاموش: هر بار که ظاهر شود پاک می‌شود.</string>
+    <string name="pendiente_postergado">کد معلق سی‌ان‌جی ‏(%1$s): در شروع سفر بعدی پاک می‌شود</string>
     <string name="idioma_auto">خودکار (زبان گوشی)</string>
     <string name="estado_sin_revisar">هنوز بررسی نشده</string>
     <string name="elegi_adaptador">آداپتور OBD را از فهرست انتخاب کنید</string>

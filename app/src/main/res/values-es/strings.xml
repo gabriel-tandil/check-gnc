@@ -109,6 +109,9 @@
     <string name="acerca_version">Versión %1$s</string>
     <string name="acerca_codigo">Código fuente, avisos de errores y sugerencias:</string>
     <string name="acerca_licencia">Software libre bajo la licencia GPL-3.0 o posterior.</string>
+    <string name="borrar_inicio_titulo">Borrar los pendientes solo al empezar el viaje</string>
+    <string name="borrar_inicio_ayuda">Un código del GNC que todavía no prendió la luz se borra en la primera revisión de cada viaje. Si vuelve a aparecer en el mismo viaje se deja para el próximo, porque no alcanza a prender la luz. Así se borra como mucho una vez por viaje. Si la luz ya está prendida, se borra siempre enseguida. Apagado: se borra cada vez que aparece.</string>
+    <string name="pendiente_postergado">Pendiente del GNC (%1$s): se borra al empezar el próximo viaje</string>
     <string name="idioma_auto">Automático (idioma del celular)</string>
     <string name="estado_sin_revisar">Todavía no se revisó</string>
     <string name="elegi_adaptador">Elegí el adaptador OBD en la lista</string>

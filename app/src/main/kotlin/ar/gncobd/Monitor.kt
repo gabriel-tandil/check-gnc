@@ -101,6 +101,23 @@ object Monitor {
         Notificaciones.crearCanales(context)
     }
 
+    /**
+     * Todavía no hubo una revisión con respuesta del auto en este viaje. Ver [Ajustes.borrarAlInicio].
+     * Empieza un viaje: al conectarse al auto, al arrancar el monitoreo, cuando el motor se
+     * vuelve a prender, o cuando el auto dejó de contestar (contacto apagado).
+     */
+    @Volatile
+    private var inicioDeViaje = true
+
+    fun nuevoViaje(motivo: String) {
+        if (!inicioDeViaje) tecnico("Viaje nuevo ($motivo)")
+        inicioDeViaje = true
+    }
+
+    /** El motor se volvió a prender sin desconectarse del auto: el servicio revisa enseguida. */
+    @Volatile
+    var motorRearrancado = false
+
     /** Se tocó "Detener": no se retoma solo hasta que el celular vuelva a conectarse al auto. */
     @Volatile
     var detenidoHastaConexion = false
@@ -181,10 +198,18 @@ object Monitor {
             try {
                 val c = conexion?.takeIf { sigueViva(it) } ?: abrirConexion(context, direccion, inicio)
                 _estado.update { it.copy(mensaje = t(R.string.consultando)) }
-                if (borrarTodo) borrarManual(context, c.sesion) else revisarYActuar(context, c.sesion, ajustes.conocidos)
+                if (borrarTodo) {
+                    borrarManual(context, c.sesion)
+                } else {
+                    val borrarPendientes = !ajustes.borrarAlInicio || inicioDeViaje
+                    revisarYActuar(context, c.sesion, ajustes.conocidos, borrarPendientes)
+                    inicioDeViaje = false
+                }
                 true
             } catch (e: ObdException) {
                 noResponde()
+                // El auto no contesta: lo normal es que tenga el contacto apagado.
+                nuevoViaje("el auto no responde")
                 tecnico("El auto no responde: ${e.message}")
                 terminar(t(R.string.auto_no_responde))
                 false
@@ -313,6 +338,10 @@ object Monitor {
                 val avisos = v.actualizar(ahora, velocidad, rpm, temperatura)
                 if (v.motorEncendido != motorAntes && v.motorEncendido != null) {
                     tecnico("Motor ${if (v.motorEncendido == true) "en marcha" else "apagado"} (${rpm ?: "?"} rpm)")
+                    if (motorAntes == false && v.motorEncendido == true) {
+                        nuevoViaje("el motor se volvió a prender")
+                        motorRearrancado = true
+                    }
                 }
                 for (aviso in avisos) avisar(context, aviso)
                 true
@@ -347,8 +376,8 @@ object Monitor {
     private const val INTENTOS_CONEXION = 3
     private const val ESPERA_ENTRE_INTENTOS_MS = 10_000L
 
-    private fun revisarYActuar(context: Context, sesion: SesionElm, conocidos: Set<String>) {
-        val r = sesion.revisar(conocidos)
+    private fun revisarYActuar(context: Context, sesion: SesionElm, conocidos: Set<String>, borrarPendientes: Boolean) {
+        val r = sesion.revisar(conocidos, borrarPendientes = borrarPendientes)
         when (val d = r.decision) {
             is Decision.SinFallas -> {
                 almacen.ultimasDesconocidas = emptySet()
@@ -360,6 +389,11 @@ object Monitor {
                 almacen.ultimasDesconocidas = emptySet()
                 almacen.ultimasConfirmadas = emptySet()
                 when {
+                    r.postergado -> {
+                        tecnico("Pendiente del GNC: ya se borró en este viaje, se borra al empezar el próximo")
+                        terminar(t(R.string.pendiente_postergado, d.codigos.joinToString()), emptyList(), r.pendientes, emptyList())
+                    }
+
                     r.borrado && r.despuesDeBorrar.isEmpty() -> {
                         val txt = if (r.confirmados.isEmpty()) {
                             t(R.string.borrado_pendiente)
