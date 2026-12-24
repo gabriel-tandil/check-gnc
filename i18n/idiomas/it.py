@@ -112,6 +112,7 @@ TEXTOS = {
     "borrar_inicio_titulo": "Cancella i codici in sospeso solo a inizio viaggio",
     "borrar_inicio_ayuda": "Un codice del metano che non ha ancora acceso la spia viene cancellato al primo controllo di ogni viaggio. Se ricompare nello stesso viaggio, si lascia per il prossimo, perché prima non riesce ad accendere la spia. Così si cancella al massimo una volta per viaggio. Se la spia è già accesa, si cancella sempre subito. Disattivato: si cancella ogni volta che compare.",
     "pendiente_postergado": "Codice del metano in sospeso (%1$s): verrà cancellato all'inizio del prossimo viaggio",
+    "sugerir_borrar_ya": "%1$s ha acceso la spia Check Engine anche se era stato lasciato per il prossimo viaggio (ora è cancellato). Per quest'auto conviene disattivare “Cancella i codici in sospeso solo a inizio viaggio” nella scheda dei codici del metano.",
     "idioma_auto": "Automatica (lingua del telefono)",
     "estado_sin_revisar": "Non ancora controllato",
     "elegi_adaptador": "Scegli l'adattatore OBD nell'elenco",

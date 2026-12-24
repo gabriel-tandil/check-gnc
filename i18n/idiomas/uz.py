@@ -112,6 +112,7 @@ TEXTOS = {
     "borrar_inicio_titulo": "Kutilayotgan kodlarni faqat safar boshida oʻchirish",
     "borrar_inicio_ayuda": "Hali chiroqni yoqmagan metan kodi har safarning birinchi tekshiruvida oʻchiriladi. Agar oʻsha safarda yana chiqsa, keyingi safarga qoldiriladi, chunki undan oldin chiroqni yoqa olmaydi. Shunday qilib har safarda koʻpi bilan bir marta oʻchiriladi. Agar chiroq allaqachon yongan boʻlsa, doim darhol oʻchiriladi. Oʻchiq: har safar chiqqanda oʻchiriladi.",
     "pendiente_postergado": "Kutilayotgan metan kodi (%1$s): keyingi safar boshida oʻchiriladi",
+    "sugerir_borrar_ya": "%1$s Check Engine chirogʻini yoqdi, garchi keyingi safarga qoldirilgan boʻlsa ham (hozir oʻchirildi). Bu mashinada metan kodlari kartasida «Kutilayotgan kodlarni faqat safar boshida oʻchirish»ni oʻchirib qoʻygan maʼqul.",
     "idioma_auto": "Avtomatik (telefon tili)",
     "estado_sin_revisar": "Hali tekshirilmagan",
     "elegi_adaptador": "Roʻyxatdan OBD adapterni tanlang",

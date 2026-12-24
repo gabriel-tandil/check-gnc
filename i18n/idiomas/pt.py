@@ -112,6 +112,7 @@ TEXTOS = {
     "borrar_inicio_titulo": "Apagar os pendentes só no início da viagem",
     "borrar_inicio_ayuda": "Um código do GNV que ainda não acendeu a luz é apagado na primeira verificação de cada viagem. Se aparecer de novo na mesma viagem, fica para a próxima, porque não chega a acender a luz antes disso. Assim é apagado no máximo uma vez por viagem. Se a luz já estiver acesa, é sempre apagado na hora. Desligado: é apagado toda vez que aparece.",
     "pendiente_postergado": "Pendente do GNV (%1$s): será apagado no início da próxima viagem",
+    "sugerir_borrar_ya": "%1$s acendeu o Check Engine embora tivesse ficado para a próxima viagem (já foi apagado). Neste carro convém desligar “Apagar os pendentes só no início da viagem”, no cartão de códigos do GNV.",
     "idioma_auto": "Automático (idioma do celular)",
     "estado_sin_revisar": "Ainda não verificado",
     "elegi_adaptador": "Escolha o adaptador OBD na lista",

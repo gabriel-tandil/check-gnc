@@ -391,6 +391,7 @@ object Monitor {
                 when {
                     r.postergado -> {
                         tecnico("Pendiente del GNC: ya se borró en este viaje, se borra al empezar el próximo")
+                        almacen.postergados = almacen.postergados + d.codigos
                         terminar(t(R.string.pendiente_postergado, d.codigos.joinToString()), emptyList(), r.pendientes, emptyList())
                     }
 
@@ -401,6 +402,16 @@ object Monitor {
                             t(R.string.borrado_apagado)
                         }
                         registrar(TipoEvento.BORRADO, d.codigos, txt)
+                        // Uno que se había dejado para el próximo viaje prendió la luz: en este auto
+                        // conviene borrar en el momento. Se avisa (no se cambia el ajuste solo).
+                        val seConfirmaron = r.confirmados.filter { it in almacen.postergados }
+                        almacen.postergados = emptySet()
+                        if (seConfirmaron.isNotEmpty() && _ajustes.value.borrarAlInicio) {
+                            val aviso = t(R.string.sugerir_borrar_ya, seConfirmaron.joinToString())
+                            tecnico("Se prendió la luz con un pendiente postergado: ${seConfirmaron.joinToString()}")
+                            registrar(TipoEvento.ERROR, seConfirmaron, aviso)
+                            Notificaciones.error(context, aviso)
+                        }
                         terminar(t(R.string.se_borro, d.codigos.joinToString()), emptyList(), r.pendientesDespues, emptyList())
                     }
 

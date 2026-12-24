@@ -135,6 +135,14 @@ class Almacen(context: Context) {
         get() = prefs.getStringSet("ultimasDesconocidas", emptySet())!!.toSet()
         set(v) = prefs.edit().putStringSet("ultimasDesconocidas", v.toSet()).apply()
 
+    /**
+     * Códigos del GNC pendientes que se dejaron para el próximo viaje y todavía no se borraron.
+     * Si uno de ellos prende la luz, el modo "una vez por viaje" no le sirve a este auto.
+     */
+    var postergados: Set<String>
+        get() = prefs.getStringSet("postergados", emptySet())!!.toSet()
+        set(v) = prefs.edit().putStringSet("postergados", v.toSet()).apply()
+
     /** De esas, las que ya prendían la luz: para avisar con la voz cuando una pendiente se confirma. */
     var ultimasConfirmadas: Set<String>
         get() = prefs.getStringSet("ultimasConfirmadas", emptySet())!!.toSet()
