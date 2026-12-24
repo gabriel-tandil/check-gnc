@@ -127,6 +127,8 @@
     <string name="voz_aviso_contacto">C\'è un guasto del metano da cancellare. Quando arrivi, spegni il motore e lascia il quadro acceso per qualche secondo, finché non te lo dico.</string>
     <string name="aviso_contacto_luz">%1$s ha acceso la spia Check Engine e quest\'auto permette di cancellare solo a motore spento. Quando arrivi, spegni il motore e lascia il quadro acceso per qualche secondo, finché l\'app non dice che puoi spegnerlo.</string>
     <string name="aviso_contacto_perdido">%1$s non è stato cancellato né allo spegnimento del motore né girando la chiave, perché il motore era già acceso. Quest\'auto permette di cancellare solo a motore spento: quando arrivi, spegni il motore e lascia il quadro acceso per qualche secondo, finché l\'app non dice che puoi spegnerlo.</string>
+    <string name="gnc_bloqueada">%1$s ha acceso la spia Check Engine. È del metano, ma non è stato cancellato perché c\'è anche un altro guasto in sospeso che non è del metano: %2$s. La cancellazione elimina tutti i codici insieme e quel guasto andrebbe perso. Se sai già cos\'è, puoi cancellare tutto dall\'app con «Cancella tutto comunque…».</string>
+    <string name="voz_gnc_bloqueada">La spia Check Engine si è accesa per un guasto del metano, ma non è stata cancellata perché c\'è un altro guasto in sospeso che non è del metano. Controllalo nell\'app.</string>
     <string name="idioma_auto">Automatica (lingua del telefono)</string>
     <string name="estado_sin_revisar">Non ancora controllato</string>
     <string name="elegi_adaptador">Scegli l\'adattatore OBD nell\'elenco</string>

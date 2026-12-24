@@ -127,6 +127,8 @@
     <string name="voz_aviso_contacto">有一个天然气故障需要清除。到达后请熄火，并保持点火开关打开几秒钟，直到我提示。</string>
     <string name="aviso_contacto_luz">%1$s 点亮了故障灯，而这辆车只能在熄火时清除。到达后请熄火，并保持点火开关打开几秒钟，直到应用提示可以关闭。</string>
     <string name="aviso_contacto_perdido">%1$s 在熄火时和打开点火开关时都没能清除，因为发动机已经在运转。这辆车只能在熄火时清除：到达后请熄火，并保持点火开关打开几秒钟，直到应用提示可以关闭。</string>
+    <string name="gnc_bloqueada">%1$s 点亮了故障灯。它是天然气故障码，但没有清除，因为还有另一个不属于天然气系统的待定故障：%2$s。清除会一次删除所有故障码，那个故障就会丢失。如果你已经知道它是什么，可以在应用中用“仍然全部清除…”清除全部。</string>
+    <string name="voz_gnc_bloqueada">故障灯因天然气故障亮起，但没有清除，因为还有另一个不属于天然气系统的待定故障。请在应用中查看。</string>
     <string name="idioma_auto">自动（手机语言）</string>
     <string name="estado_sin_revisar">尚未检查</string>
     <string name="elegi_adaptador">请在列表中选择 OBD 适配器</string>

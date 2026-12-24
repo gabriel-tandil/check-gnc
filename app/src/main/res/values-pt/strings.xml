@@ -127,6 +127,8 @@
     <string name="voz_aviso_contacto">Há uma falha do GNV para apagar. Quando chegar, desligue o motor e deixe a ignição ligada por alguns segundos, até eu avisar.</string>
     <string name="aviso_contacto_luz">%1$s acendeu o Check Engine e este carro só deixa apagar com o motor desligado. Quando chegar, desligue o motor e deixe a ignição ligada por alguns segundos, até o app avisar que já pode desligar.</string>
     <string name="aviso_contacto_perdido">%1$s não pôde ser apagado nem ao desligar o motor nem ao ligar a ignição, porque o motor já estava funcionando. Este carro só deixa apagar com o motor desligado: quando chegar, desligue o motor e deixe a ignição ligada por alguns segundos, até o app avisar que já pode desligar.</string>
+    <string name="gnc_bloqueada">%1$s acendeu o Check Engine. É do GNV, mas não foi apagado porque também há outra falha pendente que não é do GNV: %2$s. Apagar remove todos os códigos juntos e essa falha se perderia. Se você já sabe o que é, pode apagar tudo pelo app com “Apagar tudo mesmo assim…”.</string>
+    <string name="voz_gnc_bloqueada">O Check Engine acendeu por uma falha do GNV, mas não foi apagado porque há outra falha pendente que não é do GNV. Veja no app.</string>
     <string name="idioma_auto">Automático (idioma do celular)</string>
     <string name="estado_sin_revisar">Ainda não verificado</string>
     <string name="elegi_adaptador">Escolha o adaptador OBD na lista</string>

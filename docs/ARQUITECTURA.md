@@ -73,6 +73,11 @@ OBD-II **no permite borrar un código solo**: el modo `04` borra todos juntos. P
   la falla nueva, y un pendiente borrado en cada viaje nunca llegaría a prender la luz.
 - Las desconocidas que todavía son solo **pendientes** se avisan con notificación; la **voz**
   avisa recién cuando la falla se confirma (prende el Check Engine).
+- Si un código **del GNC** prende la luz mientras hay una desconocida **solo pendiente**, no se
+  borra, pero se avisa con voz y notificación por qué (`avisarGncBloqueada`); si no, la luz
+  quedaría prendida sin explicación, porque la desconocida no cambió. Se avisa una vez por
+  código (`Almacen.gncBloqueadas`). Con una desconocida además se descartan los postergados
+  (no son lo que prende la luz) y se deja de esperar el motor parado.
 - **Una vez por viaje** (ajuste "Borrar los pendientes solo al empezar el viaje", activado de
   fábrica): un pendiente del GNC se borra en la primera revisión con respuesta de cada viaje; si
   reaparece en el mismo viaje se deja (`Revision.postergado`), porque un pendiente necesita un

@@ -151,6 +151,14 @@ class Almacen(context: Context) {
         get() = prefs.getInt("rechazosConMotor", 0)
         set(v) = prefs.edit().putInt("rechazosConMotor", v).apply()
 
+    /**
+     * Códigos del GNC que prendieron la luz pero no se borran porque hay una desconocida
+     * pendiente: ya se avisó, para no repetirlo en cada revisión.
+     */
+    var gncBloqueadas: Set<String>
+        get() = prefs.getStringSet("gncBloqueadas", emptySet())!!.toSet()
+        set(v) = prefs.edit().putStringSet("gncBloqueadas", v.toSet()).apply()
+
     var postergados: Set<String>
         get() = prefs.getStringSet("postergados", emptySet())!!.toSet()
         set(v) = prefs.edit().putStringSet("postergados", v.toSet()).apply()

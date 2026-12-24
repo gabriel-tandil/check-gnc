@@ -430,6 +430,7 @@ object Monitor {
         when (val d = r.decision) {
             is Decision.SinFallas -> {
                 borrarAlApagar = false
+                almacen.gncBloqueadas = emptySet()
                 if (esperandoContacto) {
                     // El código ya no estaba: no hace falta esperar más.
                     esperandoContacto = false
@@ -442,6 +443,7 @@ object Monitor {
             }
 
             is Decision.BorrarConocidas -> {
+                almacen.gncBloqueadas = emptySet()
                 almacen.ultimasDesconocidas = emptySet()
                 almacen.ultimasConfirmadas = emptySet()
                 when {
@@ -519,6 +521,13 @@ object Monitor {
             }
 
             is Decision.HayDesconocidas -> {
+                // Con una desconocida no se borra nada, a propósito: no se espera al motor parado
+                // (si se estaba esperando, no se "perdió" el borrado) y un pendiente del GNC que
+                // se había dejado para el próximo viaje no es lo que prende la luz.
+                borrarAlApagar = false
+                esperandoContacto = false
+                almacen.postergados = emptySet()
+                avisarGncBloqueada(context, d, r.confirmados)
                 val nuevas = d.desconocidas.toSet()
                 // Las que ya prenden la luz. Las pendientes solo van en la notificación: la voz
                 // avisa recién cuando la falla prende el Check Engine.
@@ -583,10 +592,33 @@ object Monitor {
         tecnico("Se olvidó que este auto solo borra con el motor parado")
     }
 
+    /**
+     * Un código del GNC prendió la luz, pero no se borra porque hay otra falla, desconocida y
+     * todavía pendiente (si estuviera confirmada, ya avisa la voz por esa falla). Sin este aviso la
+     * luz quedaría prendida sin explicación. Se avisa una vez por cada código que prende la luz.
+     */
+    private fun avisarGncBloqueada(context: Context, d: Decision.HayDesconocidas, confirmados: List<String>) {
+        val conLuz = d.conocidas.filter { it in confirmados }.toSet()
+        val desconocidasConLuz = d.desconocidas.filter { it !in d.soloPendientes }
+        if (conLuz.isEmpty() || desconocidasConLuz.isNotEmpty()) {
+            almacen.gncBloqueadas = conLuz
+            return
+        }
+        val nuevas = conLuz - almacen.gncBloqueadas
+        almacen.gncBloqueadas = conLuz
+        if (nuevas.isEmpty()) return
+        val txt = t(R.string.gnc_bloqueada, conLuz.sorted().joinToString(), d.soloPendientes.joinToString { conDescripcion(it) })
+        tecnico("Luz prendida por ${conLuz.joinToString()} (GNC), sin borrar por la pendiente ${d.soloPendientes.joinToString()}")
+        registrar(TipoEvento.ERROR, (conLuz + d.soloPendientes).toList(), txt)
+        Notificaciones.error(context, txt)
+        if (_ajustes.value.alarmaDesconocidas) Voz.decir(context, t(R.string.voz_gnc_bloqueada))
+    }
+
     private fun borrarManual(context: Context, sesion: SesionElm) {
         val antes = sesion.leerConfirmados()
         val (aceptado, despues) = sesion.borrarYVerificar()
         if (aceptado && despues.isEmpty()) {
+            almacen.gncBloqueadas = emptySet()
             almacen.ultimasDesconocidas = emptySet()
             almacen.ultimasConfirmadas = emptySet()
             registrar(TipoEvento.BORRADO_MANUAL, antes, t(R.string.borrado_desde_app))

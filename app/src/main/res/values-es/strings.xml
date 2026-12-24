@@ -127,6 +127,8 @@
     <string name="voz_aviso_contacto">Hay una falla del GNC para borrar. Cuando llegues, apagá el motor y dejá el contacto puesto unos segundos, hasta que te avise.</string>
     <string name="aviso_contacto_luz">%1$s prendió el Check Engine y este auto solo deja borrar con el motor parado. Cuando llegues, apagá el motor y dejá el contacto puesto unos segundos, hasta que la app avise que ya podés apagarlo.</string>
     <string name="aviso_contacto_perdido">%1$s no se pudo borrar ni al apagar el motor ni al poner el contacto, porque el motor ya estaba andando. Este auto solo deja borrar con el motor parado: cuando llegues, apagá el motor y dejá el contacto puesto unos segundos, hasta que la app avise que ya podés apagarlo.</string>
+    <string name="gnc_bloqueada">%1$s prendió el Check Engine. Es del GNC, pero no se borró porque también hay otra falla pendiente que no es del GNC: %2$s. Borrar se lleva todos los códigos juntos y se perdería esa falla. Si ya sabés qué es, podés borrar todo desde la app con «Borrar todo igual…».</string>
+    <string name="voz_gnc_bloqueada">Se prendió el Check Engine por una falla del GNC, pero no se borró porque hay otra falla pendiente que no es del GNC. Revisala en la app.</string>
     <string name="idioma_auto">Automático (idioma del celular)</string>
     <string name="estado_sin_revisar">Todavía no se revisó</string>
     <string name="elegi_adaptador">Elegí el adaptador OBD en la lista</string>

@@ -126,6 +126,10 @@ y la falla quedaría tapada. Un
 pendiente desconocido se avisa solo con una notificación; el aviso hablado sale recién
 cuando la falla se confirma y prende la luz.
 
+Puede pasar que un código del GNC prenda la luz mientras hay otra falla desconocida que
+todavía está pendiente. La app no borra, para no perder esa otra falla, pero avisa con la voz
+y una notificación que la luz es del GNC y por qué no se borró.
+
 Si después de revisarla decidís que la falla desconocida no importa, la pantalla tiene
 un botón "Borrar todo igual…", que pide confirmación.
 
