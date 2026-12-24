@@ -228,6 +228,8 @@ private fun Pantalla() {
                 item { Text(stringResource(R.string.historial_vacio), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             items(historial) { FilaEvento(it) }
+
+            item { TarjetaAcerca() }
         }
     }
 
@@ -897,7 +899,38 @@ private fun TarjetaConocidos(ajustes: Ajustes) {
     }
 }
 
-/** Idioma de la app: automático (el del celular) o uno elegido. */
+/** Acerca de: versión, repositorio y licencia. */
+@Composable
+private fun TarjetaAcerca() {
+    val ctx = LocalContext.current
+    var abierta by rememberSaveable { mutableStateOf(false) }
+    val version = remember {
+        try {
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "?"
+        } catch (_: Exception) {
+            "?"
+        }
+    }
+    TarjetaPlegable(stringResource(R.string.acerca_titulo), stringResource(R.string.acerca_version, version), abierta, { abierta = !abierta }) {
+        Text("${stringResource(R.string.app_name)} · ${stringResource(R.string.acerca_version, version)}", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.acerca_codigo), style = MaterialTheme.typography.bodySmall)
+        Text(
+            REPOSITORIO,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.clickable {
+                try {
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPOSITORIO)))
+                } catch (_: Exception) {
+                    // Sin navegador instalado: no hay nada que hacer.
+                }
+            },
+        )
+        Text(stringResource(R.string.acerca_licencia), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+private const val REPOSITORIO = "https://github.com/gabriel-tandil/check-gnc"
+
 /** Idioma y unidades, juntos en una tarjeta. */
 @Composable
 private fun TarjetaConfiguracion(ajustes: Ajustes) {

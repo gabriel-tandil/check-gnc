@@ -106,6 +106,10 @@
     <string name="con_sin_conexion">بدون اتصال</string>
     <string name="con_no_responde">پاسخ نمی‌دهد</string>
     <string name="con_sin_elegir">انتخاب نشده</string>
+    <string name="acerca_titulo">درباره</string>
+    <string name="acerca_version">نسخه %1$s</string>
+    <string name="acerca_codigo">کد منبع، گزارش خطا و پیشنهادها:</string>
+    <string name="acerca_licencia">نرم‌افزار آزاد با مجوز GPL-3.0 یا نسخه‌های بعدی.</string>
     <string name="idioma_auto">خودکار (زبان گوشی)</string>
     <string name="estado_sin_revisar">هنوز بررسی نشده</string>
     <string name="elegi_adaptador">آداپتور OBD را از فهرست انتخاب کنید</string>

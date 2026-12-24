@@ -106,6 +106,10 @@
     <string name="con_sin_conexion">немає зв\'язку</string>
     <string name="con_no_responde">не відповідає</string>
     <string name="con_sin_elegir">не вибрано</string>
+    <string name="acerca_titulo">Про застосунок</string>
+    <string name="acerca_version">Версія %1$s</string>
+    <string name="acerca_codigo">Вихідний код, повідомлення про помилки та пропозиції:</string>
+    <string name="acerca_licencia">Вільна програма за ліцензією GPL-3.0 або новішою.</string>
     <string name="idioma_auto">Автоматично (мова телефона)</string>
     <string name="estado_sin_revisar">Ще не перевірялося</string>
     <string name="elegi_adaptador">Виберіть адаптер OBD у списку</string>

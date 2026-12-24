@@ -106,6 +106,10 @@
     <string name="con_sin_conexion">رابطہ نہیں</string>
     <string name="con_no_responde">جواب نہیں دے رہا</string>
     <string name="con_sin_elegir">منتخب نہیں</string>
+    <string name="acerca_titulo">بارے میں</string>
+    <string name="acerca_version">ورژن %1$s</string>
+    <string name="acerca_codigo">سورس کوڈ، خرابیوں کی اطلاع اور تجاویز:</string>
+    <string name="acerca_licencia">GPL-3.0 یا بعد کے لائسنس کے تحت آزاد سافٹ ویئر۔</string>
     <string name="idioma_auto">خودکار (فون کی زبان)</string>
     <string name="estado_sin_revisar">ابھی جانچ نہیں ہوئی</string>
     <string name="elegi_adaptador">فہرست میں سے OBD اڈاپٹر منتخب کریں</string>

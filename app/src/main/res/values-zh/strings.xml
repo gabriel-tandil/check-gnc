@@ -106,6 +106,10 @@
     <string name="con_sin_conexion">无连接</string>
     <string name="con_no_responde">无响应</string>
     <string name="con_sin_elegir">未选择</string>
+    <string name="acerca_titulo">关于</string>
+    <string name="acerca_version">版本 %1$s</string>
+    <string name="acerca_codigo">源代码、问题反馈和建议：</string>
+    <string name="acerca_licencia">自由软件，采用 GPL-3.0 或更高版本许可证。</string>
     <string name="idioma_auto">自动（手机语言）</string>
     <string name="estado_sin_revisar">尚未检查</string>
     <string name="elegi_adaptador">请在列表中选择 OBD 适配器</string>

@@ -106,6 +106,10 @@
     <string name="con_sin_conexion">ไม่มีการเชื่อมต่อ</string>
     <string name="con_no_responde">ไม่ตอบสนอง</string>
     <string name="con_sin_elegir">ยังไม่ได้เลือก</string>
+    <string name="acerca_titulo">เกี่ยวกับ</string>
+    <string name="acerca_version">เวอร์ชัน %1$s</string>
+    <string name="acerca_codigo">ซอร์สโค้ด แจ้งปัญหา และข้อเสนอแนะ:</string>
+    <string name="acerca_licencia">ซอฟต์แวร์เสรีภายใต้สัญญาอนุญาต GPL-3.0 หรือใหม่กว่า</string>
     <string name="idioma_auto">อัตโนมัติ (ภาษาของโทรศัพท์)</string>
     <string name="estado_sin_revisar">ยังไม่ได้ตรวจ</string>
     <string name="elegi_adaptador">เลือกอะแดปเตอร์ OBD จากรายการ</string>

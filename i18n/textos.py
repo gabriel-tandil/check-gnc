@@ -105,6 +105,10 @@ T = [
 ("con_sin_conexion", "sin conexión", "not connected"),
 ("con_no_responde", "no responde", "not responding"),
 ("con_sin_elegir", "sin elegir", "not chosen"),
+("acerca_titulo", "Acerca de", "About"),
+("acerca_version", "Versión %1$s", "Version %1$s"),
+("acerca_codigo", "Código fuente, avisos de errores y sugerencias:", "Source code, bug reports and suggestions:"),
+("acerca_licencia", "Software libre bajo la licencia GPL-3.0 o posterior.", "Free software under the GPL-3.0-or-later license."),
 ("idioma_auto", "Automático (idioma del celular)", "Automatic (phone language)"),
 # Monitor
 ("estado_sin_revisar", "Todavía no se revisó", "Not checked yet"),

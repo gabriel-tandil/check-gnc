@@ -106,6 +106,10 @@
     <string name="con_sin_conexion">կապ չկա</string>
     <string name="con_no_responde">չի պատասխանում</string>
     <string name="con_sin_elegir">ընտրված չէ</string>
+    <string name="acerca_titulo">Հավելվածի մասին</string>
+    <string name="acerca_version">Տարբերակ %1$s</string>
+    <string name="acerca_codigo">Սկզբնական կոդ, սխալների մասին հաղորդումներ և առաջարկներ.</string>
+    <string name="acerca_licencia">Ազատ ծրագիր GPL-3.0 կամ ավելի նոր լիցենզիայով։</string>
     <string name="idioma_auto">Ավտոմատ (հեռախոսի լեզուն)</string>
     <string name="estado_sin_revisar">Դեռ չի ստուգվել</string>
     <string name="elegi_adaptador">Ընտրեք OBD ադապտերը ցուցակից</string>

@@ -106,6 +106,10 @@
     <string name="con_sin_conexion">بلا اتصال</string>
     <string name="con_no_responde">لا يستجيب</string>
     <string name="con_sin_elegir">غير محدد</string>
+    <string name="acerca_titulo">حول التطبيق</string>
+    <string name="acerca_version">الإصدار %1$s</string>
+    <string name="acerca_codigo">الشيفرة المصدرية والإبلاغ عن الأخطاء والاقتراحات:</string>
+    <string name="acerca_licencia">برنامج حر بموجب رخصة GPL-3.0 أو أحدث.</string>
     <string name="idioma_auto">تلقائي (لغة الهاتف)</string>
     <string name="estado_sin_revisar">لم يُفحص بعد</string>
     <string name="elegi_adaptador">اختر محوّل OBD من القائمة</string>

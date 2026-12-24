@@ -106,6 +106,10 @@
     <string name="con_sin_conexion">sem conexão</string>
     <string name="con_no_responde">não responde</string>
     <string name="con_sin_elegir">não escolhido</string>
+    <string name="acerca_titulo">Sobre</string>
+    <string name="acerca_version">Versão %1$s</string>
+    <string name="acerca_codigo">Código-fonte, relatos de erros e sugestões:</string>
+    <string name="acerca_licencia">Software livre sob a licença GPL-3.0 ou posterior.</string>
     <string name="idioma_auto">Automático (idioma do celular)</string>
     <string name="estado_sin_revisar">Ainda não verificado</string>
     <string name="elegi_adaptador">Escolha o adaptador OBD na lista</string>
