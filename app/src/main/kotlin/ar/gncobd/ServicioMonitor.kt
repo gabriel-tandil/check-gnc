@@ -23,7 +23,7 @@ import java.util.Locale
 
 /**
  * Servicio en primer plano. Puede estar:
- *  - residente: corriendo sin revisar, esperando la conexión con el auto ("mantener activa");
+ *  - residente: corriendo sin revisar, esperando la conexión con el auto ("Arrancar sola al prender el celular");
  *  - revisando: cada N minutos, mientras el auto está conectado o el monitoreo fijo está activo.
  * También hace las revisiones y los borrados pedidos desde la pantalla.
  */

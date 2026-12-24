@@ -42,7 +42,7 @@ class ConexionAutoReceiver : BroadcastReceiver() {
                 Monitor.registrarInfo("Android no dejó arrancar el monitoreo al conectar con el auto: ${e.message}")
             }
         } else {
-            // Corta la revisión; el servicio sigue si está en "mantener activa".
+            // Corta la revisión; el servicio sigue si está en "Arrancar sola al prender el celular".
             ServicioMonitor.ajustesCambiados(context)
         }
     }

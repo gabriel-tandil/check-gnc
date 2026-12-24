@@ -11,7 +11,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
- * Avisos hablados ("Por favor, encender las luces"). Salen por el canal de alarma, que suena
+ * Avisos hablados ("Por favor, encendé las luces"). Salen por el canal de alarma, que suena
  * aunque el celular esté en silencio o en No molestar. Si el volumen de alarma está muy
  * bajo, lo sube mientras habla y después lo deja como estaba.
  */

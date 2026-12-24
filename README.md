@@ -68,6 +68,8 @@ be chosen by hand in the **Settings** card.
 
 ### Build
 
+How the app is built inside (in Spanish): [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+
 Every push to `main` builds the APK and publishes it in the **"ultima"** release
 (`check-gnc.apk`). Locally, with the Android SDK: `./gradlew :core:test` and
 `./gradlew :app:assembleDebug`. The core (ELM327 protocol, code decoding and the clearing
@@ -259,6 +261,9 @@ core/   Kotlin puro, sin Android: protocolo ELM327, decodificación de códigos 
 app/    App Android (Jetpack Compose): Bluetooth, servicio en segundo plano,
         notificaciones, historial y pantalla.
 ```
+
+La explicación completa de cómo está hecha la app (piezas, flujos, decisiones de diseño,
+compilación y publicación) está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 ### Compilar
 
