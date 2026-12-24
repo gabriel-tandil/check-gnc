@@ -29,9 +29,9 @@
     <string name="codigos_pendientes">زیرِ التوا (پکڑے گئے، ابھی لائٹ نہیں جلاتے):</string>
     <string name="ayuda_es_del_gnc">اگر کوئی کوڈ وہی ہے جو سی این جی کی وجہ سے آتا ہے تو “سی این جی کا ہے” دبائیں، اس کے بعد وہ خود مٹ جایا کرے گا۔</string>
     <string name="borrar_todo_igual">پھر بھی سب مٹا دیں…</string>
-    <string name="monitoreo_siempre">ہمیشہ نگرانی</string>
-    <string name="monitoreo_con_auto">گاڑی کا بلوٹوتھ منتخب ہو تو یہ صرف اس وقت ہر %1$d منٹ جانچتی ہے جب فون گاڑی سے جڑا ہو۔ یہ استعمال کرنے کے لیے گاڑی کا بلوٹوتھ ہٹا دیں۔</string>
-    <string name="monitoreo_sin_auto">پس منظر میں ہر %1$d منٹ جانچتی ہے، چاہے آپ گاڑی میں نہ ہوں</string>
+    <string name="monitoreo_siempre">ہمیشہ جانچیں، گاڑی سے باہر بھی</string>
+    <string name="monitoreo_con_auto">بند ہے کیونکہ آپ نے گاڑی کا بلوٹوتھ چنا ہے: اب یہ ہر %1$d منٹ صرف تب جانچتی ہے جب فون گاڑی سے جڑا ہو، اور یہی تجویز کردہ طریقہ ہے۔ ہمیشہ جانچنے کے لیے پہلے گاڑی کا بلوٹوتھ ہٹائیں۔</string>
+    <string name="monitoreo_sin_auto">ہر %1$d منٹ پس منظر میں جانچتی ہے، چاہے آپ گاڑی میں ہوں یا نہیں۔ بیٹری زیادہ خرچ ہوتی ہے: گاڑی کا بلوٹوتھ چننا بہتر ہے۔</string>
     <string name="minutos_chip">%1$d منٹ</string>
     <string name="revisar_ahora">ابھی جانچیں</string>
     <string name="es_del_gnc">سی این جی کا ہے</string>
@@ -67,8 +67,8 @@
     <string name="aviso_hablado_si">آواز والا انتباہ فعال</string>
     <string name="aviso_hablado_no">آواز والا انتباہ نہیں</string>
     <string name="segundo_titulo">پس منظر اور انتباہ</string>
-    <string name="mantener_activa">ہمیشہ فعال رکھیں</string>
-    <string name="mantener_ayuda">فون آن ہوتے ہی شروع ہوتی ہے اور گاڑی سے رابطے کا انتظار کرتی ہے۔ صرف ضرورت کے وقت جانچتی ہے۔</string>
+    <string name="mantener_activa">فون آن ہونے پر خود شروع ہو</string>
+    <string name="mantener_ayuda">پس منظر میں انتظار کرتی ہے، تقریباً بیٹری خرچ کیے بغیر، اور فون کے گاڑی سے جڑتے ہی خود فعال ہو جاتی ہے۔ بند ہو تو بھی گاڑی سے جڑنے پر شروع ہونے کی کوشش کرتی ہے، لیکن کچھ فون اس کی اجازت نہیں دیتے۔</string>
     <string name="sin_optimizar_ok">✓ اینڈرائیڈ بیٹری بچانے کے لیے اسے بند نہیں کرتا۔</string>
     <string name="optimizar_aviso">اینڈرائیڈ بیٹری بچانے کے لیے اسے بند کر سکتا ہے۔ اسے بغیر پابندی چلنے دیں:</string>
     <string name="quitar_ahorro">بیٹری کی بچت ہٹائیں</string>

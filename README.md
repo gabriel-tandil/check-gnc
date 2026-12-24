@@ -149,8 +149,9 @@ encendido).
    por ejemplo, MyLink, Uconnect o Media Nav). Desde ahí, cada vez que el celular se conecte la app
    empieza a revisar, aunque esté cerrada. Mientras revisa queda una notificación fija
    con el último resultado y un botón "Detener", que la pausa hasta la próxima conexión.
-6. Opcional: **Monitoreo siempre activo** revisa cada N minutos aunque no estés en el
-   auto.
+6. Opcional: **Revisar siempre, aunque no estés en el auto** revisa cada N minutos en
+   segundo plano. Solo se puede activar sin el Bluetooth del auto elegido, y gasta más
+   batería.
 
 Al conectarse con el auto, si el motor o el adaptador todavía no responden, la app
 reintenta a los 30 segundos, hasta 3 veces, y después sigue con el intervalo elegido.
@@ -175,10 +176,10 @@ en el siguiente ciclo.
 
 ### Segundo plano y avisos
 
-- **Mantener activa siempre** (activada de fábrica): la app arranca al prender el celular
-  y queda esperando la conexión con el auto, con una notificación fija "Check GNC
-  activo". Solo revisa cuando el celular está conectado al auto o con el monitoreo
-  siempre activo.
+- **Arrancar sola al prender el celular** (activada de fábrica): la app queda esperando en
+  segundo plano, casi sin gastar batería, con una notificación fija, y se activa sola
+  cuando el celular se conecta al auto. Apagada, igual intenta arrancar al conectarse al
+  auto, pero algunos celulares no la dejan.
 - **Quitar el ahorro de batería:** pide a Android que no cierre la app. En Xiaomi,
   Huawei u Oppo además hay que activar "Inicio automático" en los ajustes del celular.
 - **Aviso hablado para fallas que no son del GNC** (activado de fábrica): la voz del

@@ -29,9 +29,9 @@
     <string name="codigos_pendientes">অপেক্ষমাণ (ধরা পড়েছে, এখনো বাতি জ্বালায় না):</string>
     <string name="ayuda_es_del_gnc">কোনো কোড যদি সিএনজির কারণে আসে, তাহলে “সিএনজির” চাপুন, তারপর থেকে সেটা নিজে নিজে মুছে যাবে।</string>
     <string name="borrar_todo_igual">তবুও সব মুছুন…</string>
-    <string name="monitoreo_siempre">সবসময় নজরদারি</string>
-    <string name="monitoreo_con_auto">গাড়ির ব্লুটুথ বাছা থাকলে শুধু ফোন গাড়ির সাথে যুক্ত থাকার সময় প্রতি %1$d মিনিটে পরীক্ষা করে। এটা ব্যবহার করতে গাড়ির ব্লুটুথ সরিয়ে দিন।</string>
-    <string name="monitoreo_sin_auto">ব্যাকগ্রাউন্ডে প্রতি %1$d মিনিটে পরীক্ষা করে, আপনি গাড়িতে না থাকলেও</string>
+    <string name="monitoreo_siempre">সবসময় পরীক্ষা করুন, গাড়ির বাইরেও</string>
+    <string name="monitoreo_con_auto">বন্ধ, কারণ আপনি গাড়ির ব্লুটুথ বেছে নিয়েছেন: এখন ফোন গাড়ির সাথে যুক্ত থাকলেই শুধু প্রতি %1$d মিনিটে পরীক্ষা করে, আর এটাই প্রস্তাবিত। সবসময় পরীক্ষার জন্য আগে গাড়ির ব্লুটুথ সরিয়ে দিন।</string>
+    <string name="monitoreo_sin_auto">আপনি গাড়িতে থাকুন বা না থাকুন, প্রতি %1$d মিনিটে ব্যাকগ্রাউন্ডে পরীক্ষা করে। বেশি ব্যাটারি খরচ হয়: গাড়ির ব্লুটুথ বেছে নেওয়াই ভালো।</string>
     <string name="minutos_chip">%1$d মিনিট</string>
     <string name="revisar_ahora">এখনই পরীক্ষা করুন</string>
     <string name="es_del_gnc">সিএনজির</string>
@@ -67,8 +67,8 @@
     <string name="aviso_hablado_si">কণ্ঠ সতর্কতা চালু</string>
     <string name="aviso_hablado_no">কণ্ঠ সতর্কতা নেই</string>
     <string name="segundo_titulo">ব্যাকগ্রাউন্ড ও সতর্কতা</string>
-    <string name="mantener_activa">সবসময় চালু রাখুন</string>
-    <string name="mantener_ayuda">ফোন চালু হলেই শুরু হয় আর গাড়ির সাথে সংযোগের অপেক্ষায় থাকে। দরকার হলেই শুধু পরীক্ষা করে।</string>
+    <string name="mantener_activa">ফোন চালু হলে নিজে শুরু হবে</string>
+    <string name="mantener_ayuda">প্রায় ব্যাটারি খরচ না করে ব্যাকগ্রাউন্ডে অপেক্ষা করে, আর ফোন গাড়ির সাথে যুক্ত হলে নিজে চালু হয়। বন্ধ থাকলেও গাড়ির সাথে যুক্ত হলে শুরু হওয়ার চেষ্টা করে, তবে কিছু ফোন তা করতে দেয় না।</string>
     <string name="sin_optimizar_ok">✓ ব্যাটারি বাঁচাতে Android এটি বন্ধ করে না।</string>
     <string name="optimizar_aviso">ব্যাটারি বাঁচাতে Android এটি বন্ধ করে দিতে পারে। বাধা ছাড়া চলতে দিন:</string>
     <string name="quitar_ahorro">ব্যাটারি সাশ্রয় বন্ধ করুন</string>

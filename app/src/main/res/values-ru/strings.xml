@@ -29,9 +29,9 @@
     <string name="codigos_pendientes">Ожидающие (обнаружены, лампу пока не зажигают):</string>
     <string name="ayuda_es_del_gnc">Если код вызывает ГБО, нажмите «Это от ГБО», и дальше он будет стираться автоматически.</string>
     <string name="borrar_todo_igual">Всё равно стереть всё…</string>
-    <string name="monitoreo_siempre">Постоянный контроль</string>
-    <string name="monitoreo_con_auto">Когда выбран Bluetooth машины, проверка идёт каждые %1$d мин, только пока телефон подключён к машине. Чтобы включить это, уберите Bluetooth машины.</string>
-    <string name="monitoreo_sin_auto">Проверяет каждые %1$d мин в фоне, даже когда вы не в машине</string>
+    <string name="monitoreo_siempre">Проверять всегда, даже вне машины</string>
+    <string name="monitoreo_con_auto">Выключено, потому что выбран Bluetooth машины: сейчас проверка идёт каждые %1$d мин только пока телефон подключён к машине — так и рекомендуется. Чтобы проверять всегда, сначала уберите Bluetooth машины.</string>
+    <string name="monitoreo_sin_auto">Проверяет каждые %1$d мин в фоне, в машине вы или нет. Расходует больше заряда: лучше выбрать Bluetooth машины.</string>
     <string name="minutos_chip">%1$d мин</string>
     <string name="revisar_ahora">Проверить сейчас</string>
     <string name="es_del_gnc">Это от ГБО</string>
@@ -67,8 +67,8 @@
     <string name="aviso_hablado_si">голосовое предупреждение включено</string>
     <string name="aviso_hablado_no">без голосового предупреждения</string>
     <string name="segundo_titulo">Фон и предупреждения</string>
-    <string name="mantener_activa">Всегда держать включённой</string>
-    <string name="mantener_ayuda">Запускается при включении телефона и ждёт подключения к машине. Проверяет только тогда, когда нужно.</string>
+    <string name="mantener_activa">Запускаться при включении телефона</string>
+    <string name="mantener_ayuda">Ждёт в фоне, почти не расходуя заряд, и сама включается, когда телефон подключается к машине. Если выключить, всё равно попробует запуститься при подключении к машине, но некоторые телефоны этого не позволяют.</string>
     <string name="sin_optimizar_ok">✓ Android не закрывает её ради экономии батареи.</string>
     <string name="optimizar_aviso">Android может закрыть её ради экономии батареи. Разрешите ей работать без ограничений:</string>
     <string name="quitar_ahorro">Отключить экономию батареи</string>

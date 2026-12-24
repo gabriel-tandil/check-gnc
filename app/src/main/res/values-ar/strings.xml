@@ -29,9 +29,9 @@
     <string name="codigos_pendientes">معلّقة (اكتُشفت، ولا تضيء اللمبة بعد):</string>
     <string name="ayuda_es_del_gnc">إذا كان الكود هو الذي يسببه نظام الغاز، فاضغط «من الغاز» وسيُمسح تلقائيًا من الآن فصاعدًا.</string>
     <string name="borrar_todo_igual">امسح الكل على أي حال…</string>
-    <string name="monitoreo_siempre">مراقبة دائمة</string>
-    <string name="monitoreo_con_auto">عند اختيار بلوتوث السيارة، يفحص كل %1$d دقيقة فقط أثناء اتصال الهاتف بالسيارة. لاستخدام هذا الخيار، أزل بلوتوث السيارة.</string>
-    <string name="monitoreo_sin_auto">يفحص كل %1$d دقيقة في الخلفية، حتى وأنت خارج السيارة</string>
+    <string name="monitoreo_siempre">افحص دائمًا، حتى خارج السيارة</string>
+    <string name="monitoreo_con_auto">متوقف لأنك اخترت بلوتوث السيارة: يفحص الآن كل %1$d دقيقة فقط أثناء اتصال الهاتف بالسيارة، وهذا هو الموصى به. للفحص الدائم، أزل بلوتوث السيارة أولًا.</string>
+    <string name="monitoreo_sin_auto">يفحص كل %1$d دقيقة في الخلفية، سواء كنت في السيارة أم لا. يستهلك بطارية أكثر: الأفضل اختيار بلوتوث السيارة.</string>
     <string name="minutos_chip">%1$d د</string>
     <string name="revisar_ahora">افحص الآن</string>
     <string name="es_del_gnc">من الغاز</string>
@@ -67,8 +67,8 @@
     <string name="aviso_hablado_si">التنبيه الصوتي مفعّل</string>
     <string name="aviso_hablado_no">دون تنبيه صوتي</string>
     <string name="segundo_titulo">الخلفية والتنبيهات</string>
-    <string name="mantener_activa">إبقاؤه يعمل دائمًا</string>
-    <string name="mantener_ayuda">يبدأ عند تشغيل الهاتف وينتظر الاتصال بالسيارة. لا يفحص إلا عند الحاجة.</string>
+    <string name="mantener_activa">البدء تلقائيًا عند تشغيل الهاتف</string>
+    <string name="mantener_ayuda">ينتظر في الخلفية دون أن يستهلك البطارية تقريبًا، ويعمل تلقائيًا عندما يتصل الهاتف بالسيارة. عند إيقافه، يحاول مع ذلك البدء عند الاتصال بالسيارة، لكن بعض الهواتف لا تسمح بذلك.</string>
     <string name="sin_optimizar_ok">✓ أندرويد لا يغلقه لتوفير البطارية.</string>
     <string name="optimizar_aviso">قد يغلقه أندرويد لتوفير البطارية. اسمح له بالعمل دون قيود:</string>
     <string name="quitar_ahorro">إلغاء توفير البطارية</string>

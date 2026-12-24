@@ -29,9 +29,9 @@
     <string name="codigos_pendientes">待定故障码（已检测到，尚未点亮故障灯）：</string>
     <string name="ayuda_es_del_gnc">如果某个故障码是天然气系统引起的，点“是天然气的”，以后它就会被自动清除。</string>
     <string name="borrar_todo_igual">仍然全部清除…</string>
-    <string name="monitoreo_siempre">始终监控</string>
-    <string name="monitoreo_con_auto">选择了车辆蓝牙后，只在手机连接车辆时每 %1$d 分钟检查一次。要使用此项，请移除车辆蓝牙。</string>
-    <string name="monitoreo_sin_auto">在后台每 %1$d 分钟检查一次，即使你不在车上</string>
+    <string name="monitoreo_siempre">始终检查，即使不在车上</string>
+    <string name="monitoreo_con_auto">已关闭，因为你选择了车辆蓝牙：现在只在手机连接车辆时每 %1$d 分钟检查一次，这是推荐的方式。如果要始终检查，请先移除车辆蓝牙。</string>
+    <string name="monitoreo_sin_auto">在后台每 %1$d 分钟检查一次，无论你是否在车上。更耗电：最好选择车辆蓝牙。</string>
     <string name="minutos_chip">%1$d 分钟</string>
     <string name="revisar_ahora">立即检查</string>
     <string name="es_del_gnc">是天然气的</string>
@@ -67,8 +67,8 @@
     <string name="aviso_hablado_si">语音提醒已开启</string>
     <string name="aviso_hablado_no">无语音提醒</string>
     <string name="segundo_titulo">后台与提醒</string>
-    <string name="mantener_activa">始终保持运行</string>
-    <string name="mantener_ayuda">手机开机时启动，并等待与车辆连接。只在需要时检查。</string>
+    <string name="mantener_activa">手机开机时自动启动</string>
+    <string name="mantener_ayuda">在后台等待，几乎不耗电，手机连接车辆时自动开始工作。关闭后，连接车辆时仍会尝试启动，但有些手机不允许。</string>
     <string name="sin_optimizar_ok">✓ Android 不会为了省电而关闭它。</string>
     <string name="optimizar_aviso">Android 可能会为了省电而关闭它。请允许它不受限制地运行：</string>
     <string name="quitar_ahorro">取消省电限制</string>

@@ -29,9 +29,9 @@
     <string name="codigos_pendientes">Pendientes (detectados, todavía no prenden la luz):</string>
     <string name="ayuda_es_del_gnc">Si un código es el que genera el GNC, tocá \"Es del GNC\" y a partir de ahí se va a borrar solo.</string>
     <string name="borrar_todo_igual">Borrar todo igual…</string>
-    <string name="monitoreo_siempre">Monitoreo siempre activo</string>
-    <string name="monitoreo_con_auto">Con el Bluetooth del auto elegido, revisa cada %1$d min solo mientras el celular está conectado al auto. Para usar esto, sacá el Bluetooth del auto.</string>
-    <string name="monitoreo_sin_auto">Revisa cada %1$d min en segundo plano, aunque no estés en el auto</string>
+    <string name="monitoreo_siempre">Revisar siempre, aunque no estés en el auto</string>
+    <string name="monitoreo_con_auto">Apagado porque elegiste el Bluetooth del auto: ahora revisa cada %1$d min solo mientras el celular está conectado al auto, que es lo recomendado. Para que revise siempre, primero sacá el Bluetooth del auto.</string>
+    <string name="monitoreo_sin_auto">Revisa cada %1$d min en segundo plano, estés o no en el auto. Gasta más batería: es mejor elegir el Bluetooth del auto.</string>
     <string name="minutos_chip">%1$d min</string>
     <string name="revisar_ahora">Revisar ahora</string>
     <string name="es_del_gnc">Es del GNC</string>
@@ -67,8 +67,8 @@
     <string name="aviso_hablado_si">aviso hablado activado</string>
     <string name="aviso_hablado_no">sin aviso hablado</string>
     <string name="segundo_titulo">Segundo plano y avisos</string>
-    <string name="mantener_activa">Mantener activa siempre</string>
-    <string name="mantener_ayuda">Arranca al prender el celular y queda esperando la conexión con el auto. Solo revisa cuando corresponde.</string>
+    <string name="mantener_activa">Arrancar sola al prender el celular</string>
+    <string name="mantener_ayuda">Queda esperando en segundo plano, casi sin gastar batería, y se activa sola cuando el celular se conecta al auto. Apagado, igual intenta arrancar al conectarse al auto, pero algunos celulares no la dejan.</string>
     <string name="sin_optimizar_ok">✓ Android no la cierra por ahorro de batería.</string>
     <string name="optimizar_aviso">Android puede cerrarla para ahorrar batería. Permitile funcionar sin restricciones:</string>
     <string name="quitar_ahorro">Quitar el ahorro de batería</string>

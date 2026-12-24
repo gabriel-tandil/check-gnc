@@ -29,9 +29,9 @@
     <string name="codigos_pendientes">In sospeso (rilevati, non accendono ancora la spia):</string>
     <string name="ayuda_es_del_gnc">Se un codice è quello causato dall\'impianto a metano, tocca “È del metano” e da quel momento verrà cancellato da solo.</string>
     <string name="borrar_todo_igual">Cancella tutto comunque…</string>
-    <string name="monitoreo_siempre">Monitoraggio sempre attivo</string>
-    <string name="monitoreo_con_auto">Con il Bluetooth dell\'auto scelto, controlla ogni %1$d min solo mentre il telefono è collegato all\'auto. Per usare questa opzione, togli il Bluetooth dell\'auto.</string>
-    <string name="monitoreo_sin_auto">Controlla ogni %1$d min in background, anche quando non sei in auto</string>
+    <string name="monitoreo_siempre">Controlla sempre, anche fuori dall\'auto</string>
+    <string name="monitoreo_con_auto">Disattivato perché hai scelto il Bluetooth dell\'auto: ora controlla ogni %1$d min solo mentre il telefono è collegato all\'auto, che è la scelta consigliata. Per controllare sempre, prima togli il Bluetooth dell\'auto.</string>
+    <string name="monitoreo_sin_auto">Controlla ogni %1$d min in background, che tu sia in auto o no. Consuma più batteria: è meglio scegliere il Bluetooth dell\'auto.</string>
     <string name="minutos_chip">%1$d min</string>
     <string name="revisar_ahora">Controlla ora</string>
     <string name="es_del_gnc">È del metano</string>
@@ -67,8 +67,8 @@
     <string name="aviso_hablado_si">avviso vocale attivo</string>
     <string name="aviso_hablado_no">senza avviso vocale</string>
     <string name="segundo_titulo">Background e avvisi</string>
-    <string name="mantener_activa">Mantieni sempre attiva</string>
-    <string name="mantener_ayuda">Si avvia all\'accensione del telefono e resta in attesa del collegamento con l\'auto. Controlla solo quando serve.</string>
+    <string name="mantener_activa">Avvia da sola all\'accensione del telefono</string>
+    <string name="mantener_ayuda">Resta in attesa in background, quasi senza consumare batteria, e si attiva da sola quando il telefono si collega all\'auto. Se disattivato, prova comunque ad avviarsi al collegamento con l\'auto, ma alcuni telefoni non lo permettono.</string>
     <string name="sin_optimizar_ok">✓ Android non la chiude per risparmiare batteria.</string>
     <string name="optimizar_aviso">Android può chiuderla per risparmiare batteria. Lasciala funzionare senza restrizioni:</string>
     <string name="quitar_ahorro">Togli il risparmio batteria</string>

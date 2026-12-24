@@ -29,9 +29,9 @@
     <string name="codigos_pendientes">Pending (detected, not lighting the lamp yet):</string>
     <string name="ayuda_es_del_gnc">If a code is the one caused by the CNG system, tap \"It\'s CNG\" and from then on it will be cleared automatically.</string>
     <string name="borrar_todo_igual">Clear everything anyway…</string>
-    <string name="monitoreo_siempre">Always-on monitoring</string>
-    <string name="monitoreo_con_auto">With the car\'s Bluetooth chosen, it checks every %1$d min only while the phone is connected to the car. To use this, remove the car\'s Bluetooth.</string>
-    <string name="monitoreo_sin_auto">Checks every %1$d min in the background, even when you are not in the car</string>
+    <string name="monitoreo_siempre">Always check, even when you are not in the car</string>
+    <string name="monitoreo_con_auto">Off because you chose the car\'s Bluetooth: it now checks every %1$d min only while the phone is connected to the car, which is the recommended way. To always check, first remove the car\'s Bluetooth.</string>
+    <string name="monitoreo_sin_auto">Checks every %1$d min in the background, whether or not you are in the car. It uses more battery: choosing the car\'s Bluetooth is better.</string>
     <string name="minutos_chip">%1$d min</string>
     <string name="revisar_ahora">Check now</string>
     <string name="es_del_gnc">It\'s CNG</string>
@@ -67,8 +67,8 @@
     <string name="aviso_hablado_si">spoken alert on</string>
     <string name="aviso_hablado_no">no spoken alert</string>
     <string name="segundo_titulo">Background and alerts</string>
-    <string name="mantener_activa">Keep always running</string>
-    <string name="mantener_ayuda">Starts when the phone boots and waits for the connection with the car. It only checks when it should.</string>
+    <string name="mantener_activa">Start by itself when the phone turns on</string>
+    <string name="mantener_ayuda">It waits in the background, using almost no battery, and starts working by itself when the phone connects to the car. When off, it still tries to start when the phone connects to the car, but some phones don\'t allow it.</string>
     <string name="sin_optimizar_ok">✓ Android does not close it to save battery.</string>
     <string name="optimizar_aviso">Android may close it to save battery. Let it run without restrictions:</string>
     <string name="quitar_ahorro">Remove battery saving</string>
