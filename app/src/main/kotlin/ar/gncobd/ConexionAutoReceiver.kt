@@ -33,6 +33,7 @@ class ConexionAutoReceiver : BroadcastReceiver() {
         // Una conexión siempre dispara la revisión, aunque figure conectado de antes: si se perdió
         // el aviso de desconexión del viaje anterior, ignorarla dejaría todo este viaje sin revisar.
         if (!conectado && repetido.isNotEmpty()) return
+        if (conectado) Monitor.detenidoHastaConexion = false
         Monitor.cambiarAjustes { it.copy(autoConectado = conectado) }
         if (conectado) {
             try {

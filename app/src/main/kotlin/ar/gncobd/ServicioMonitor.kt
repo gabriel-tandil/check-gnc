@@ -83,6 +83,7 @@ class ServicioMonitor : Service() {
         when (intent?.action) {
             ACCION_DETENER -> {
                 // Deja de revisar hasta la próxima vez que el celular se conecte al auto.
+                Monitor.detenidoHastaConexion = true
                 Monitor.cambiarAjustes { it.copy(monitoreoActivo = false, autoConectado = false) }
                 actualizar()
             }

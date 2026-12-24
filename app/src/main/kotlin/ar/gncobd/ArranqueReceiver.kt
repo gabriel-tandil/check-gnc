@@ -15,6 +15,9 @@ class ArranqueReceiver : BroadcastReceiver() {
             // Recién prendido el celular todavía no está conectado al auto; avisa el receptor de Bluetooth.
             Monitor.cambiarAjustes { it.copy(autoConectado = false) }
         }
+        // Si el celular ya estaba conectado al auto (por ejemplo, al actualizar la app en el viaje),
+        // no va a llegar el aviso de conexión: se comprueba ahora.
+        Monitor.comprobarAuto(context, if (encendido) "al prender el celular" else "al actualizar la app")
         if (Monitor.ajustes.value.servicioNecesario) {
             try {
                 ServicioMonitor.enviar(context, ServicioMonitor.ACCION_INICIAR)

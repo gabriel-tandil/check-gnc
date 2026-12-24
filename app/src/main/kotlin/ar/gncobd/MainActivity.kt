@@ -131,7 +131,12 @@ private fun Pantalla() {
     }
 
     var dispositivos by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
-    LaunchedEffect(permisosOk) { if (permisosOk) dispositivos = TransporteBluetooth.emparejados(ctx) }
+    LaunchedEffect(permisosOk) {
+        if (permisosOk) {
+            dispositivos = TransporteBluetooth.emparejados(ctx)
+            Monitor.comprobarAuto(ctx, "al abrir la app")
+        }
+    }
 
     var confirmarBorrado by remember { mutableStateOf(false) }
     var confirmarVaciar by remember { mutableStateOf(false) }

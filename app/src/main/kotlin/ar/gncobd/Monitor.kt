@@ -95,6 +95,30 @@ object Monitor {
         Notificaciones.crearCanales(context)
     }
 
+    /** Se tocó "Detener": no se retoma solo hasta que el celular vuelva a conectarse al auto. */
+    @Volatile
+    var detenidoHastaConexion = false
+
+    /**
+     * Si el celular ya está conectado al Bluetooth del auto pero la app no se enteró (por
+     * ejemplo, se actualizó o se abrió con el celular ya conectado, y no le llegó el aviso de
+     * conexión de Android), lo marca conectado y arranca la revisión. Solo corrige hacia
+     * "conectado": si no se puede saber, no cambia nada.
+     */
+    fun comprobarAuto(context: Context, origen: String) {
+        val a = _ajustes.value
+        val direccion = a.direccionAuto ?: return
+        if (a.autoConectado || detenidoHastaConexion) return
+        if (!TransporteBluetooth.estaConectado(context, direccion)) return
+        tecnico("Bluetooth del auto: ya estaba conectado ($origen)")
+        cambiarAjustes { it.copy(autoConectado = true) }
+        try {
+            ServicioMonitor.enviar(context, ServicioMonitor.ACCION_AUTO_CONECTADO)
+        } catch (e: Exception) {
+            tecnico("No se pudo arrancar el monitoreo: ${e.message}")
+        }
+    }
+
     fun cambiarAjustes(cambio: (Ajustes) -> Ajustes) {
         val nuevos = _ajustes.updateAndGet(cambio)
         almacen.guardarAjustes(nuevos)
