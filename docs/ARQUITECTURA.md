@@ -79,6 +79,16 @@ OBD-II **no permite borrar un código solo**: el modo `04` borra todos juntos. P
   segundo viaje para prender la luz. Los confirmados se borran siempre enseguida. Empieza un
   viaje nuevo al conectarse al auto, al arrancar el monitoreo, cuando el motor se vuelve a
   prender (y ahí se revisa en el momento) o cuando el auto deja de contestar.
+- **Autos que solo borran con el motor parado** (`Ajustes.borrarConMotorParado`, lo aprende la
+  app): si el borrado se rechaza con el motor en marcha (RPM ≥ 300), se reintenta en la
+  revisión siguiente; con `RECHAZOS_PARA_APRENDER` (2) rechazos seguidos (`Almacen.rechazosConMotor`)
+  se activa el ajuste, se anota en el historial y se avisa con una notificación. Desde ahí, con
+  el motor en marcha no se manda el `04`: se marca `borrarAlApagar` y, si la luz ya está
+  prendida, se avisa una vez por viaje. La vigilancia del viaje corre aunque estén apagados los
+  avisos de luces y temperatura; cuando ve que el motor se apaga, pone `motorParado` y el
+  servicio revisa (y borra) en el momento. Con el motor parado se borran también los
+  pendientes. En la tarjeta de códigos del GNC, **Olvidar** (`Monitor.olvidarMotorParado`)
+  vuelve al comportamiento normal.
 
 ### El vigía del viaje (`VigiaViaje`)
 

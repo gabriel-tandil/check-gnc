@@ -145,6 +145,13 @@ reaparece en el mismo viaje lo deja para el próximo. Si la luz ya se prendió, 
 enseguida. Se cambia en la tarjeta de códigos del GNC: **Borrar los pendientes solo al
 empezar el viaje**.
 
+Hay autos que no dejan borrar los códigos con el motor en marcha. Si el auto rechaza el
+borrado dos veces seguidas con el motor andando, la app lo aprende y lo avisa con una
+notificación. Desde ahí borra con el motor parado: al poner el contacto antes de arrancar, o
+cuando se apaga el motor. Si la luz ya está prendida, avisa una vez por viaje que se va a
+borrar al apagar el motor. Lo aprendido se ve en la tarjeta de códigos del GNC, con un botón
+**Olvidar** para volver a probar con el motor en marcha.
+
 ### Uso
 
 1. Enchufá el ELM327 en el conector OBD, debajo del volante.

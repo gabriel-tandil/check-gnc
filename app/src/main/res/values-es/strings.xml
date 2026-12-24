@@ -113,6 +113,14 @@
     <string name="borrar_inicio_ayuda">Un código del GNC que todavía no prendió la luz se borra en la primera revisión de cada viaje. Si vuelve a aparecer en el mismo viaje se deja para el próximo, porque no alcanza a prender la luz. Así se borra como mucho una vez por viaje. Si la luz ya está prendida, se borra siempre enseguida. Apagado: se borra cada vez que aparece.</string>
     <string name="pendiente_postergado">Pendiente del GNC (%1$s): se borra al empezar el próximo viaje</string>
     <string name="sugerir_borrar_ya">%1$s prendió el Check Engine aunque se había dejado para el próximo viaje (ya se borró). En este auto conviene apagar «Borrar los pendientes solo al empezar el viaje», en la tarjeta de códigos del GNC.</string>
+    <string name="notif_motor_parado_titulo">Este auto borra con el motor parado</string>
+    <string name="motor_parado_aprendido">El auto rechazó dos veces seguidas el borrado con el motor en marcha: no lo permite. Desde ahora la app borra los códigos del GNC con el motor parado: al poner el contacto antes de arrancar, o cuando apagás el motor.</string>
+    <string name="borrar_al_apagar">%1$s: se borra cuando apagues el motor (este auto no deja borrar con el motor en marcha)</string>
+    <string name="borrar_al_apagar_luz">%1$s prendió el Check Engine. Este auto no deja borrarlo con el motor en marcha: se borra cuando apagues el motor. Si querés borrarlo antes, poné el contacto sin arrancar.</string>
+    <string name="rechazo_reintenta">El auto rechazó el borrado con el motor en marcha; se vuelve a probar en la próxima revisión</string>
+    <string name="motor_parado_titulo">Este auto borra solo con el motor parado</string>
+    <string name="motor_parado_ayuda">Lo aprendió la app porque el auto rechazó el borrado con el motor en marcha. Los códigos del GNC se borran al poner el contacto antes de arrancar o al apagar el motor. «Olvidar» vuelve a probar con el motor en marcha.</string>
+    <string name="olvidar">Olvidar</string>
     <string name="idioma_auto">Automático (idioma del celular)</string>
     <string name="estado_sin_revisar">Todavía no se revisó</string>
     <string name="elegi_adaptador">Elegí el adaptador OBD en la lista</string>

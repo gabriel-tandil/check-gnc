@@ -44,6 +44,11 @@ data class Ajustes(
      * luz hasta el viaje siguiente. Los confirmados se borran siempre enseguida.
      */
     val borrarAlInicio: Boolean = true,
+    /**
+     * Este auto rechaza el borrado con el motor en marcha (lo aprende la app, ver
+     * [Monitor]): los códigos del GNC se borran solo con el motor parado.
+     */
+    val borrarConMotorParado: Boolean = false,
 ) {
     /**
      * El servicio tiene que estar revisando. Con el Bluetooth del auto elegido, solo mientras
@@ -102,6 +107,7 @@ class Almacen(context: Context) {
         vozMotor = prefs.getString("vozMotor", null),
         vozFallas = prefs.getString("vozFallas", null),
         borrarAlInicio = prefs.getBoolean("borrarAlInicio", true),
+        borrarConMotorParado = prefs.getBoolean("borrarConMotorParado", false),
     )
 
     fun guardarAjustes(a: Ajustes) {
@@ -127,6 +133,7 @@ class Almacen(context: Context) {
             .putString("vozMotor", a.vozMotor)
             .putString("vozFallas", a.vozFallas)
             .putBoolean("borrarAlInicio", a.borrarAlInicio)
+            .putBoolean("borrarConMotorParado", a.borrarConMotorParado)
             .apply()
     }
 
@@ -139,6 +146,11 @@ class Almacen(context: Context) {
      * Códigos del GNC pendientes que se dejaron para el próximo viaje y todavía no se borraron.
      * Si uno de ellos prende la luz, el modo "una vez por viaje" no le sirve a este auto.
      */
+    /** Borrados rechazados seguidos con el motor en marcha (ver [Ajustes.borrarConMotorParado]). */
+    var rechazosConMotor: Int
+        get() = prefs.getInt("rechazosConMotor", 0)
+        set(v) = prefs.edit().putInt("rechazosConMotor", v).apply()
+
     var postergados: Set<String>
         get() = prefs.getStringSet("postergados", emptySet())!!.toSet()
         set(v) = prefs.edit().putStringSet("postergados", v.toSet()).apply()

@@ -113,6 +113,14 @@
     <string name="borrar_inicio_ayuda">A CNG code that has not turned the light on yet is cleared in the first check of each trip. If it shows up again in the same trip it is left for the next one, because it can\'t turn the light on before then. This way it is cleared at most once per trip. If the light is already on, it is always cleared right away. Off: it is cleared every time it shows up.</string>
     <string name="pendiente_postergado">Pending CNG code (%1$s): it will be cleared when the next trip starts</string>
     <string name="sugerir_borrar_ya">%1$s turned on the Check Engine light even though it had been left for the next trip (it has been cleared now). For this car it is better to turn off “Clear pending codes only when a trip starts” in the CNG codes card.</string>
+    <string name="notif_motor_parado_titulo">This car clears with the engine off</string>
+    <string name="motor_parado_aprendido">The car rejected the clear twice in a row with the engine running: it doesn\'t allow it. From now on the app clears the CNG codes with the engine off: when you turn the ignition on before starting, or when you turn the engine off.</string>
+    <string name="borrar_al_apagar">%1$s: it will be cleared when you turn the engine off (this car doesn\'t allow clearing with the engine running)</string>
+    <string name="borrar_al_apagar_luz">%1$s turned on the Check Engine light. This car doesn\'t allow clearing it with the engine running: it will be cleared when you turn the engine off. To clear it sooner, turn the ignition on without starting the engine.</string>
+    <string name="rechazo_reintenta">The car rejected the clear with the engine running; it will try again at the next check</string>
+    <string name="motor_parado_titulo">This car clears only with the engine off</string>
+    <string name="motor_parado_ayuda">The app learned this because the car rejected the clear with the engine running. CNG codes are cleared when you turn the ignition on before starting, or when you turn the engine off. “Forget” tries again with the engine running.</string>
+    <string name="olvidar">Forget</string>
     <string name="idioma_auto">Automatic (phone language)</string>
     <string name="estado_sin_revisar">Not checked yet</string>
     <string name="elegi_adaptador">Choose the OBD adapter in the list</string>

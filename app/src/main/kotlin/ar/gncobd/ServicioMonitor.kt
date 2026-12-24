@@ -138,7 +138,8 @@ class ServicioMonitor : Service() {
      */
     private fun actualizarVigilancia() {
         val a = Monitor.ajustes.value
-        val debe = a.debeMonitorear && (a.avisoLuces || a.avisoTemperatura)
+        // También para borrar al apagar el motor en los autos que solo borran con el motor parado.
+        val debe = a.debeMonitorear && (a.avisoLuces || a.avisoTemperatura || a.borrarConMotorParado)
         if (debe && vigilancia?.isActive != true) {
             Monitor.tecnico("Servicio: empieza la vigilancia del viaje")
             vigilancia = alcance.launch {
@@ -153,6 +154,12 @@ class ServicioMonitor : Service() {
                         // computadora vuelva a detectar la falla con el motor caliente.
                         Monitor.motorRearrancado = false
                         Monitor.revisar(this@ServicioMonitor, "el motor se volvió a prender")
+                    }
+                    if (Monitor.motorParado) {
+                        // Hay un código del GNC esperando y este auto solo borra con el motor parado.
+                        Monitor.motorParado = false
+                        delay(2_000)
+                        Monitor.revisar(this@ServicioMonitor, "el motor se apagó")
                     }
                     // Un error suelto del adaptador se reintenta enseguida; si sigue sin poder
                     // (auto apagado, adaptador fuera de alcance), espera más.

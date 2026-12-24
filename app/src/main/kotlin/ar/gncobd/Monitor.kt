@@ -112,7 +112,23 @@ object Monitor {
     fun nuevoViaje(motivo: String) {
         if (!inicioDeViaje) tecnico("Viaje nuevo ($motivo)")
         inicioDeViaje = true
+        avisoEsperaDado = false
     }
+
+    /**
+     * Autos que solo borran con el motor parado ([Ajustes.borrarConMotorParado]): hay un código
+     * del GNC esperando a que se apague el motor.
+     */
+    @Volatile
+    private var borrarAlApagar = false
+
+    /** Ya se avisó en este viaje que la luz prendida se borra al apagar el motor. */
+    @Volatile
+    private var avisoEsperaDado = false
+
+    /** El motor se apagó con un código esperando ([borrarAlApagar]): el servicio revisa enseguida. */
+    @Volatile
+    var motorParado = false
 
     /** El motor se volvió a prender sin desconectarse del auto: el servicio revisa enseguida. */
     @Volatile
@@ -338,6 +354,7 @@ object Monitor {
                 val avisos = v.actualizar(ahora, velocidad, rpm, temperatura)
                 if (v.motorEncendido != motorAntes && v.motorEncendido != null) {
                     tecnico("Motor ${if (v.motorEncendido == true) "en marcha" else "apagado"} (${rpm ?: "?"} rpm)")
+                    if (motorAntes == true && v.motorEncendido == false && borrarAlApagar) motorParado = true
                     if (motorAntes == false && v.motorEncendido == true) {
                         nuevoViaje("el motor se volvió a prender")
                         motorRearrancado = true
@@ -374,10 +391,24 @@ object Monitor {
     }
 
     private const val INTENTOS_CONEXION = 3
+    private const val RPM_EN_MARCHA = 300
+    private const val RECHAZOS_PARA_APRENDER = 2
     private const val ESPERA_ENTRE_INTENTOS_MS = 10_000L
 
-    private fun revisarYActuar(context: Context, sesion: SesionElm, conocidos: Set<String>, borrarPendientes: Boolean) {
-        val r = sesion.revisar(conocidos, borrarPendientes = borrarPendientes)
+    /** El motor está en marcha, según las RPM; null si el auto no las informa. */
+    private fun motorEnMarcha(sesion: SesionElm): Boolean? = try {
+        sesion.leerRpm()?.let { it >= RPM_EN_MARCHA }
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun revisarYActuar(context: Context, sesion: SesionElm, conocidos: Set<String>, borrarPendientesInicio: Boolean) {
+        val soloParado = _ajustes.value.borrarConMotorParado
+        // En los autos que solo borran con el motor parado no se intenta con el motor en marcha.
+        // Con el motor parado se borra todo, también los pendientes: es el principio o el final del viaje.
+        val esperarMotor = soloParado && motorEnMarcha(sesion) == true
+        val borrarPendientes = soloParado || borrarPendientesInicio
+        val r = sesion.revisar(conocidos, permitirBorrar = !esperarMotor, borrarPendientes = borrarPendientes)
         when (val d = r.decision) {
             is Decision.SinFallas -> {
                 almacen.ultimasDesconocidas = emptySet()
@@ -389,6 +420,18 @@ object Monitor {
                 almacen.ultimasDesconocidas = emptySet()
                 almacen.ultimasConfirmadas = emptySet()
                 when {
+                    esperarMotor -> {
+                        borrarAlApagar = true
+                        tecnico("Para borrar ${d.codigos.joinToString()}: este auto solo borra con el motor parado, se borra al apagarlo")
+                        if (r.confirmados.isNotEmpty() && !avisoEsperaDado) {
+                            avisoEsperaDado = true
+                            val aviso = t(R.string.borrar_al_apagar_luz, r.confirmados.joinToString())
+                            registrar(TipoEvento.INFO, r.confirmados, aviso)
+                            Notificaciones.motorParado(context, aviso)
+                        }
+                        terminar(t(R.string.borrar_al_apagar, d.codigos.joinToString()), r.confirmados, r.pendientes, emptyList())
+                    }
+
                     r.postergado -> {
                         tecnico("Pendiente del GNC: ya se borró en este viaje, se borra al empezar el próximo")
                         almacen.postergados = almacen.postergados + d.codigos
@@ -402,6 +445,8 @@ object Monitor {
                             t(R.string.borrado_apagado)
                         }
                         registrar(TipoEvento.BORRADO, d.codigos, txt)
+                        borrarAlApagar = false
+                        almacen.rechazosConMotor = 0
                         // Uno que se había dejado para el próximo viaje prendió la luz: en este auto
                         // conviene borrar en el momento. Se avisa (no se cambia el ajuste solo).
                         val seConfirmaron = r.confirmados.filter { it in almacen.postergados }
@@ -421,6 +466,8 @@ object Monitor {
                         Notificaciones.error(context, txt)
                         terminar(txt, r.despuesDeBorrar, r.pendientes, emptyList())
                     }
+
+                    !soloParado && motorEnMarcha(sesion) == true -> rechazoConMotor(context, d.codigos, r.confirmados, r.pendientes)
 
                     else -> {
                         val txt = t(R.string.rechazo_borrado_motor)
@@ -458,6 +505,41 @@ object Monitor {
                 )
             }
         }
+    }
+
+    /**
+     * El auto rechazó el borrado con el motor en marcha. Una vez puede ser un error suelto: se
+     * vuelve a probar en la revisión siguiente. Si lo rechaza [RECHAZOS_PARA_APRENDER] veces
+     * seguidas, la app aprende que este auto solo borra con el motor parado y lo avisa.
+     */
+    private fun rechazoConMotor(context: Context, codigos: List<String>, confirmados: List<String>, pendientes: List<String>) {
+        val n = almacen.rechazosConMotor + 1
+        if (n < RECHAZOS_PARA_APRENDER) {
+            almacen.rechazosConMotor = n
+            tecnico("Borrado rechazado con el motor en marcha ($n): se vuelve a probar en la próxima revisión")
+            terminar(t(R.string.rechazo_reintenta), confirmados, pendientes, emptyList())
+            return
+        }
+        almacen.rechazosConMotor = 0
+        cambiarAjustes { it.copy(borrarConMotorParado = true) }
+        // Para que empiece a vigilar el motor aunque estén apagados los avisos del viaje.
+        ServicioMonitor.ajustesCambiados(context)
+        borrarAlApagar = true
+        avisoEsperaDado = true
+        tecnico("Borrado rechazado $n veces seguidas con el motor en marcha: desde ahora se borra con el motor parado")
+        val aviso = t(R.string.motor_parado_aprendido)
+        registrar(TipoEvento.INFO, codigos, aviso)
+        Notificaciones.motorParado(context, aviso)
+        terminar(t(R.string.borrar_al_apagar, codigos.joinToString()), confirmados, pendientes, emptyList())
+    }
+
+    /** El usuario pidió olvidar lo aprendido: se vuelve a probar con el motor en marcha. */
+    fun olvidarMotorParado(context: Context) {
+        almacen.rechazosConMotor = 0
+        borrarAlApagar = false
+        cambiarAjustes { it.copy(borrarConMotorParado = false) }
+        ServicioMonitor.ajustesCambiados(context)
+        tecnico("Se olvidó que este auto solo borra con el motor parado")
     }
 
     private fun borrarManual(context: Context, sesion: SesionElm) {

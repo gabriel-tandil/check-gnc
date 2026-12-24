@@ -229,6 +229,16 @@ internal fun TarjetaConocidos(ajustes: Ajustes) {
                 onCheckedChange = { activo -> Monitor.cambiarAjustes { it.copy(borrarAlInicio = activo) } },
             )
         }
+        if (ajustes.borrarConMotorParado) {
+            HorizontalDivider()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.motor_parado_titulo))
+                    Text(stringResource(R.string.motor_parado_ayuda), style = MaterialTheme.typography.bodySmall)
+                }
+                TextButton(onClick = { Monitor.olvidarMotorParado(ctx) }) { Text(stringResource(R.string.olvidar)) }
+            }
+        }
     }
 }
 

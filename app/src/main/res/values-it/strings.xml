@@ -113,6 +113,14 @@
     <string name="borrar_inicio_ayuda">Un codice del metano che non ha ancora acceso la spia viene cancellato al primo controllo di ogni viaggio. Se ricompare nello stesso viaggio, si lascia per il prossimo, perché prima non riesce ad accendere la spia. Così si cancella al massimo una volta per viaggio. Se la spia è già accesa, si cancella sempre subito. Disattivato: si cancella ogni volta che compare.</string>
     <string name="pendiente_postergado">Codice del metano in sospeso (%1$s): verrà cancellato all\'inizio del prossimo viaggio</string>
     <string name="sugerir_borrar_ya">%1$s ha acceso la spia Check Engine anche se era stato lasciato per il prossimo viaggio (ora è cancellato). Per quest\'auto conviene disattivare “Cancella i codici in sospeso solo a inizio viaggio” nella scheda dei codici del metano.</string>
+    <string name="notif_motor_parado_titulo">Quest\'auto cancella a motore spento</string>
+    <string name="motor_parado_aprendido">L\'auto ha rifiutato due volte di fila la cancellazione a motore acceso: non la permette. D\'ora in poi l\'app cancella i codici del metano a motore spento: quando giri la chiave prima di avviare, o quando spegni il motore.</string>
+    <string name="borrar_al_apagar">%1$s: verrà cancellato quando spegni il motore (quest\'auto non permette di cancellare a motore acceso)</string>
+    <string name="borrar_al_apagar_luz">%1$s ha acceso la spia Check Engine. Quest\'auto non permette di cancellarlo a motore acceso: verrà cancellato quando spegni il motore. Per cancellarlo prima, gira la chiave senza avviare.</string>
+    <string name="rechazo_reintenta">L\'auto ha rifiutato la cancellazione a motore acceso; si riprova al prossimo controllo</string>
+    <string name="motor_parado_titulo">Quest\'auto cancella solo a motore spento</string>
+    <string name="motor_parado_ayuda">L\'app l\'ha imparato perché l\'auto ha rifiutato la cancellazione a motore acceso. I codici del metano si cancellano girando la chiave prima di avviare o spegnendo il motore. «Dimentica» riprova a motore acceso.</string>
+    <string name="olvidar">Dimentica</string>
     <string name="idioma_auto">Automatica (lingua del telefono)</string>
     <string name="estado_sin_revisar">Non ancora controllato</string>
     <string name="elegi_adaptador">Scegli l\'adattatore OBD nell\'elenco</string>

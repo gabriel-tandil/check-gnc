@@ -27,6 +27,7 @@ object Notificaciones {
     private const val ID_ERROR = 4
     private const val ID_LUCES = 5
     private const val ID_TEMPERATURA = 6
+    private const val ID_MOTOR_PARADO = 7
 
     /** Crea los canales, o les cambia el nombre si cambió el idioma. */
     fun crearCanales(context: Context) {
@@ -151,6 +152,19 @@ object Notificaciones {
         NotificationCompat.Builder(context, CANAL_FALLAS)
             .setSmallIcon(R.drawable.ic_notif)
             .setContentTitle(Idioma.texto(context, R.string.notif_error_titulo))
+            .setContentText(texto)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
+            .setAutoCancel(true)
+            .setContentIntent(abrirApp(context))
+            .build(),
+    )
+
+    /** Avisos sobre el borrado con el motor parado (ver [Ajustes.borrarConMotorParado]). */
+    fun motorParado(context: Context, texto: String) = mostrar(
+        context, ID_MOTOR_PARADO,
+        NotificationCompat.Builder(context, CANAL_FALLAS)
+            .setSmallIcon(R.drawable.ic_notif)
+            .setContentTitle(Idioma.texto(context, R.string.notif_motor_parado_titulo))
             .setContentText(texto)
             .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
             .setAutoCancel(true)
