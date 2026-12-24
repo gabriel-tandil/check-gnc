@@ -1,6 +1,7 @@
 package ar.gncobd
 
 import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,8 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 
 /**
  * Ayuda dentro de la app, sin internet. Es la misma que está en GitHub (docs/ayuda): las dos
@@ -107,7 +106,11 @@ object Ayuda {
     }
 }
 
-/** La ayuda a pantalla completa, con un enlace a la misma página en internet para compartirla. */
+/**
+ * La ayuda a pantalla completa, con un enlace a la misma página en internet para compartirla.
+ * Se muestra en lugar de la pantalla principal (no en un diálogo: en una ventana aparte Android
+ * no deja lugar para los botones de navegación y tapaban el final). "Atrás" la cierra.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PantallaAyuda(alCerrar: () -> Unit) {
@@ -115,47 +118,46 @@ internal fun PantallaAyuda(alCerrar: () -> Unit) {
     val bloques = remember { Ayuda.bloques(Ayuda.texto(ctx)) }
     val enlace = remember { Ayuda.enlace(ctx) }
     val color = MaterialTheme.colorScheme.primary
-    Dialog(onDismissRequest = alCerrar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            topBar = {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.ayuda)) },
-                    actions = { TextButton(onClick = alCerrar) { Text(stringResource(R.string.cerrar)) } },
-                )
-            },
-        ) { margen ->
-            LazyColumn(
-                contentPadding = PaddingValues(
-                    start = 16.dp, end = 16.dp,
-                    top = margen.calculateTopPadding() + 8.dp,
-                    bottom = margen.calculateBottomPadding() + 24.dp,
-                ),
-            ) {
-                items(bloques) { b ->
-                    when (b) {
-                        is Ayuda.Bloque.Titulo -> Text(
-                            Ayuda.enLinea(b.texto, color),
-                            style = when (b.nivel) {
-                                1 -> MaterialTheme.typography.headlineSmall
-                                2 -> MaterialTheme.typography.titleLarge
-                                else -> MaterialTheme.typography.titleMedium
-                            },
-                            modifier = Modifier.padding(top = if (b.nivel == 1) 0.dp else 16.dp, bottom = 6.dp),
-                        )
-                        is Ayuda.Bloque.Item -> Row(Modifier.padding(start = 4.dp, bottom = 6.dp)) {
-                            Text(b.marca, modifier = Modifier.padding(end = 8.dp))
-                            Text(Ayuda.enLinea(b.texto, color))
-                        }
-                        is Ayuda.Bloque.Parrafo -> Text(Ayuda.enLinea(b.texto, color), modifier = Modifier.padding(bottom = 8.dp))
-                        Ayuda.Bloque.Separador -> HorizontalDivider(Modifier.padding(vertical = 8.dp))
+    BackHandler(onBack = alCerrar)
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.ayuda)) },
+                actions = { TextButton(onClick = alCerrar) { Text(stringResource(R.string.cerrar)) } },
+            )
+        },
+    ) { margen ->
+        LazyColumn(
+            contentPadding = PaddingValues(
+                start = 16.dp, end = 16.dp,
+                top = margen.calculateTopPadding() + 8.dp,
+                bottom = margen.calculateBottomPadding() + 24.dp,
+            ),
+        ) {
+            items(bloques) { b ->
+                when (b) {
+                    is Ayuda.Bloque.Titulo -> Text(
+                        Ayuda.enLinea(b.texto, color),
+                        style = when (b.nivel) {
+                            1 -> MaterialTheme.typography.headlineSmall
+                            2 -> MaterialTheme.typography.titleLarge
+                            else -> MaterialTheme.typography.titleMedium
+                        },
+                        modifier = Modifier.padding(top = if (b.nivel == 1) 0.dp else 16.dp, bottom = 6.dp),
+                    )
+                    is Ayuda.Bloque.Item -> Row(Modifier.padding(start = 4.dp, bottom = 6.dp)) {
+                        Text(b.marca, modifier = Modifier.padding(end = 8.dp))
+                        Text(Ayuda.enLinea(b.texto, color))
                     }
+                    is Ayuda.Bloque.Parrafo -> Text(Ayuda.enLinea(b.texto, color), modifier = Modifier.padding(bottom = 8.dp))
+                    Ayuda.Bloque.Separador -> HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 }
-                item {
-                    HorizontalDivider(Modifier.padding(vertical = 16.dp))
-                    Text(stringResource(R.string.ayuda_web), style = MaterialTheme.typography.bodySmall)
-                    Text(Ayuda.enLinea("[$enlace]($enlace)", color), style = MaterialTheme.typography.bodySmall)
-                }
+            }
+            item {
+                HorizontalDivider(Modifier.padding(vertical = 16.dp))
+                Text(stringResource(R.string.ayuda_web), style = MaterialTheme.typography.bodySmall)
+                Text(Ayuda.enLinea("[$enlace]($enlace)", color), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

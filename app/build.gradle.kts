@@ -12,8 +12,8 @@ android {
         applicationId = "ar.gncobd"
         minSdk = 26
         targetSdk = 35
-        versionCode = 51
-        versionName = "0.51"
+        versionCode = 52
+        versionName = "0.52"
     }
 
     buildTypes {

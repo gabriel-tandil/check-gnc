@@ -171,7 +171,10 @@ internal fun Pantalla() {
     }
 
     var verAyuda by rememberSaveable { mutableStateOf(false) }
-    if (verAyuda) PantallaAyuda { verAyuda = false }
+    if (verAyuda) {
+        PantallaAyuda { verAyuda = false }
+        return
+    }
 
     Scaffold(
         topBar = {
