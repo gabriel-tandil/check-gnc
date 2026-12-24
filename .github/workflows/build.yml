@@ -77,8 +77,10 @@ jobs:
             echo "La etiqueta v$VERSION ya existe"
           elif [ "$FIRMA" = fija ]; then
             cp app/build/outputs/apk/release/app-release.apk "check-gnc-$VERSION.apk"
+            # Si dos pushes seguidos compilan a la vez, el otro puede haberla creado recién.
             gh release create "v$VERSION" "check-gnc-$VERSION.apk" --target "$GITHUB_SHA" --latest=false \
-              --title "Check GNC $VERSION" --notes "Versión $VERSION, compilada desde ${GITHUB_SHA::7}."
+              --title "Check GNC $VERSION" --notes "Versión $VERSION, compilada desde ${GITHUB_SHA::7}." \
+              || gh release view "v$VERSION" > /dev/null
           else
             git tag "v$VERSION" "$GITHUB_SHA"
             git push origin "v$VERSION"
