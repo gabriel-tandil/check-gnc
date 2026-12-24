@@ -158,7 +158,6 @@ class ServicioMonitor : Service() {
                     if (Monitor.motorParado) {
                         // Hay un código del GNC esperando y este auto solo borra con el motor parado.
                         Monitor.motorParado = false
-                        delay(2_000)
                         Monitor.revisar(this@ServicioMonitor, "el motor se apagó")
                     }
                     // Un error suelto del adaptador se reintenta enseguida; si sigue sin poder

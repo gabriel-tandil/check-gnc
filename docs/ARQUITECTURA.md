@@ -83,12 +83,16 @@ OBD-II **no permite borrar un código solo**: el modo `04` borra todos juntos. P
   app): si el borrado se rechaza con el motor en marcha (RPM ≥ 300), se reintenta en la
   revisión siguiente; con `RECHAZOS_PARA_APRENDER` (2) rechazos seguidos (`Almacen.rechazosConMotor`)
   se activa el ajuste, se anota en el historial y se avisa con una notificación. Desde ahí, con
-  el motor en marcha no se manda el `04`: se marca `borrarAlApagar` y, si la luz ya está
-  prendida, se avisa una vez por viaje. La vigilancia del viaje corre aunque estén apagados los
-  avisos de luces y temperatura; cuando ve que el motor se apaga, pone `motorParado`, pide con
-  la voz y una notificación dejar el contacto puesto (`esperandoContacto`) y el servicio revisa
-  (y borra) en el momento. Al terminar dice "Listo, ya podés apagar el contacto"; si no se
-  llegó a borrar, la notificación lo dice y se intenta al empezar el viaje siguiente. Con el motor parado se borran también los
+  el motor en marcha no se manda el `04` y se marca `borrarAlApagar`. Qué hacer al llegar se
+  explica antes, con la voz y la notificación, con el motor en marcha (al apagar ya pueden estar
+  sacando la llave y no se escucharía), una vez por viaje: si la luz está prendida, o si en la
+  primera revisión del viaje el motor ya anda y el código sigue (no se pudo borrar ni al apagar
+  ni al poner el contacto). La vigilancia del viaje corre aunque estén apagados los avisos de
+  luces y temperatura; cuando ve que el motor se apaga, pone `motorParado` y
+  `esperandoContacto`, muestra una notificación y el servicio revisa (y borra) en el momento.
+  Al terminar, la voz dice "Listo, ya podés apagar el contacto"; si no se llegó a borrar, la
+  notificación lo dice y se intenta al empezar el viaje siguiente. Con el motor parado se borran
+  también los
   pendientes. En la tarjeta de códigos del GNC, **Olvidar** (`Monitor.olvidarMotorParado`)
   vuelve al comportamiento normal.
 

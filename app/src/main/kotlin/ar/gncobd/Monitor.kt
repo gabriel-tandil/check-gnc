@@ -365,13 +365,13 @@ object Monitor {
                 if (v.motorEncendido != motorAntes && v.motorEncendido != null) {
                     tecnico("Motor ${if (v.motorEncendido == true) "en marcha" else "apagado"} (${rpm ?: "?"} rpm)")
                     if (motorAntes == true && v.motorEncendido == false && borrarAlApagar) {
-                        // Se borra enseguida: que no saque la llave hasta que termine.
+                        // Se borra enseguida. Lo que hay que hacer se dijo antes, con el motor en
+                        // marcha (ver revisarYActuar): acá ya pueden estar sacando la llave y no se
+                        // escucharía. La voz habla recién al terminar ("ya podés apagar el contacto").
                         motorParado = true
                         esperandoContacto = true
-                        val aviso = t(R.string.esperar_contacto)
-                        tecnico("Motor apagado con un código esperando: se pide dejar el contacto puesto")
-                        Voz.decir(context, aviso)
-                        Notificaciones.motorParado(context, aviso)
+                        tecnico("Motor apagado con un código esperando: se borra ahora")
+                        Notificaciones.motorParado(context, t(R.string.esperar_contacto))
                     }
                     if (motorAntes == false && v.motorEncendido == true) {
                         nuevoViaje("el motor se volvió a prender")
@@ -448,11 +448,21 @@ object Monitor {
                     esperarMotor -> {
                         borrarAlApagar = true
                         tecnico("Para borrar ${d.codigos.joinToString()}: este auto solo borra con el motor parado, se borra al apagarlo")
-                        if (r.confirmados.isNotEmpty() && !avisoEsperaDado) {
+                        // Se explica qué hacer al llegar, con la voz, una vez por viaje: si la luz ya
+                        // está prendida, o si al empezar el viaje el motor ya andaba y el código sigue
+                        // (no se pudo borrar ni al apagar el motor ni al poner el contacto).
+                        val noSeLlego = inicioDeViaje
+                        if ((r.confirmados.isNotEmpty() || noSeLlego) && !avisoEsperaDado) {
                             avisoEsperaDado = true
-                            val aviso = t(R.string.borrar_al_apagar_luz, r.confirmados.joinToString())
-                            registrar(TipoEvento.INFO, r.confirmados, aviso)
+                            val aviso = if (noSeLlego) {
+                                t(R.string.aviso_contacto_perdido, d.codigos.joinToString())
+                            } else {
+                                t(R.string.aviso_contacto_luz, r.confirmados.joinToString())
+                            }
+                            tecnico(if (noSeLlego) "No se pudo borrar ni al apagar ni al arrancar: se avisa qué hacer" else "Luz prendida: se avisa qué hacer al llegar")
+                            registrar(TipoEvento.INFO, d.codigos, aviso)
                             Notificaciones.motorParado(context, aviso)
+                            Voz.decir(context, t(R.string.voz_aviso_contacto))
                         }
                         terminar(t(R.string.borrar_al_apagar, d.codigos.joinToString()), r.confirmados, r.pendientes, emptyList())
                     }
@@ -560,6 +570,7 @@ object Monitor {
         val aviso = t(R.string.motor_parado_aprendido)
         registrar(TipoEvento.INFO, codigos, aviso)
         Notificaciones.motorParado(context, aviso)
+        Voz.decir(context, t(R.string.voz_aviso_contacto))
         terminar(t(R.string.borrar_al_apagar, codigos.joinToString()), confirmados, pendientes, emptyList())
     }
 
