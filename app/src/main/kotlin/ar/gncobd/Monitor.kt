@@ -453,6 +453,7 @@ object Monitor {
         _estado.value = estado
         _historial.value = eventos
         _vivo.value = vivo
+        _adaptador.value = if (vivo != null) EstadoAdaptador.CONECTADO else EstadoAdaptador.SIN_CONEXION
     }
 
     fun registrarInfo(texto: String) = registrar(TipoEvento.INFO, emptyList(), texto)

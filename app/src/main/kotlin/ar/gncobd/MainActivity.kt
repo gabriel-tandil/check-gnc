@@ -703,10 +703,10 @@ private fun EditarVoz(actual: String?, original: String, ayuda: String?, guardar
 @Composable
 private fun RowScope.RecuadroConexion(nombre: String, estado: String, color: Color, onClick: () -> Unit) {
     Surface(
-        Modifier.weight(1f),
+        onClick = onClick,
+        modifier = Modifier.weight(1f),
         shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
-        onClick = onClick,
     ) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(10.dp).background(color, CircleShape))
