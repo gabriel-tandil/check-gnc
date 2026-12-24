@@ -121,7 +121,7 @@
     <string name="motor_parado_ayuda">تعلّم التطبيق ذلك لأن السيارة رفضت المسح والمحرك يعمل. تُمسح رموز الغاز عند تشغيل الإشعال قبل إدارة المحرك أو عند إيقافه. «انسَ» يعيد المحاولة والمحرك يعمل.</string>
     <string name="olvidar">انسَ</string>
     <string name="esperar_contacto">اترك الإشعال مشغّلًا بضع ثوانٍ دون إدارة المحرك: أمسح عطل الغاز الآن.</string>
-    <string name="voz_listo_contacto">تم، يمكنك إطفاء الإشعال الآن.</string>
+    <string name="voz_listo_contacto">تم، مُسح عطل الغاز. يمكنك إطفاء الإشعال الآن.</string>
     <string name="listo_contacto">تم مسح %1$s. يمكنك إطفاء الإشعال الآن.</string>
     <string name="no_llego_borrar">لم يُمسح والمحرك متوقف: ستُعاد المحاولة عند تشغيل الإشعال في المرة القادمة.</string>
     <string name="voz_aviso_contacto">هناك عطل في الغاز يجب مسحه. عندما تصل، أوقف المحرك واترك الإشعال مشغّلًا بضع ثوانٍ حتى أخبرك.</string>

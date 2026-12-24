@@ -121,7 +121,7 @@
     <string name="motor_parado_ayuda">The app learned this because the car rejected the clear with the engine running. CNG codes are cleared when you turn the ignition on before starting, or when you turn the engine off. “Forget” tries again with the engine running.</string>
     <string name="olvidar">Forget</string>
     <string name="esperar_contacto">Leave the ignition on for a few seconds, without starting: I\'m clearing the CNG fault.</string>
-    <string name="voz_listo_contacto">Done, you can turn the ignition off now.</string>
+    <string name="voz_listo_contacto">Done, the CNG fault has been cleared. You can turn the ignition off now.</string>
     <string name="listo_contacto">Done, %1$s was cleared. You can turn the ignition off now.</string>
     <string name="no_llego_borrar">It couldn\'t be cleared with the engine off: it will try again the next time you turn the ignition on.</string>
     <string name="voz_aviso_contacto">There is a CNG fault to clear. When you arrive, turn the engine off and leave the ignition on for a few seconds, until I tell you.</string>

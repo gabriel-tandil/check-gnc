@@ -120,7 +120,7 @@ T = [
 ("motor_parado_ayuda", "Lo aprendió la app porque el auto rechazó el borrado con el motor en marcha. Los códigos del GNC se borran al poner el contacto antes de arrancar o al apagar el motor. «Olvidar» vuelve a probar con el motor en marcha.", "The app learned this because the car rejected the clear with the engine running. CNG codes are cleared when you turn the ignition on before starting, or when you turn the engine off. “Forget” tries again with the engine running."),
 ("olvidar", "Olvidar", "Forget"),
 ("esperar_contacto", "Dejá el contacto puesto unos segundos, sin arrancar: estoy borrando la falla del GNC.", "Leave the ignition on for a few seconds, without starting: I'm clearing the CNG fault."),
-("voz_listo_contacto", "Listo, ya podés apagar el contacto.", "Done, you can turn the ignition off now."),
+("voz_listo_contacto", "Listo, la falla del GNC quedó borrada. Ya podés apagar el contacto.", "Done, the CNG fault has been cleared. You can turn the ignition off now."),
 ("listo_contacto", "Listo, se borró %1$s. Ya podés apagar el contacto.", "Done, %1$s was cleared. You can turn the ignition off now."),
 ("no_llego_borrar", "No se llegó a borrar con el motor apagado: se intenta de nuevo al poner el contacto la próxima vez.", "It couldn't be cleared with the engine off: it will try again the next time you turn the ignition on."),
 ("voz_aviso_contacto", "Hay una falla del GNC para borrar. Cuando llegues, apagá el motor y dejá el contacto puesto unos segundos, hasta que te avise.", "There is a CNG fault to clear. When you arrive, turn the engine off and leave the ignition on for a few seconds, until I tell you."),

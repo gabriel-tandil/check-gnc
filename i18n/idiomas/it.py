@@ -121,7 +121,7 @@ TEXTOS = {
     "motor_parado_ayuda": "L'app l'ha imparato perché l'auto ha rifiutato la cancellazione a motore acceso. I codici del metano si cancellano girando la chiave prima di avviare o spegnendo il motore. «Dimentica» riprova a motore acceso.",
     "olvidar": "Dimentica",
     "esperar_contacto": "Lascia il quadro acceso per qualche secondo, senza avviare: sto cancellando il guasto del metano.",
-    "voz_listo_contacto": "Fatto, ora puoi spegnere il quadro.",
+    "voz_listo_contacto": "Fatto, il guasto del metano è stato cancellato. Ora puoi spegnere il quadro.",
     "listo_contacto": "Fatto, %1$s è stato cancellato. Ora puoi spegnere il quadro.",
     "no_llego_borrar": "Non è stato possibile cancellare a motore spento: si riprova la prossima volta che giri la chiave.",
     "voz_aviso_contacto": "C'è un guasto del metano da cancellare. Quando arrivi, spegni il motore e lascia il quadro acceso per qualche secondo, finché non te lo dico.",

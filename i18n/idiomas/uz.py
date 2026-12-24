@@ -121,7 +121,7 @@ TEXTOS = {
     "motor_parado_ayuda": "Ilova buni mashina dvigatel ishlab turganda oʻchirishni rad etgani uchun oʻrgandi. Metan kodlari oʻt oldirishdan oldin kalitni burganda yoki dvigatelni oʻchirganda oʻchiriladi. «Unutish» yana dvigatel ishlab turganda urinib koʻradi.",
     "olvidar": "Unutish",
     "esperar_contacto": "Kalitni bir necha soniya yoqilgan holda qoldiring, oʻt oldirmang: metan nosozligini oʻchiryapman.",
-    "voz_listo_contacto": "Tayyor, endi kalitni oʻchirishingiz mumkin.",
+    "voz_listo_contacto": "Tayyor, metan nosozligi oʻchirildi. Endi kalitni oʻchirishingiz mumkin.",
     "listo_contacto": "Tayyor, %1$s oʻchirildi. Endi kalitni oʻchirishingiz mumkin.",
     "no_llego_borrar": "Dvigatel oʻchiq paytda oʻchirib boʻlmadi: keyingi safar kalitni burganingizda yana urinib koʻriladi.",
     "voz_aviso_contacto": "Oʻchirilishi kerak boʻlgan metan nosozligi bor. Yetib kelganingizda dvigatelni oʻchiring va men aytgunimcha kalitni bir necha soniya yoqilgan holda qoldiring.",

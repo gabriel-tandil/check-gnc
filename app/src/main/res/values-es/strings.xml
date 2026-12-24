@@ -121,7 +121,7 @@
     <string name="motor_parado_ayuda">Lo aprendió la app porque el auto rechazó el borrado con el motor en marcha. Los códigos del GNC se borran al poner el contacto antes de arrancar o al apagar el motor. «Olvidar» vuelve a probar con el motor en marcha.</string>
     <string name="olvidar">Olvidar</string>
     <string name="esperar_contacto">Dejá el contacto puesto unos segundos, sin arrancar: estoy borrando la falla del GNC.</string>
-    <string name="voz_listo_contacto">Listo, ya podés apagar el contacto.</string>
+    <string name="voz_listo_contacto">Listo, la falla del GNC quedó borrada. Ya podés apagar el contacto.</string>
     <string name="listo_contacto">Listo, se borró %1$s. Ya podés apagar el contacto.</string>
     <string name="no_llego_borrar">No se llegó a borrar con el motor apagado: se intenta de nuevo al poner el contacto la próxima vez.</string>
     <string name="voz_aviso_contacto">Hay una falla del GNC para borrar. Cuando llegues, apagá el motor y dejá el contacto puesto unos segundos, hasta que te avise.</string>

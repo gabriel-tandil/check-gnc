@@ -121,7 +121,7 @@ TEXTOS = {
     "motor_parado_ayuda": "O app aprendeu isso porque o carro recusou o apagamento com o motor ligado. Os códigos do GNV são apagados ao ligar a ignição antes da partida ou ao desligar o motor. “Esquecer” volta a tentar com o motor ligado.",
     "olvidar": "Esquecer",
     "esperar_contacto": "Deixe a ignição ligada por alguns segundos, sem dar a partida: estou apagando a falha do GNV.",
-    "voz_listo_contacto": "Pronto, já pode desligar a ignição.",
+    "voz_listo_contacto": "Pronto, a falha do GNV foi apagada. Já pode desligar a ignição.",
     "listo_contacto": "Pronto, %1$s foi apagado. Já pode desligar a ignição.",
     "no_llego_borrar": "Não deu para apagar com o motor desligado: será tentado de novo na próxima vez que ligar a ignição.",
     "voz_aviso_contacto": "Há uma falha do GNV para apagar. Quando chegar, desligue o motor e deixe a ignição ligada por alguns segundos, até eu avisar.",

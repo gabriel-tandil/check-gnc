@@ -152,8 +152,8 @@ cuando se apaga el motor. Para que no saquen la llave antes de tiempo, lo explic
 durante el viaje, con el motor andando (al apagar ya puede ser tarde para escucharlo): "cuando
 llegues, apagá el motor y dejá el contacto puesto unos segundos, hasta que te avise". Lo dice
 una vez por viaje si la luz ya está prendida, o si el código no se pudo borrar ni al apagar ni
-al poner el contacto (porque arrancaron de una). Al terminar de borrar dice "Listo, ya podés
-apagar el contacto". Lo aprendido se ve en la tarjeta de códigos del GNC, con un botón
+al poner el contacto (porque arrancaron de una). Al terminar de borrar, y después de verificar que
+la falla ya no está, dice "Listo, la falla del GNC quedó borrada. Ya podés apagar el contacto". Lo aprendido se ve en la tarjeta de códigos del GNC, con un botón
 **Olvidar** para volver a probar con el motor en marcha.
 
 ### Uso
