@@ -98,6 +98,14 @@
     <string name="voz_editar_titulo">نص التنبيه الصوتي</string>
     <string name="voz_ayuda_motor">اكتب {temp} في مكان درجة الحرارة.</string>
     <string name="voz_ayuda_fallas">هذه هي الجملة الأولى. بعدها تُقال الأكواد ونوع كل عطل.</string>
+    <string name="con_auto">السيارة</string>
+    <string name="con_adaptador">محوّل OBD</string>
+    <string name="con_conectado">متصل</string>
+    <string name="con_no_conectado">غير متصل</string>
+    <string name="con_conectando">جارٍ الاتصال…</string>
+    <string name="con_sin_conexion">بلا اتصال</string>
+    <string name="con_no_responde">لا يستجيب</string>
+    <string name="con_sin_elegir">غير محدد</string>
     <string name="idioma_auto">تلقائي (لغة الهاتف)</string>
     <string name="estado_sin_revisar">لم يُفحص بعد</string>
     <string name="elegi_adaptador">اختر محوّل OBD من القائمة</string>

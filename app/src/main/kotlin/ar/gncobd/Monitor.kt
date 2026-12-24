@@ -29,6 +29,9 @@ data class Estado(
     val desconocidas: List<String> = emptyList(),
 )
 
+/** Cómo está la conexión con el adaptador OBD, para mostrarla arriba en la pantalla. */
+enum class EstadoAdaptador { SIN_CONEXION, CONECTANDO, CONECTADO, NO_RESPONDE }
+
 /** Última lectura de la vigilancia del viaje. */
 data class Vivo(val momento: Long, val velocidad: Int?, val rpm: Int?, val temperatura: Int?)
 
@@ -49,6 +52,9 @@ object Monitor {
 
     private val _ajustes = MutableStateFlow(Ajustes())
     val ajustes: StateFlow<Ajustes> = _ajustes.asStateFlow()
+
+    private val _adaptador = MutableStateFlow(EstadoAdaptador.SIN_CONEXION)
+    val adaptador: StateFlow<EstadoAdaptador> = _adaptador.asStateFlow()
 
     private val _vivo = MutableStateFlow<Vivo?>(null)
     val vivo: StateFlow<Vivo?> = _vivo.asStateFlow()
@@ -178,21 +184,21 @@ object Monitor {
                 if (borrarTodo) borrarManual(context, c.sesion) else revisarYActuar(context, c.sesion, ajustes.conocidos)
                 true
             } catch (e: ObdException) {
-                cerrarConexionTomada()
+                noResponde()
                 tecnico("El auto no responde: ${e.message}")
                 terminar(t(R.string.auto_no_responde))
                 false
             } catch (e: IOException) {
-                cerrarConexionTomada()
+                noResponde()
                 tecnico("Error de conexión: ${e.message}${ConexionElm.causa(e)}")
                 terminar(t(if (ConexionElm.noContesta(e)) R.string.adaptador_no_contesta else R.string.adaptador_no_encontrado))
                 false
             } catch (e: SecurityException) {
-                cerrarConexionTomada()
+                noResponde()
                 terminar(t(R.string.falta_permiso_bt))
                 false
             } catch (e: Exception) {
-                cerrarConexionTomada()
+                noResponde()
                 // Cualquier otra cosa inesperada: que no tire abajo el servicio y quede registrada.
                 tecnico("Error inesperado: ${e.javaClass.name}: ${e.message}\n" + e.stackTraceToString().take(2000))
                 terminar(t(R.string.error_inesperado, e.message.orEmpty()))
@@ -214,8 +220,9 @@ object Monitor {
      * cerrando y volviendo a abrir. Si directamente no se encuentra el adaptador, reintenta
      * solo con el auto conectado (si no, lo normal es que no esté).
      */
-    private fun abrirConexion(context: Context, direccion: String, inicio: Long): Conexion =
-        ConexionElm.abrir(
+    private fun abrirConexion(context: Context, direccion: String, inicio: Long): Conexion {
+        _adaptador.value = EstadoAdaptador.CONECTANDO
+        return ConexionElm.abrir(
             intentos = INTENTOS_CONEXION,
             reintentarSiNoConecta = { _ajustes.value.autoConectado },
             conectar = { TransporteBluetooth.conectar(context, direccion) },
@@ -227,12 +234,16 @@ object Monitor {
                 val sesion = SesionElm(registrado)
                 sesion.inicializar()
                 tecnico("Adaptador: ${sesion.version.ifEmpty { "?" }}, protocolo ${sesion.protocolo ?: "?"}")
-                Conexion(t, sesion, registrado).also { conexion = it }
+                Conexion(t, sesion, registrado).also {
+                    conexion = it
+                    _adaptador.value = EstadoAdaptador.CONECTADO
+                }
             },
             probarOtraForma = { TransporteBluetooth.probarOtraForma() },
             esperar = { Thread.sleep(ESPERA_ENTRE_INTENTOS_MS) },
             anotar = { tecnico(it) },
         )
+    }
 
     /**
      * La conexión que quedó abierta sigue andando. Si no, se cierra (y se abre otra).
@@ -253,12 +264,20 @@ object Monitor {
         conexion?.let {
             it.transporte.close()
             tecnico("Conexión con el adaptador cerrada")
+            _adaptador.value = EstadoAdaptador.SIN_CONEXION
         }
         conexion = null
     }
 
+    /** Cierra la conexión después de un error: el adaptador figura "no responde". Solo con [candado] tomado. */
+    private fun noResponde() {
+        cerrarConexionTomada()
+        _adaptador.value = EstadoAdaptador.NO_RESPONDE
+    }
+
     suspend fun cerrarConexion() = withContext(Dispatchers.IO) {
         candado.withLock { cerrarConexionTomada() }
+        _adaptador.value = EstadoAdaptador.SIN_CONEXION
         _vivo.value = null
     }
 
@@ -299,7 +318,7 @@ object Monitor {
                 true
             } catch (e: Exception) {
                 tecnico("Vigilancia del viaje: ${e.javaClass.simpleName}: ${e.message}")
-                cerrarConexionTomada()
+                noResponde()
                 // Los últimos valores quedan a la vista (la pantalla los muestra apagados si son
                 // viejos): con un error suelto del adaptador no desaparecen y vuelven.
                 false

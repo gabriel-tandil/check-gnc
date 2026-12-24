@@ -98,6 +98,14 @@
     <string name="voz_editar_titulo">Texto del aviso hablado</string>
     <string name="voz_ayuda_motor">Escribí {temp} donde va la temperatura.</string>
     <string name="voz_ayuda_fallas">Es la frase del principio. Después se dicen los códigos y qué es cada falla.</string>
+    <string name="con_auto">Auto</string>
+    <string name="con_adaptador">Adaptador OBD</string>
+    <string name="con_conectado">conectado</string>
+    <string name="con_no_conectado">no conectado</string>
+    <string name="con_conectando">conectando…</string>
+    <string name="con_sin_conexion">sin conexión</string>
+    <string name="con_no_responde">no responde</string>
+    <string name="con_sin_elegir">sin elegir</string>
     <string name="idioma_auto">Automático (idioma del celular)</string>
     <string name="estado_sin_revisar">Todavía no se revisó</string>
     <string name="elegi_adaptador">Elegí el adaptador OBD en la lista</string>

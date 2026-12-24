@@ -21,6 +21,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import kotlinx.coroutines.delay
 import androidx.compose.ui.draw.alpha
 import androidx.compose.runtime.produceState
@@ -112,6 +120,9 @@ private fun tienePermisos(context: Context) = permisosNecesarios().all {
 private val FECHA = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
 private val AMBAR = Color(0xFFF2A900)
 private val ROJO = Color(0xFFD32F2F)
+private val VERDE = Color(0xFF2E7D32)
+private val AMARILLO = Color(0xFFF9A825)
+private val GRIS = Color(0xFF9E9E9E)
 
 @Composable
 private fun Pantalla() {
@@ -141,12 +152,25 @@ private fun Pantalla() {
     var confirmarBorrado by remember { mutableStateOf(false) }
     var confirmarVaciar by remember { mutableStateOf(false) }
 
+    // Las tarjetas del adaptador y del auto se abren también desde los recuadros del estado.
+    val abiertaAdaptador = rememberSaveable { mutableStateOf(ajustes.direccionAdaptador == null) }
+    val abiertaAuto = rememberSaveable { mutableStateOf(ajustes.direccionAuto == null) }
+    val lista = rememberLazyListState()
+    val alcance = rememberCoroutineScope()
+    // Posición en la lista: después del estado y, si falta, de la tarjeta de permisos.
+    val posAdaptador = if (permisosOk) 1 else 2
+    fun abrir(tarjeta: MutableState<Boolean>, posicion: Int) {
+        tarjeta.value = true
+        alcance.launch { lista.animateScrollToItem(posicion) }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(stringResource(R.string.titulo_barra)) })
         },
     ) { margen ->
         LazyColumn(
+            state = lista,
             contentPadding = PaddingValues(
                 start = 16.dp, end = 16.dp,
                 top = margen.calculateTopPadding() + 8.dp,
@@ -155,7 +179,14 @@ private fun Pantalla() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Siempre visibles: Estado arriba e Historial abajo; las demás tarjetas se pliegan.
-            item { TarjetaEstado(estado, ajustes, permisosOk, onBorrarTodo = { confirmarBorrado = true }) }
+            item {
+                TarjetaEstado(
+                    estado, ajustes, permisosOk,
+                    onBorrarTodo = { confirmarBorrado = true },
+                    onAbrirAdaptador = { abrir(abiertaAdaptador, posAdaptador) },
+                    onAbrirAuto = { abrir(abiertaAuto, posAdaptador + 1) },
+                )
+            }
 
             if (!permisosOk) {
                 item {
@@ -174,9 +205,9 @@ private fun Pantalla() {
                 }
             }
 
-            item { TarjetaAdaptador(ajustes, permisosOk, dispositivos) { dispositivos = TransporteBluetooth.emparejados(ctx) } }
+            item { TarjetaAdaptador(ajustes, permisosOk, dispositivos, abiertaAdaptador) { dispositivos = TransporteBluetooth.emparejados(ctx) } }
 
-            item { TarjetaAuto(ajustes, dispositivos) }
+            item { TarjetaAuto(ajustes, dispositivos, abiertaAuto) }
 
             item { TarjetaViaje(ajustes) }
 
@@ -240,7 +271,14 @@ private fun Tarjeta(titulo: String, contenido: @Composable () -> Unit) {
 }
 
 @Composable
-private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean, onBorrarTodo: () -> Unit) {
+private fun TarjetaEstado(
+    estado: Estado,
+    ajustes: Ajustes,
+    permisosOk: Boolean,
+    onBorrarTodo: () -> Unit,
+    onAbrirAdaptador: () -> Unit,
+    onAbrirAuto: () -> Unit,
+) {
     val ctx = LocalContext.current
     val hayDesconocidas = estado.desconocidas.isNotEmpty()
     Card(
@@ -255,6 +293,25 @@ private fun TarjetaEstado(estado: Estado, ajustes: Ajustes, permisosOk: Boolean,
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.estado), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 if (estado.revisando) CircularProgressIndicator(Modifier.padding(4.dp))
+            }
+            val adaptador by Monitor.adaptador.collectAsStateWithLifecycle()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val (colorAuto, textoAuto) = when {
+                    ajustes.direccionAuto == null -> GRIS to R.string.con_sin_elegir
+                    ajustes.autoConectado -> VERDE to R.string.con_conectado
+                    else -> GRIS to R.string.con_no_conectado
+                }
+                RecuadroConexion(stringResource(R.string.con_auto), stringResource(textoAuto), colorAuto, onAbrirAuto)
+                val (colorObd, textoObd) = when {
+                    ajustes.direccionAdaptador == null -> GRIS to R.string.con_sin_elegir
+                    else -> when (adaptador) {
+                        EstadoAdaptador.CONECTADO -> VERDE to R.string.con_conectado
+                        EstadoAdaptador.CONECTANDO -> AMARILLO to R.string.con_conectando
+                        EstadoAdaptador.NO_RESPONDE -> ROJO to R.string.con_no_responde
+                        EstadoAdaptador.SIN_CONEXION -> GRIS to R.string.con_sin_conexion
+                    }
+                }
+                RecuadroConexion(stringResource(R.string.con_adaptador), stringResource(textoObd), colorObd, onAbrirAdaptador)
             }
             Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
             estado.ultimaRevision?.let {
@@ -423,10 +480,11 @@ private fun TarjetaAdaptador(
     ajustes: Ajustes,
     permisosOk: Boolean,
     dispositivos: List<Pair<String, String>>,
+    abiertaEstado: MutableState<Boolean>,
     onActualizar: () -> Unit,
 ) {
     // Cerrada si ya hay un adaptador elegido; se puede abrir para cambiarlo.
-    var abierta by rememberSaveable { mutableStateOf(ajustes.direccionAdaptador == null) }
+    var abierta by abiertaEstado
     TarjetaPlegable(
         titulo = stringResource(R.string.adaptador_titulo),
         resumen = ajustes.nombreAdaptador ?: ajustes.direccionAdaptador ?: stringResource(R.string.sin_elegir),
@@ -462,9 +520,9 @@ private fun TarjetaAdaptador(
 }
 
 @Composable
-private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String>>) {
+private fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, String>>, abiertaEstado: MutableState<Boolean>) {
     val ctx = LocalContext.current
-    var abierta by rememberSaveable { mutableStateOf(ajustes.direccionAuto == null) }
+    var abierta by abiertaEstado
     val estadoAuto = when {
         ajustes.direccionAuto == null -> null
         ajustes.autoConectado -> stringResource(R.string.auto_revisando)
@@ -639,6 +697,26 @@ private fun EditarVoz(actual: String?, original: String, ayuda: String?, guardar
             TextButton(onClick = { abierto = false }) { Text(stringResource(R.string.cancelar)) }
         },
     )
+}
+
+/** Un recuadro de conexión (auto o adaptador): punto de color, nombre y estado. Al tocarlo abre su tarjeta. */
+@Composable
+private fun RowScope.RecuadroConexion(nombre: String, estado: String, color: Color, onClick: () -> Unit) {
+    Surface(
+        Modifier.weight(1f),
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        onClick = onClick,
+    ) {
+        Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).background(color, CircleShape))
+            Spacer(Modifier.width(8.dp))
+            Column {
+                Text(nombre, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                Text(estado, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+    }
 }
 
 /**

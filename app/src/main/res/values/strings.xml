@@ -98,6 +98,14 @@
     <string name="voz_editar_titulo">Spoken alert text</string>
     <string name="voz_ayuda_motor">Write {temp} where the temperature goes.</string>
     <string name="voz_ayuda_fallas">This is the opening sentence. The codes and what each fault is are said after it.</string>
+    <string name="con_auto">Car</string>
+    <string name="con_adaptador">OBD adapter</string>
+    <string name="con_conectado">connected</string>
+    <string name="con_no_conectado">not connected</string>
+    <string name="con_conectando">connecting…</string>
+    <string name="con_sin_conexion">not connected</string>
+    <string name="con_no_responde">not responding</string>
+    <string name="con_sin_elegir">not chosen</string>
     <string name="idioma_auto">Automatic (phone language)</string>
     <string name="estado_sin_revisar">Not checked yet</string>
     <string name="elegi_adaptador">Choose the OBD adapter in the list</string>

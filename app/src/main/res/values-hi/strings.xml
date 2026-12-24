@@ -98,6 +98,14 @@
     <string name="voz_editar_titulo">आवाज़ वाली चेतावनी का पाठ</string>
     <string name="voz_ayuda_motor">जहाँ तापमान आना है वहाँ {temp} लिखें।</string>
     <string name="voz_ayuda_fallas">यह शुरुआती वाक्य है। इसके बाद कोड और हर खराबी क्या है, बताया जाता है।</string>
+    <string name="con_auto">गाड़ी</string>
+    <string name="con_adaptador">OBD एडैप्टर</string>
+    <string name="con_conectado">जुड़ा है</string>
+    <string name="con_no_conectado">जुड़ा नहीं</string>
+    <string name="con_conectando">जुड़ रहा है…</string>
+    <string name="con_sin_conexion">कनेक्शन नहीं</string>
+    <string name="con_no_responde">जवाब नहीं दे रहा</string>
+    <string name="con_sin_elegir">चुना नहीं</string>
     <string name="idioma_auto">अपने-आप (फ़ोन की भाषा)</string>
     <string name="estado_sin_revisar">अभी जाँच नहीं हुई</string>
     <string name="elegi_adaptador">सूची में से OBD एडैप्टर चुनें</string>

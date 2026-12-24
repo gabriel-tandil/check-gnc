@@ -98,6 +98,14 @@
     <string name="voz_editar_titulo">ข้อความเตือนด้วยเสียง</string>
     <string name="voz_ayuda_motor">พิมพ์ {temp} ตรงที่ต้องการให้พูดอุณหภูมิ</string>
     <string name="voz_ayuda_fallas">นี่คือประโยคเริ่มต้น หลังจากนั้นจะพูดรหัสและบอกว่าแต่ละรายการผิดปกติอะไร</string>
+    <string name="con_auto">รถ</string>
+    <string name="con_adaptador">อะแดปเตอร์ OBD</string>
+    <string name="con_conectado">เชื่อมต่อแล้ว</string>
+    <string name="con_no_conectado">ไม่ได้เชื่อมต่อ</string>
+    <string name="con_conectando">กำลังเชื่อมต่อ…</string>
+    <string name="con_sin_conexion">ไม่มีการเชื่อมต่อ</string>
+    <string name="con_no_responde">ไม่ตอบสนอง</string>
+    <string name="con_sin_elegir">ยังไม่ได้เลือก</string>
     <string name="idioma_auto">อัตโนมัติ (ภาษาของโทรศัพท์)</string>
     <string name="estado_sin_revisar">ยังไม่ได้ตรวจ</string>
     <string name="elegi_adaptador">เลือกอะแดปเตอร์ OBD จากรายการ</string>

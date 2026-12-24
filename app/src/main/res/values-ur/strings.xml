@@ -98,6 +98,14 @@
     <string name="voz_editar_titulo">آواز والے انتباہ کا متن</string>
     <string name="voz_ayuda_motor">جہاں درجہ حرارت آنا ہے وہاں {temp} لکھیں۔</string>
     <string name="voz_ayuda_fallas">یہ ابتدائی جملہ ہے۔ اس کے بعد کوڈ اور ہر خرابی کی تفصیل بتائی جاتی ہے۔</string>
+    <string name="con_auto">گاڑی</string>
+    <string name="con_adaptador">OBD اڈاپٹر</string>
+    <string name="con_conectado">جڑا ہوا</string>
+    <string name="con_no_conectado">جڑا نہیں</string>
+    <string name="con_conectando">جڑ رہا ہے…</string>
+    <string name="con_sin_conexion">رابطہ نہیں</string>
+    <string name="con_no_responde">جواب نہیں دے رہا</string>
+    <string name="con_sin_elegir">منتخب نہیں</string>
     <string name="idioma_auto">خودکار (فون کی زبان)</string>
     <string name="estado_sin_revisar">ابھی جانچ نہیں ہوئی</string>
     <string name="elegi_adaptador">فہرست میں سے OBD اڈاپٹر منتخب کریں</string>

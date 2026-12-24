@@ -98,6 +98,14 @@
     <string name="voz_editar_titulo">语音提醒文字</string>
     <string name="voz_ayuda_motor">在要说温度的地方写 {temp}。</string>
     <string name="voz_ayuda_fallas">这是开头的一句话，之后会说出故障码和每个故障的内容。</string>
+    <string name="con_auto">车辆</string>
+    <string name="con_adaptador">OBD 适配器</string>
+    <string name="con_conectado">已连接</string>
+    <string name="con_no_conectado">未连接</string>
+    <string name="con_conectando">连接中…</string>
+    <string name="con_sin_conexion">无连接</string>
+    <string name="con_no_responde">无响应</string>
+    <string name="con_sin_elegir">未选择</string>
     <string name="idioma_auto">自动（手机语言）</string>
     <string name="estado_sin_revisar">尚未检查</string>
     <string name="elegi_adaptador">请在列表中选择 OBD 适配器</string>

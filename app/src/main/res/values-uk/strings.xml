@@ -98,6 +98,14 @@
     <string name="voz_editar_titulo">Текст голосового попередження</string>
     <string name="voz_ayuda_motor">Напишіть {temp} там, де має бути температура.</string>
     <string name="voz_ayuda_fallas">Це початкова фраза. Після неї називаються коди й що це за несправності.</string>
+    <string name="con_auto">Авто</string>
+    <string name="con_adaptador">Адаптер OBD</string>
+    <string name="con_conectado">підключено</string>
+    <string name="con_no_conectado">не підключено</string>
+    <string name="con_conectando">підключення…</string>
+    <string name="con_sin_conexion">немає зв\'язку</string>
+    <string name="con_no_responde">не відповідає</string>
+    <string name="con_sin_elegir">не вибрано</string>
     <string name="idioma_auto">Автоматично (мова телефона)</string>
     <string name="estado_sin_revisar">Ще не перевірялося</string>
     <string name="elegi_adaptador">Виберіть адаптер OBD у списку</string>
