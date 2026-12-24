@@ -170,9 +170,15 @@ internal fun Pantalla() {
         alcance.launch { lista.animateScrollToItem(posicion) }
     }
 
+    var verAyuda by rememberSaveable { mutableStateOf(false) }
+    if (verAyuda) PantallaAyuda { verAyuda = false }
+
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.titulo_barra)) })
+            TopAppBar(
+                title = { Text(stringResource(R.string.titulo_barra)) },
+                actions = { TextButton(onClick = { verAyuda = true }) { Text(stringResource(R.string.ayuda)) } },
+            )
         },
     ) { margen ->
         LazyColumn(

@@ -66,6 +66,9 @@ class SesionElm(
 
     private val esCan: Boolean? get() = protocolo?.let { it in 6..9 }
 
+    /** Respuesta a 0100 al inicializar: dice qué PID soporta la computadora. */
+    private var respuesta0100: String = ""
+
     /**
      * Reinicia y configura el adaptador, y busca el protocolo del auto.
      * @throws ObdException si la computadora del auto no responde (contacto apagado).
@@ -79,6 +82,7 @@ class SesionElm(
         // La primera consulta dispara la búsqueda automática del protocolo ("SEARCHING...").
         val r = transporte.enviar("0100", 15_000)
         RespuestaObd.verificarError(r)
+        respuesta0100 = r
         if (!RespuestaObd.esPositiva(r, 0x41)) {
             throw ObdException("La computadora del auto no responde (¿contacto apagado?)")
         }
@@ -97,6 +101,35 @@ class SesionElm(
             .firstOrNull { it.size >= 2 && it[0] == 0x41 && it[1] == pid }?.drop(2)
     } catch (e: ObdException) {
         null
+    }
+
+    /**
+     * Datos del adaptador y del auto para el registro (ver [InfoAuto]). Lo que no contesta
+     * queda en null; nunca corta la conexión.
+     */
+    fun leerInfo(): InfoAuto {
+        fun pedir(comando: String, timeoutMs: Long = 5_000): String? = try {
+            transporte.enviar(comando, timeoutMs)
+        } catch (e: ObdException) {
+            null
+        }
+        fun texto(comando: String): String? = pedir(comando)
+            ?.let { RespuestaObd.lineas(it).lastOrNull() }
+            ?.takeIf { it != "?" && it != "NODATA" }
+        // Las respuestas de texto del adaptador sin los espacios que quita [RespuestaObd.lineas].
+        fun textoConEspacios(comando: String): String? = pedir(comando)
+            ?.split('\r', '\n')?.map { it.replace(">", "").trim() }
+            ?.lastOrNull { it.isNotEmpty() && it != comando }
+            ?.takeIf { it != "?" && !it.equals("NO DATA", ignoreCase = true) }
+        return InfoAuto(
+            version = textoConEspacios("ATI"),
+            descripcion = textoConEspacios("AT@1"),
+            voltaje = texto("ATRV"),
+            protocolo = textoConEspacios("ATDP"),
+            vinParcial = pedir("0902", 10_000)?.let { Vin.deRespuesta(it) }?.let { Vin.parcial(it) },
+            computadora = pedir("090A", 10_000)?.let { Vin.texto09(it, 0x0A) },
+            pidsSoportados = pidsSoportados(respuesta0100),
+        )
     }
 
     /** Velocidad en km/h (PID 0D), o null si no contestó. */

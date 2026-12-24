@@ -259,3 +259,65 @@ class SesionElmTest {
         assertEquals(emptyList(), s.revisar(emptySet()).pendientes)
     }
 }
+
+class InfoAutoTest {
+    @Test
+    fun vinEnCanDeVariosCuadros() {
+        val r = "014\r0: 49 02 01 38 41 46\r1: 42 5A 5A 46 48 43 42\r2: 4A 31 32 33 34 35 36\r\r"
+        assertEquals("8AFBZZFHCBJ123456", Vin.deRespuesta(r))
+        assertEquals("8AFBZZFHCBJ", Vin.parcial("8AFBZZFHCBJ123456"))
+    }
+
+    @Test
+    fun vinEnProtocoloViejoConRelleno() {
+        val r = "49 02 01 00 00 00 39\r49 02 02 42 57 5A 5A\r49 02 03 5A 33 37 37\r" +
+            "49 02 04 39 54 30 30\r49 02 05 34 35 36 37\r\r"
+        assertEquals("9BWZZZ3779T004567", Vin.deRespuesta(r))
+    }
+
+    @Test
+    fun vinQueNoContesta() {
+        assertEquals(null, Vin.deRespuesta("NO DATA\r\r"))
+    }
+
+    @Test
+    fun anioDelVin() {
+        assertEquals(2012, Vin.anio("8AFBZZFHCCJ", 2026))
+        assertEquals(2009, Vin.anio("9BWZZZ3779T", 2026))
+        assertEquals(2027, Vin.anio("XXXXXXXXXVX", 2026))
+        assertEquals(1997, Vin.anio("XXXXXXXXXVX", 2025))
+        assertEquals(null, Vin.anio("XXXXXXXXXUX", 2026))
+    }
+
+    @Test
+    fun pidsDeLaRespuesta0100() {
+        val pids = pidsSoportados("41 00 BE 3F A8 13\r\r")
+        assertTrue(0x05 in pids)
+        assertTrue(0x0C in pids)
+        assertTrue(0x0D in pids)
+        assertFalse(0x02 in pids)
+        assertTrue(0x20 in pids)
+    }
+
+    @Test
+    fun leeLaInfoSinCortarseSiAlgoNoContesta() {
+        val falso = elm(
+            "ATI" to listOf("ELM327 v2.1\r\r"),
+            "AT@1" to listOf("?\r\r"),
+            "ATRV" to listOf("12.4V\r\r"),
+            "ATDP" to listOf("AUTO, ISO 15765-4 (CAN 11/500)\r\r"),
+            "0902" to listOf("NO DATA\r\r"),
+            "090A" to listOf("014\r0: 49 0A 01 45 43 4D\r1: 00 2D 45 6E 67 69 6E\r2: 65 43 6F 6E 74 72 6F\r\r"),
+        )
+        val s = SesionElm(falso) {}
+        s.inicializar()
+        val i = s.leerInfo()
+        assertEquals("ELM327 v2.1", i.version)
+        assertEquals(null, i.descripcion)
+        assertEquals("12.4V", i.voltaje)
+        assertEquals("AUTO, ISO 15765-4 (CAN 11/500)", i.protocolo)
+        assertEquals(null, i.vinParcial)
+        assertEquals("ECM-EngineContro", i.computadora)
+        assertTrue(0x0C in i.pidsSoportados)
+    }
+}

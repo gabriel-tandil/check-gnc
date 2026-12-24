@@ -1,0 +1,54 @@
+# Ayuda de Check GNC
+
+Check GNC es una app gratuita para Android pensada para autos con GNC. Con un adaptador OBD-II Bluetooth borra sola la falla del GNC (normalmente P0171, mezcla demasiado pobre) antes de que se prenda el Check Engine. Si aparece otra falla, no borra nada y avisa con la voz y una notificación.
+
+## Qué necesitás
+
+- Un celular con Android 8 o más nuevo.
+- Un adaptador **ELM327 Bluetooth clásico**, de los baratos. Suele llamarse OBDII, OBD2 o V-LINK. Los adaptadores **Bluetooth LE (BLE) o Wi-Fi no funcionan**.
+
+## Instalar
+
+1. Descargá [check-gnc.apk](https://github.com/gabriel-tandil/check-gnc/releases/latest/download/check-gnc.apk).
+2. Abrí el archivo. Android avisa que es una app de origen desconocido, porque no viene de Play Store: aceptá instalar apps desde esa fuente (el navegador o el administrador de archivos).
+3. Las versiones nuevas se instalan igual, encima de la anterior, sin perder la configuración.
+
+## La primera vez
+
+1. Enchufá el adaptador en el conector OBD del auto, debajo del volante, y poné el contacto.
+2. En los ajustes de Bluetooth del celular, emparejá el adaptador (PIN habitual: 1234 o 0000).
+3. Abrí Check GNC y aceptá los permisos que pide. Si falta alguno, aparece la tarjeta **{{permisos_titulo}}**.
+4. En **{{adaptador_titulo}}**, elegí el adaptador. Si no está en la lista, tocá **{{actualizar_lista}}**.
+5. En **{{auto_titulo}}**, elegí el Bluetooth del auto (el de la radio o el manos libres). Así la app arranca sola cada vez que el celular se conecta al auto, y se detiene cuando te bajás.
+6. Tocá **{{revisar_ahora}}**. Arriba, en la tarjeta de estado, se ve si están conectados el Bluetooth del auto y el adaptador.
+7. Cuando aparezca el código que genera el GNC, tocá **{{es_del_gnc}}**. Desde ahí se borra solo. También se puede escribir a mano en **{{conocidos_titulo}}**.
+
+## En el día a día
+
+No hace falta abrir la app. Mientras el celular está conectado al auto:
+
+- Revisa cada pocos minutos. Si solo hay códigos del GNC, los borra y verifica que el Check Engine quedó apagado.
+- Si aparece otra falla, **no borra nada**, porque el borrado se lleva todos los códigos juntos y se perdería el aviso. Avisa con la voz y una notificación. Si ya sabés qué es, en la pantalla está **{{borrar_todo_igual}}**.
+- En **{{viaje_titulo}}** están el recordatorio de luces en ruta y el aviso de motor caliente.
+
+### Autos que solo borran con el motor apagado
+
+Algunos autos no dejan borrar los códigos con el motor en marcha. La app se da cuenta sola, lo avisa y lo muestra en **{{conocidos_titulo}}** ("{{motor_parado_titulo}}"). En esos autos, cuando la app te lo pida, al llegar apagá el motor y **dejá el contacto puesto unos segundos**, hasta que la voz diga que ya podés apagarlo.
+
+## Ajustes
+
+- **{{segundo_titulo}}**: "{{mantener_activa}}" y "{{monitoreo_siempre}}".
+- **{{conocidos_titulo}}**: los códigos que se borran solos y "{{borrar_inicio_titulo}}" (activado, borra como mucho una vez por viaje).
+- **{{config_titulo}}**: idioma y unidades.
+- Algunos celulares (Xiaomi, Samsung, Huawei y otros) cierran las apps que trabajan en segundo plano. Si la app deja de arrancar sola, sacala de la optimización de batería en los ajustes del celular.
+
+## Problemas frecuentes
+
+- **"{{adaptador_no_encontrado}}"**: revisá que el adaptador esté enchufado, con el contacto puesto, y emparejado en el celular.
+- **"{{adaptador_no_contesta}}"**: desenchufá el adaptador y volvé a enchufarlo; algunos se cuelgan.
+- **"{{auto_no_responde}}"**: el adaptador anda, pero la computadora del auto no contesta. Poné el contacto.
+- Si el adaptador es BLE o Wi-Fi, no va a funcionar: hace falta uno Bluetooth clásico.
+
+## Si algo no anda
+
+En **{{historial}}**, tocá **{{compartir}}** y mandá el archivo. Trae los datos del adaptador y del auto (sin el número de serie del auto) y lo que pasó en cada revisión, para poder encontrar el problema. Podés mandarlo a quien te pasó la app o abrir un aviso en [GitHub](https://github.com/gabriel-tandil/check-gnc/issues).

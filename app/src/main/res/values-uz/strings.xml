@@ -129,6 +129,9 @@
     <string name="aviso_contacto_perdido">%1$s dvigatel oʻchirilganda ham, kalit burilganda ham oʻchirilmadi, chunki dvigatel allaqachon ishlab turgan edi. Bu mashina faqat dvigatel oʻchiq paytda oʻchirishga ruxsat beradi: yetib kelganingizda dvigatelni oʻchiring va ilova aytmaguncha kalitni bir necha soniya yoqilgan holda qoldiring.</string>
     <string name="gnc_bloqueada">%1$s Check Engine chirogʻini yoqdi. Bu metan kodi, lekin oʻchirilmadi, chunki metanga tegishli boʻlmagan yana bir kutilayotgan nosozlik bor: %2$s. Oʻchirish barcha kodlarni birga oʻchiradi va u nosozlik yoʻqolardi. Agar nimaligini bilsangiz, ilovada «Baribir hammasini oʻchirish…» bilan hammasini oʻchirishingiz mumkin.</string>
     <string name="voz_gnc_bloqueada">Metan nosozligi sababli Check Engine yondi, lekin oʻchirilmadi, chunki metanga tegishli boʻlmagan boshqa kutilayotgan nosozlik bor. Ilovada koʻring.</string>
+    <string name="ayuda">Yordam</string>
+    <string name="cerrar">Yopish</string>
+    <string name="ayuda_web">Bu yordam internetda ham bor, uni hali ilovani oʻrnatmagan odamga yuborish uchun:</string>
     <string name="idioma_auto">Avtomatik (telefon tili)</string>
     <string name="estado_sin_revisar">Hali tekshirilmagan</string>
     <string name="elegi_adaptador">Roʻyxatdan OBD adapterni tanlang</string>

@@ -155,7 +155,8 @@ flowchart TB
 | `Descripciones.kt` | La descripción de los ~56 códigos más comunes, en el idioma de la app. |
 | `Idioma.kt`, `Idiomas.kt` | El idioma de la app (el del celular o uno elegido). |
 | `Unidades.kt` | km/h ↔ mph y °C ↔ °F. Por dentro todo va en km/h y °C; solo se convierte para mostrar y decir. |
-| `Compartir.kt` | Arma un `.txt` con ajustes, historial y registro técnico para mandar por WhatsApp/mail cuando algo falla. |
+| `Compartir.kt` | Arma un `.txt` con un resumen del auto y del adaptador, ajustes, historial y registro técnico para mandar por WhatsApp/mail cuando algo falla. El resumen lo arma `Monitor.guardarInfo` en cada conexión con `SesionElm.leerInfo` (`core/InfoAuto.kt`): ATI, AT@1, ATRV, ATDP, VIN (09 02, solo los primeros 11 caracteres) y nombre de la computadora (09 0A). |
+| `Ayuda.kt` | La ayuda dentro de la app (botón "Ayuda" de la barra de arriba), sin internet: lee `assets/ayuda/<idioma>.md` y muestra ese Markdown sencillo. |
 
 **La pantalla** (Jetpack Compose) está repartida en:
 
@@ -243,6 +244,11 @@ Los textos **no** se editan en los `strings.xml` (se generan). La fuente es:
 
 `python3 i18n/generar.py app/src/main/res` arma todos los `strings.xml` y **verifica** que cada
 idioma tenga todas las claves y los mismos huecos (`%1$s`, `%1$d`). Si falta algo, falla.
+
+La **ayuda** sale de `i18n/ayuda/<idioma>.md`, plantillas donde `{{clave}}` es el texto de la
+app (así nombra los botones igual que la pantalla). `python3 i18n/generar_ayuda.py` arma las
+páginas de GitHub (`docs/ayuda/`) y la copia de la app (`app/src/main/assets/ayuda/`). Hay que
+correrlo cuando cambia una plantilla o un texto que la ayuda nombra.
 
 ## 7. Datos guardados
 

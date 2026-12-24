@@ -7,6 +7,8 @@
 Android app that connects over Bluetooth to an **ELM327** OBD-II adapter and handles the
 Check Engine light that a CNG (natural gas) conversion kit turns on.
 
+**[How to install and use it](docs/ayuda/en.md)** (also in the app, with the Help button) · [other languages](docs/ayuda/)
+
 - If the **only** fault present is the known CNG one, it clears it and the light turns off.
   Every clear is logged in the history.
 - If **any other** fault shows up, it alerts you (by voice and with a notification) and
@@ -84,6 +86,8 @@ GPL version 3 or later: see [LICENSE](LICENSE).
 
 App Android que se conecta por Bluetooth a un adaptador OBD-II **ELM327** y controla
 el Check Engine que prende el equipo de GNC.
+
+**[Cómo instalarla y usarla](docs/ayuda/es.md)** (también en la app, con el botón Ayuda) · [otros idiomas](docs/ayuda/)
 
 - Si la **única** falla presente es la conocida del GNC, la borra y apaga la luz.
   Cada borrado queda registrado en el historial.
@@ -271,6 +275,12 @@ En **Historial → Compartir** se genera un `.txt` con los ajustes, el estado, e
 y el registro técnico, y se puede mandar por WhatsApp, mail, etc. El registro técnico
 anota cada conexión: los avisos del Bluetooth del auto, los comandos enviados al ELM327
 con su respuesta y lo que tardaron, los reintentos y los errores.
+
+Arriba de todo va un resumen **Auto y adaptador**, de la última conexión: versión y descripción
+del adaptador, voltaje de la batería, protocolo, nombre de la computadora del motor, qué datos
+en vivo informa, y cuántos borrados aceptó y rechazó el auto. También el **VIN sin el número de
+serie**: solo los primeros 11 caracteres, que dicen fabricante, modelo y año; los últimos 6
+identifican a ese auto en particular y no se guardan.
 
 ### Estructura
 

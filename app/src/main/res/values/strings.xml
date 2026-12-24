@@ -129,6 +129,9 @@
     <string name="aviso_contacto_perdido">%1$s couldn\'t be cleared when the engine was turned off or when the ignition was turned on, because the engine was already running. This car only allows clearing with the engine off: when you arrive, turn the engine off and leave the ignition on for a few seconds, until the app says you can turn it off.</string>
     <string name="gnc_bloqueada">%1$s turned on the Check Engine light. It is a CNG code, but it was not cleared because there is also another pending fault that is not from the CNG system: %2$s. Clearing removes all codes together and that fault would be lost. If you already know what it is, you can clear everything from the app with “Clear everything anyway…”.</string>
     <string name="voz_gnc_bloqueada">The Check Engine light came on because of a CNG fault, but it was not cleared because there is another pending fault that is not from the CNG system. Check it in the app.</string>
+    <string name="ayuda">Help</string>
+    <string name="cerrar">Close</string>
+    <string name="ayuda_web">This help is also online, to send to someone who hasn\'t installed the app yet:</string>
     <string name="idioma_auto">Automatic (phone language)</string>
     <string name="estado_sin_revisar">Not checked yet</string>
     <string name="elegi_adaptador">Choose the OBD adapter in the list</string>

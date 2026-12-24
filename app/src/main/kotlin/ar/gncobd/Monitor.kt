@@ -285,6 +285,7 @@ object Monitor {
                 val sesion = SesionElm(registrado)
                 sesion.inicializar()
                 tecnico("Adaptador: ${sesion.version.ifEmpty { "?" }}, protocolo ${sesion.protocolo ?: "?"}")
+                guardarInfo(sesion)
                 Conexion(t, sesion, registrado).also {
                     conexion = it
                     _adaptador.value = EstadoAdaptador.CONECTADO
@@ -294,6 +295,27 @@ object Monitor {
             esperar = { Thread.sleep(ESPERA_ENTRE_INTENTOS_MS) },
             anotar = { tecnico(it) },
         )
+    }
+
+    /** Guarda los datos del auto y del adaptador para el registro. Si algo falla, no importa. */
+    private fun guardarInfo(sesion: SesionElm) {
+        try {
+            val i = sesion.leerInfo()
+            fun sn(b: Boolean) = if (b) "sí" else "no"
+            val fecha = java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.US).format(java.util.Date())
+            almacen.infoAuto = buildString {
+                appendLine("Leído el $fecha")
+                appendLine("Adaptador al reiniciarse: ${sesion.version.ifEmpty { "-" }}; ATI: ${i.version ?: "-"}; descripción: ${i.descripcion ?: "no informa"}")
+                appendLine("Voltaje: ${i.voltaje ?: "no informa"}")
+                appendLine("Protocolo: ${i.protocolo ?: "-"} (${sesion.protocolo ?: "?"})")
+                appendLine("VIN sin número de serie: ${i.vinParcial ?: "no informa"}${i.anio?.let { ", modelo $it" } ?: ""}")
+                appendLine("Computadora: ${i.computadora ?: "no informa"}")
+                val p = i.pidsSoportados
+                appendLine("Datos en vivo: velocidad ${sn(0x0D in p)}, rpm ${sn(0x0C in p)}, temperatura ${sn(0x05 in p)}")
+            }.trimEnd()
+        } catch (e: Exception) {
+            tecnico("No se pudieron leer los datos del auto: ${e.javaClass.simpleName}: ${e.message}")
+        }
     }
 
     /**
@@ -482,6 +504,7 @@ object Monitor {
                             t(R.string.borrado_apagado)
                         }
                         registrar(TipoEvento.BORRADO, d.codigos, txt)
+                        almacen.borradosAceptados += 1
                         borrarAlApagar = false
                         almacen.rechazosConMotor = 0
                         if (esperandoContacto) {
@@ -509,9 +532,13 @@ object Monitor {
                         terminar(txt, r.despuesDeBorrar, r.pendientes, emptyList())
                     }
 
-                    !soloParado && motorEnMarcha(sesion) == true -> rechazoConMotor(context, d.codigos, r.confirmados, r.pendientes)
+                    !soloParado && motorEnMarcha(sesion) == true -> {
+                        almacen.borradosRechazados += 1
+                        rechazoConMotor(context, d.codigos, r.confirmados, r.pendientes)
+                    }
 
                     else -> {
+                        almacen.borradosRechazados += 1
                         val txt = t(R.string.rechazo_borrado_motor)
                         registrar(TipoEvento.ERROR, d.codigos, txt)
                         Notificaciones.error(context, txt)
@@ -582,6 +609,10 @@ object Monitor {
         Voz.decir(context, t(R.string.voz_aviso_contacto))
         terminar(t(R.string.borrar_al_apagar, codigos.joinToString()), confirmados, pendientes, emptyList())
     }
+
+    fun infoAuto(): String? = almacen.infoAuto
+    fun borradosAceptados(): Int = almacen.borradosAceptados
+    fun borradosRechazados(): Int = almacen.borradosRechazados
 
     /** El usuario pidió olvidar lo aprendido: se vuelve a probar con el motor en marcha. */
     fun olvidarMotorParado(context: Context) {

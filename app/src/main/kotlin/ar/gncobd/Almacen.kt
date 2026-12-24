@@ -159,6 +159,19 @@ class Almacen(context: Context) {
         get() = prefs.getStringSet("gncBloqueadas", emptySet())!!.toSet()
         set(v) = prefs.edit().putStringSet("gncBloqueadas", v.toSet()).apply()
 
+    /** Resumen del auto y del adaptador de la última conexión, para el registro (ver [Compartir]). */
+    var infoAuto: String?
+        get() = prefs.getString("infoAuto", null)
+        set(v) = prefs.edit().putString("infoAuto", v).apply()
+
+    /** Borrados automáticos aceptados y rechazados por el auto, para el registro. */
+    var borradosAceptados: Int
+        get() = prefs.getInt("borradosAceptados", 0)
+        set(v) = prefs.edit().putInt("borradosAceptados", v).apply()
+    var borradosRechazados: Int
+        get() = prefs.getInt("borradosRechazados", 0)
+        set(v) = prefs.edit().putInt("borradosRechazados", v).apply()
+
     var postergados: Set<String>
         get() = prefs.getStringSet("postergados", emptySet())!!.toSet()
         set(v) = prefs.edit().putStringSet("postergados", v.toSet()).apply()
