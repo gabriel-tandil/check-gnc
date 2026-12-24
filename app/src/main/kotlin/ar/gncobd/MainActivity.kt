@@ -179,9 +179,7 @@ private fun Pantalla() {
 
             item { TarjetaConocidos(ajustes) }
 
-            item { TarjetaIdioma() }
-
-            item { TarjetaUnidades(ajustes) }
+            item { TarjetaConfiguracion(ajustes) }
 
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -817,14 +815,17 @@ private fun TarjetaConocidos(ajustes: Ajustes) {
 }
 
 /** Idioma de la app: automático (el del celular) o uno elegido. */
+/** Idioma y unidades, juntos en una tarjeta. */
 @Composable
-private fun TarjetaIdioma() {
+private fun TarjetaConfiguracion(ajustes: Ajustes) {
     val ctx = LocalContext.current
     val elegido = remember { Idioma.elegido(ctx) }
     var abierta by rememberSaveable { mutableStateOf(false) }
     val automatico = stringResource(R.string.idioma_auto)
-    val resumen = elegido?.let { Idioma.DISPONIBLES[it] } ?: automatico
-    TarjetaPlegable(stringResource(R.string.idioma_titulo), resumen, abierta, { abierta = !abierta }) {
+    val idioma = elegido?.let { Idioma.DISPONIBLES[it] } ?: automatico
+    val resumen = listOf(idioma, Unidades.nombreVelocidad(ctx, ajustes), Unidades.nombreTemperatura(ctx, ajustes)).joinToString(" · ")
+    TarjetaPlegable(stringResource(R.string.config_titulo), resumen, abierta, { abierta = !abierta }) {
+        Text(stringResource(R.string.idioma_titulo), style = MaterialTheme.typography.titleSmall)
         val opciones = listOf<Pair<String?, String>>(null to automatico) + Idioma.DISPONIBLES.toList()
         for ((etiqueta, nombre) in opciones) {
             Row(
@@ -835,16 +836,7 @@ private fun TarjetaIdioma() {
                 Text(nombre)
             }
         }
-    }
-}
-
-/** Unidades de velocidad y temperatura: automáticas (según el país) o elegidas. */
-@Composable
-private fun TarjetaUnidades(ajustes: Ajustes) {
-    val ctx = LocalContext.current
-    var abierta by rememberSaveable { mutableStateOf(false) }
-    val resumen = Unidades.nombreVelocidad(ctx, ajustes) + " · " + Unidades.nombreTemperatura(ctx, ajustes)
-    TarjetaPlegable(stringResource(R.string.unidades_titulo), resumen, abierta, { abierta = !abierta }) {
+        HorizontalDivider()
         Text(stringResource(R.string.unidad_velocidad), style = MaterialTheme.typography.titleSmall)
         OpcionesUnidad(
             ajustes.unidadVelocidad,

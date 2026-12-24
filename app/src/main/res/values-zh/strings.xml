@@ -81,12 +81,12 @@
     <string name="quitar">移除</string>
     <string name="codigo_ejemplo">故障码，例如 P0171</string>
     <string name="agregar">添加</string>
+    <string name="config_titulo">设置</string>
     <string name="idioma_titulo">语言</string>
     <string name="u_kmh">公里/小时</string>
     <string name="u_mph">英里/小时</string>
     <string name="u_c">°C</string>
     <string name="u_f">°F</string>
-    <string name="unidades_titulo">单位</string>
     <string name="unidad_velocidad">速度</string>
     <string name="unidad_temperatura">温度</string>
     <string name="unidad_auto">自动（按国家）</string>

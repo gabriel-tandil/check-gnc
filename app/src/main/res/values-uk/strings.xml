@@ -81,12 +81,12 @@
     <string name="quitar">Прибрати</string>
     <string name="codigo_ejemplo">Код, напр. P0171</string>
     <string name="agregar">Додати</string>
+    <string name="config_titulo">Налаштування</string>
     <string name="idioma_titulo">Мова</string>
     <string name="u_kmh">км/год</string>
     <string name="u_mph">миль/год</string>
     <string name="u_c">°C</string>
     <string name="u_f">°F</string>
-    <string name="unidades_titulo">Одиниці</string>
     <string name="unidad_velocidad">Швидкість</string>
     <string name="unidad_temperatura">Температура</string>
     <string name="unidad_auto">Автоматично (за країною)</string>

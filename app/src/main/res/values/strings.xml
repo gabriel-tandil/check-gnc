@@ -81,12 +81,12 @@
     <string name="quitar">Remove</string>
     <string name="codigo_ejemplo">Code, e.g. P0171</string>
     <string name="agregar">Add</string>
+    <string name="config_titulo">Settings</string>
     <string name="idioma_titulo">Language</string>
     <string name="u_kmh">km/h</string>
     <string name="u_mph">mph</string>
     <string name="u_c">°C</string>
     <string name="u_f">°F</string>
-    <string name="unidades_titulo">Units</string>
     <string name="unidad_velocidad">Speed</string>
     <string name="unidad_temperatura">Temperature</string>
     <string name="unidad_auto">Automatic (by country)</string>

@@ -81,12 +81,12 @@
     <string name="quitar">حذف</string>
     <string name="codigo_ejemplo">کد، مثلاً P0171</string>
     <string name="agregar">افزودن</string>
+    <string name="config_titulo">تنظیمات</string>
     <string name="idioma_titulo">زبان</string>
     <string name="u_kmh">کیلومتر بر ساعت</string>
     <string name="u_mph">مایل بر ساعت</string>
     <string name="u_c">°C</string>
     <string name="u_f">°F</string>
-    <string name="unidades_titulo">واحدها</string>
     <string name="unidad_velocidad">سرعت</string>
     <string name="unidad_temperatura">دما</string>
     <string name="unidad_auto">خودکار (بر اساس کشور)</string>

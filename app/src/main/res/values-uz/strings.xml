@@ -81,12 +81,12 @@
     <string name="quitar">Olib tashlash</string>
     <string name="codigo_ejemplo">Kod, masalan P0171</string>
     <string name="agregar">Qoʻshish</string>
+    <string name="config_titulo">Sozlamalar</string>
     <string name="idioma_titulo">Til</string>
     <string name="u_kmh">km/soat</string>
     <string name="u_mph">mil/soat</string>
     <string name="u_c">°C</string>
     <string name="u_f">°F</string>
-    <string name="unidades_titulo">Oʻlchov birliklari</string>
     <string name="unidad_velocidad">Tezlik</string>
     <string name="unidad_temperatura">Harorat</string>
     <string name="unidad_auto">Avtomatik (mamlakatga qarab)</string>

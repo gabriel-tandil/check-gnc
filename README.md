@@ -55,7 +55,7 @@ many ELM327 adapters keep drawing power with the car off.
 ### Languages and units
 
 The app uses the phone's language if it has it (English otherwise), and it can be changed in
-the **Language** card. Languages: Spanish, English, Portuguese, Italian, Russian, Ukrainian,
+the **Settings** card. Languages: Spanish, English, Portuguese, Italian, Russian, Ukrainian,
 Persian, Arabic, Urdu, Hindi, Bengali, Thai, Chinese, Uzbek and Armenian, the languages of the
 countries with the most CNG cars. Each uses the local name for CNG (GNV, metano, ГБО, NGV…).
 **Help wanted: translation review.** Apart from Spanish and English, the translations have
@@ -64,7 +64,7 @@ these languages, please check `i18n/idiomas/<language>.py` and open an issue or 
 request with corrections (after editing, run `python3 i18n/generar.py app/src/main/res`).
 
 Speed and temperature follow the phone's country (mph and °F where they are used), and can
-be chosen by hand in the **Units** card.
+be chosen by hand in the **Settings** card.
 
 ### Build
 
@@ -214,7 +214,7 @@ esté en silencio o en No molestar.
 ### Idiomas
 
 La app elige sola el idioma del celular, si lo tiene (si no, usa inglés), y se puede
-cambiar en la tarjeta **Idioma**. Los avisos hablados usan ese mismo idioma, si el motor
+cambiar en la tarjeta **Configuración**. Los avisos hablados usan ese mismo idioma, si el motor
 de texto a voz del celular lo tiene instalado.
 
 Idiomas: español, inglés, portugués, italiano, ruso, ucraniano, persa, árabe, urdu, hindi,
@@ -238,7 +238,7 @@ idiomas de la app. Para sumar un idioma, copiá uno de esos archivos con el nomb
 La velocidad y la temperatura se muestran y se dicen en las unidades del país donde está el
 celular (el de la red celular o el de la SIM; si no hay, el del idioma del celular):
 mph en Estados Unidos, el Reino Unido y algunos países más, y °F en Estados Unidos y unos
-pocos países. En la tarjeta **Unidades** se pueden elegir a mano (km/h o mph, °C o °F).
+pocos países. En la tarjeta **Configuración** se pueden elegir a mano (km/h o mph, °C o °F).
 Por dentro la app trabaja siempre en km/h y °C, que es lo que da el auto.
 
 ### Compartir el registro

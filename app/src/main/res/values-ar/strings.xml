@@ -81,12 +81,12 @@
     <string name="quitar">إزالة</string>
     <string name="codigo_ejemplo">الكود، مثل P0171</string>
     <string name="agregar">إضافة</string>
+    <string name="config_titulo">الإعدادات</string>
     <string name="idioma_titulo">اللغة</string>
     <string name="u_kmh">كم/س</string>
     <string name="u_mph">ميل/س</string>
     <string name="u_c">°م</string>
     <string name="u_f">°ف</string>
-    <string name="unidades_titulo">الوحدات</string>
     <string name="unidad_velocidad">السرعة</string>
     <string name="unidad_temperatura">الحرارة</string>
     <string name="unidad_auto">تلقائي (حسب البلد)</string>
