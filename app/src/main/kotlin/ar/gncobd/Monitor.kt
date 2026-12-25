@@ -113,6 +113,7 @@ object Monitor {
         if (!inicioDeViaje) tecnico("Viaje nuevo ($motivo)")
         inicioDeViaje = true
         avisoEsperaDado = false
+        avisadoSiguePorAdaptador = false
     }
 
     /**
@@ -146,7 +147,7 @@ object Monitor {
     @Volatile
     private var ultimoContacto = 0L
 
-    /** Ya se anotó en el historial que se sigue por el adaptador, en este corte del Bluetooth del auto. */
+    /** Ya se anotó en el historial, en este viaje, que se sigue por el adaptador. */
     @Volatile
     private var avisadoSiguePorAdaptador = false
 
@@ -165,10 +166,40 @@ object Monitor {
         return System.currentTimeMillis() - motorVistoEnMarcha < margen
     }
 
+    /** Llegó un aviso de desconexión del Bluetooth del auto que todavía no se tomó en cuenta. */
+    @Volatile
+    var cortePendiente = false
+
+    /** Cuenta los avisos de desconexión, para saber si el que se espera sigue siendo el último. */
+    @Volatile
+    var cortesAuto = 0
+
+    /**
+     * El Bluetooth del auto lleva unos segundos desconectado. Si el motor andaba hace poco no es el
+     * fin del viaje ([Ajustes.siguePorAdaptador]); si no, se corta la revisión como siempre.
+     */
+    fun autoDesconectado(context: Context) {
+        cortePendiente = false
+        val seguir = motorAndabaHacePoco()
+        if (seguir) empezarBusqueda()
+        cambiarAjustes { it.copy(autoConectado = false, siguePorAdaptador = seguir) }
+        if (seguir) {
+            // Revisa enseguida: si en realidad se apagó el contacto, el auto no contesta y se
+            // termina el viaje como siempre; si el celular se alejó, se sigue buscando el adaptador.
+            try {
+                ServicioMonitor.enviar(context, ServicioMonitor.ACCION_REVISAR_AHORA, "se cortó el Bluetooth del auto")
+            } catch (e: Exception) {
+                registrarInfo("Android no dejó seguir revisando sin el Bluetooth del auto: ${e.message}")
+            }
+        } else {
+            // Corta la revisión; el servicio sigue si está en "Arrancar sola al prender el celular".
+            ServicioMonitor.ajustesCambiados(context)
+        }
+    }
+
     /** Empieza a seguir el viaje por el adaptador, sin el Bluetooth del auto ([Ajustes.siguePorAdaptador]). */
     fun empezarBusqueda() {
         ultimoContacto = maxOf(ultimoContacto, System.currentTimeMillis())
-        avisadoSiguePorAdaptador = false
         tecnico("El motor andaba: no es el fin del viaje, se sigue directo con el adaptador")
     }
 

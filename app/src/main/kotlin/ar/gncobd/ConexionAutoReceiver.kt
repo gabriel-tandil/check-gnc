@@ -33,34 +33,33 @@ class ConexionAutoReceiver : BroadcastReceiver() {
         // Una conexión siempre dispara la revisión, aunque figure conectado de antes: si se perdió
         // el aviso de desconexión del viaje anterior, ignorarla dejaría todo este viaje sin revisar.
         if (!conectado && repetido.isNotEmpty()) return
-        // Se seguía por el adaptador después de un corte con el motor en marcha: es el mismo viaje.
-        val mismoViaje = conectado && ajustes.siguePorAdaptador
-        if (conectado) {
-            Monitor.detenidoHastaConexion = false
-            if (mismoViaje) Monitor.tecnico("Volvió el Bluetooth del auto: sigue el mismo viaje")
-            else Monitor.nuevoViaje("conexión con el auto")
+        // Muchas radios se desconectan y reconectan en menos de un segundo, sobre todo al dar
+        // arranque (baja la tensión). Un corte cuenta recién si dura unos segundos (ver
+        // ServicioMonitor.ACCION_AUTO_DESCONECTADO): si vuelve antes, no pasó nada.
+        if (conectado && Monitor.cortePendiente) {
+            Monitor.cortePendiente = false
+            Monitor.tecnico("Volvió enseguida: no cuenta como corte")
+            return
         }
-        // Un corte con el motor andando no es el fin del viaje (ver Ajustes.siguePorAdaptador).
-        val seguir = !conectado && Monitor.motorAndabaHacePoco()
-        if (seguir) Monitor.empezarBusqueda()
-        Monitor.cambiarAjustes { it.copy(autoConectado = conectado, siguePorAdaptador = seguir) }
-        if (conectado) {
+        if (!conectado) {
+            Monitor.cortePendiente = true
+            Monitor.cortesAuto++
             try {
-                ServicioMonitor.enviar(context, ServicioMonitor.ACCION_AUTO_CONECTADO)
+                ServicioMonitor.enviar(context, ServicioMonitor.ACCION_AUTO_DESCONECTADO)
             } catch (e: Exception) {
-                Monitor.registrarInfo("Android no dejó arrancar el monitoreo al conectar con el auto: ${e.message}")
+                Monitor.autoDesconectado(context)
             }
-        } else if (seguir) {
-            // Revisa enseguida: si en realidad se apagó el contacto, el auto no contesta y se
-            // termina el viaje como siempre; si el celular se alejó, se sigue buscando el adaptador.
-            try {
-                ServicioMonitor.enviar(context, ServicioMonitor.ACCION_REVISAR_AHORA, "se cortó el Bluetooth del auto")
-            } catch (e: Exception) {
-                Monitor.registrarInfo("Android no dejó seguir revisando sin el Bluetooth del auto: ${e.message}")
-            }
-        } else {
-            // Corta la revisión; el servicio sigue si está en "Arrancar sola al prender el celular".
-            ServicioMonitor.ajustesCambiados(context)
+            return
+        }
+        // Se seguía por el adaptador después de un corte con el motor en marcha: es el mismo viaje.
+        Monitor.detenidoHastaConexion = false
+        if (ajustes.siguePorAdaptador) Monitor.tecnico("Volvió el Bluetooth del auto: sigue el mismo viaje")
+        else Monitor.nuevoViaje("conexión con el auto")
+        Monitor.cambiarAjustes { it.copy(autoConectado = true, siguePorAdaptador = false) }
+        try {
+            ServicioMonitor.enviar(context, ServicioMonitor.ACCION_AUTO_CONECTADO)
+        } catch (e: Exception) {
+            Monitor.registrarInfo("Android no dejó arrancar el monitoreo al conectar con el auto: ${e.message}")
         }
     }
 }

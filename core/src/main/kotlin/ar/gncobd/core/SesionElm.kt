@@ -84,20 +84,35 @@ class SesionElm(
         for (c in listOf("ATE0", "ATL0", "ATS1", "ATH0", "ATAT1")) {
             transporte.enviar(c)
         }
-        // Con el protocolo de la conexión anterior el adaptador prueba ese primero en vez de
-        // recorrerlos todos (puede tardar 15 s o más); la "A" hace que, si no anda, siga
-        // buscando solo. Un clon que no entiende "ATSPAh" contesta "?": búsqueda normal.
-        val elegido = protocoloConocido?.takeIf { it in 1..0xC }
-            ?.let { transporte.enviar("ATSPA%X".format(it)) }
-        if (elegido == null || elegido.contains('?')) transporte.enviar("ATSP0")
-        // La primera consulta dispara la búsqueda automática del protocolo ("SEARCHING...").
-        val r = transporte.enviar("0100", 15_000)
+        // Con el protocolo de la conexión anterior no hace falta recorrerlos todos (puede tardar
+        // 15 s o más). Se fija ese ("ATSPh"); si el auto no contesta así, búsqueda normal.
+        // No "ATSPAh" (probar primero h y seguir buscando): un clon v2.1 lo tomó como el
+        // protocolo A y quedó en un estado raro (ATDPN "A", respuestas con relleno, VIN ilegible).
+        val r = protocoloConocido?.takeIf { it in 1..0xC }?.let { conProtocolo(it) }
+            ?: run {
+                transporte.enviar("ATSP0")
+                // La primera consulta dispara la búsqueda automática del protocolo ("SEARCHING...").
+                transporte.enviar("0100", 15_000)
+            }
         RespuestaObd.verificarError(r)
         respuesta0100 = r
         if (!RespuestaObd.esPositiva(r, 0x41)) {
             throw ObdException("La computadora del auto no responde (¿contacto apagado?)")
         }
         protocolo = leerProtocolo()
+    }
+
+    /** La respuesta a 0100 con el protocolo [p] fijo, o null si así no contesta. */
+    private fun conProtocolo(p: Int): String? {
+        if (transporte.enviar("ATSP%X".format(p)).contains('?')) return null
+        val r = transporte.enviar("0100", 5_000)
+        val anda = try {
+            RespuestaObd.verificarError(r)
+            RespuestaObd.esPositiva(r, 0x41)
+        } catch (e: ObdException) {
+            false
+        }
+        return r.takeIf { anda }
     }
 
     private fun leerProtocolo(): Int? {
@@ -153,12 +168,20 @@ class SesionElm(
     fun leerTemperatura(): Int? = leerPid(0x05)?.firstOrNull()?.let { it - 40 }
 
     /** Códigos confirmados (modo 03): son los que prenden la luz de Check Engine. */
-    fun leerConfirmados(): List<String> =
-        RespuestaObd.codigos(transporte.enviar("03", 10_000), 0x43, esCan)
+    fun leerConfirmados(): List<String> = RespuestaObd.codigos(pedirCodigos("03"), 0x43, esCan)
 
     /** Códigos pendientes (modo 07): detectados una vez, todavía no confirmados. */
-    fun leerPendientes(): List<String> =
-        RespuestaObd.codigos(transporte.enviar("07", 10_000), 0x47, esCan)
+    fun leerPendientes(): List<String> = RespuestaObd.codigos(pedirCodigos("07"), 0x47, esCan)
+
+    /**
+     * Con CAN, sin códigos el auto contesta "43 00"; un "NO DATA" suelto es que no llegó la
+     * respuesta (pasa de vez en cuando): se pregunta otra vez. Si sigue, se toma como sin códigos
+     * (hay computadoras viejas que contestan así).
+     */
+    private fun pedirCodigos(modo: String): String {
+        val r = transporte.enviar(modo, 10_000)
+        return if (r.contains("NO DATA", ignoreCase = true)) transporte.enviar(modo, 10_000) else r
+    }
 
     /**
      * Borra TODOS los códigos y apaga el Check Engine (modo 04). OBD-II no permite

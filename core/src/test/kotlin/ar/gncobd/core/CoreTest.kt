@@ -160,13 +160,30 @@ class SesionElmTest {
     fun usaElProtocoloConocido() {
         val falso = elm()
         SesionElm(falso) {}.inicializar(protocoloConocido = 6)
-        assertTrue("ATSPA6" in falso.enviados)
+        assertTrue("ATSP6" in falso.enviados)
         assertTrue("ATSP0" !in falso.enviados)
     }
 
     @Test
+    fun protocoloConocidoQueNoAnda() {
+        val falso = elm("0100" to listOf("NO DATA\r\r", "SEARCHING...\r41 00 BE 3F A8 13 \r\r"))
+        val s = SesionElm(falso) {}
+        s.inicializar(protocoloConocido = 3)
+        assertEquals(listOf("ATSP3", "0100", "ATSP0", "0100"), falso.enviados.filter { it.startsWith("ATSP") || it == "0100" })
+        assertEquals(6, s.protocolo)
+    }
+
+    @Test
+    fun noDataSueltoSeVuelveAPreguntar() {
+        val falso = elm("07" to listOf("NO DATA\r\r", "47 01 01 71 \r\r"))
+        val s = SesionElm(falso) {}
+        s.inicializar()
+        assertEquals(listOf("P0171"), s.leerPendientes())
+    }
+
+    @Test
     fun protocoloConocidoQueElClonNoEntiende() {
-        val falso = elm("ATSPA6" to listOf("?\r\r"))
+        val falso = elm("ATSP6" to listOf("?\r\r"))
         SesionElm(falso) {}.inicializar(protocoloConocido = 6)
         assertTrue("ATSP0" in falso.enviados)
     }

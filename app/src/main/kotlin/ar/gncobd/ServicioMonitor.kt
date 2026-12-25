@@ -92,6 +92,18 @@ class ServicioMonitor : Service() {
                 Monitor.revisar(this, intent.getStringExtra(EXTRA_MOTIVO) ?: "pedida desde la app")
             }
 
+            ACCION_AUTO_DESCONECTADO -> {
+                val corte = Monitor.cortesAuto
+                alcance.launch {
+                    delay(ESPERA_CORTE_MS)
+                    // Si volvió a conectarse, o llegó otro corte (que tiene su propia espera), nada.
+                    if (Monitor.cortePendiente && Monitor.cortesAuto == corte) {
+                        Monitor.tecnico("Sigue desconectado después de ${ESPERA_CORTE_MS / 1000} s")
+                        launch(Dispatchers.Main) { Monitor.autoDesconectado(this@ServicioMonitor) }
+                    }
+                }
+            }
+
             ACCION_BORRAR_TODO -> tarea { Monitor.revisar(this, "pedida desde la app", borrarTodo = true) }
 
             ACCION_AUTO_CONECTADO -> when {
@@ -259,6 +271,10 @@ class ServicioMonitor : Service() {
         const val ACCION_REVISAR_AHORA = "ar.gncobd.REVISAR_AHORA"
         const val ACCION_BORRAR_TODO = "ar.gncobd.BORRAR_TODO"
         const val ACCION_AUTO_CONECTADO = "ar.gncobd.AUTO_CONECTADO"
+        const val ACCION_AUTO_DESCONECTADO = "ar.gncobd.AUTO_DESCONECTADO"
+
+        /** Un corte del Bluetooth del auto cuenta si dura esto (las radios suelen ir y volver al dar arranque). */
+        private const val ESPERA_CORTE_MS = 8_000L
         const val EXTRA_MOTIVO = "motivo"
 
         private const val REINTENTOS_RAPIDOS = 3
