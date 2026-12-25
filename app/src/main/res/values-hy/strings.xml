@@ -132,6 +132,8 @@
     <string name="ayuda">Օգնություն</string>
     <string name="cerrar">Փակել</string>
     <string name="ayuda_web">Այս օգնությունը կա նաև համացանցում՝ այն ուղարկելու համար մեկին, ով դեռ չի տեղադրել հավելվածը։</string>
+    <string name="con_sigue_obd">կտրվեց, շարունակում է OBD-ով</string>
+    <string name="sigue_por_adaptador">Մեքենայի Bluetooth-ը կտրվեց շարժիչը աշխատելիս (օրինակ՝ հեռախոսով հեռացաք, կամ ռադիոն միացավ այլ հեռախոսի)։ Հավելվածը շարունակում է ստուգել անմիջապես OBD ադապտերով։</string>
     <string name="idioma_auto">Ավտոմատ (հեռախոսի լեզուն)</string>
     <string name="estado_sin_revisar">Դեռ չի ստուգվել</string>
     <string name="elegi_adaptador">Ընտրեք OBD ադապտերը ցուցակից</string>

@@ -49,13 +49,20 @@ data class Ajustes(
      * [Monitor]): los códigos del GNC se borran solo con el motor parado.
      */
     val borrarConMotorParado: Boolean = false,
+    /**
+     * El Bluetooth del auto se cortó con el motor en marcha (el celular se alejó con el auto
+     * prendido, o la radio se conectó a otro celular): no es el fin del viaje, y el equipo de
+     * audio puede no volver a conectarse solo. Se sigue directamente con el adaptador hasta que
+     * el auto deje de contestar o pase un rato sin encontrarlo (ver [Monitor]). No se guarda.
+     */
+    val siguePorAdaptador: Boolean = false,
 ) {
     /**
      * El servicio tiene que estar revisando. Con el Bluetooth del auto elegido, solo mientras
      * está conectado: si no está, el auto no está cerca y probar solo daría errores. Sin el
      * Bluetooth del auto elegido, cuando está el monitoreo fijo.
      */
-    val debeMonitorear: Boolean get() = if (direccionAuto != null) autoConectado else monitoreoActivo
+    val debeMonitorear: Boolean get() = if (direccionAuto != null) autoConectado || siguePorAdaptador else monitoreoActivo
 
     /** El servicio tiene que estar corriendo, revise o no. */
     val servicioNecesario: Boolean get() = mantenerActiva || debeMonitorear
@@ -160,6 +167,12 @@ class Almacen(context: Context) {
         set(v) = prefs.edit().putStringSet("gncBloqueadas", v.toSet()).apply()
 
     /** Resumen del auto y del adaptador de la última conexión, para el registro (ver [Compartir]). */
+    /** El protocolo con el que contestó el auto la última vez, por adaptador ("ATDPN", ver SesionElm). */
+    fun protocolo(adaptador: String): Int? = prefs.getInt("protocolo_$adaptador", 0).takeIf { it > 0 }
+
+    fun guardarProtocolo(adaptador: String, protocolo: Int) =
+        prefs.edit().putInt("protocolo_$adaptador", protocolo).apply()
+
     var infoAuto: String?
         get() = prefs.getString("infoAuto", null)
         set(v) = prefs.edit().putString("infoAuto", v).apply()

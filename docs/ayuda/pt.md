@@ -48,6 +48,7 @@ Alguns carros não deixam apagar os códigos com o motor ligado. O app percebe s
 - **"O adaptador não foi encontrado (carro desligado ou longe?)"**: confira se o adaptador está conectado, com a ignição ligada, e pareado com o celular.
 - **"O adaptador não responde: conecta por Bluetooth, mas não responde"**: desconecte o adaptador e conecte de novo; alguns travam.
 - **"O carro não responde (ignição desligada?)"**: o adaptador funciona, mas o computador do carro não responde. Ligue a ignição.
+- **"caiu, segue pelo OBD"**: o Bluetooth do carro caiu com o motor ligado (você se afastou com o celular, ou o rádio se conectou a outro celular). Muitos rádios só se reconectam na próxima partida; enquanto isso o app segue a viagem direto pelo adaptador, e para quando você desliga o carro.
 - Se o adaptador for BLE ou Wi-Fi, não vai funcionar: é preciso um Bluetooth clássico.
 
 ## Se algo não funcionar

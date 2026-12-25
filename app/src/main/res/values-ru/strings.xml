@@ -132,6 +132,8 @@
     <string name="ayuda">Справка</string>
     <string name="cerrar">Закрыть</string>
     <string name="ayuda_web">Эта справка есть и в интернете — её можно отправить тому, кто ещё не установил приложение:</string>
+    <string name="con_sigue_obd">обрыв, работаю через OBD</string>
+    <string name="sigue_por_adaptador">Bluetooth машины отключился при работающем двигателе (например, вы отошли с телефоном или магнитола подключилась к другому телефону). Приложение продолжает проверку напрямую через адаптер OBD.</string>
     <string name="idioma_auto">Автоматически (язык телефона)</string>
     <string name="estado_sin_revisar">Ещё не проверялось</string>
     <string name="elegi_adaptador">Выберите адаптер OBD в списке</string>

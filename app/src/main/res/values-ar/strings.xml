@@ -132,6 +132,8 @@
     <string name="ayuda">مساعدة</string>
     <string name="cerrar">إغلاق</string>
     <string name="ayuda_web">هذه المساعدة متاحة أيضًا على الإنترنت، لإرسالها إلى من لم يثبّت التطبيق بعد:</string>
+    <string name="con_sigue_obd">انقطع، يستمر عبر OBD</string>
+    <string name="sigue_por_adaptador">انقطع بلوتوث السيارة والمحرك يعمل (مثلًا ابتعدت بالهاتف، أو اتصل الراديو بهاتف آخر). يواصل التطبيق الفحص مباشرةً عبر محوّل OBD.</string>
     <string name="idioma_auto">تلقائي (لغة الهاتف)</string>
     <string name="estado_sin_revisar">لم يُفحص بعد</string>
     <string name="elegi_adaptador">اختر محوّل OBD من القائمة</string>

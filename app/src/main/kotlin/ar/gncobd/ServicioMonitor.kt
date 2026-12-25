@@ -180,7 +180,8 @@ class ServicioMonitor : Service() {
 
     private fun iniciarCiclo() {
         if (ciclo?.isActive == true) return
-        Monitor.nuevoViaje("inicio del monitoreo")
+        // Al retomar por el adaptador ("Revisar ahora" con el motor en marcha) sigue el mismo viaje.
+        if (!Monitor.ajustes.value.siguePorAdaptador) Monitor.nuevoViaje("inicio del monitoreo")
         ciclo = alcance.launch {
             var reintentos = 0
             var motivo = "inicio del monitoreo"
@@ -194,14 +195,21 @@ class ServicioMonitor : Service() {
                 // Al subir al auto puede que el motor o el adaptador tarden: reintenta pronto unas veces.
                 // Solo al conectarse al auto: con el monitoreo fijo, no contestar es lo normal.
                 val alSubir = Monitor.ajustes.value.direccionAuto != null
-                val espera = if (!contesto && alSubir && reintentos < REINTENTOS_RAPIDOS) {
+                val espera = if (!contesto && Monitor.ajustes.value.siguePorAdaptador) {
+                    // Sin el Bluetooth del auto: se busca el adaptador seguido hasta encontrarlo.
+                    ESPERA_REINTENTO_MS
+                } else if (!contesto && alSubir && reintentos < REINTENTOS_RAPIDOS) {
                     reintentos++
                     ESPERA_REINTENTO_MS
                 } else {
                     if (contesto) reintentos = 0
                     Monitor.ajustes.value.intervaloMin * 60_000L
                 }
-                motivo = if (espera == ESPERA_REINTENTO_MS) "reintento $reintentos de $REINTENTOS_RAPIDOS" else "periódica"
+                motivo = when {
+                    !contesto && Monitor.ajustes.value.siguePorAdaptador -> "buscando el adaptador"
+                    espera == ESPERA_REINTENTO_MS -> "reintento $reintentos de $REINTENTOS_RAPIDOS"
+                    else -> "periódica"
+                }
                 Monitor.tecnico("Próxima revisión en ${espera / 1000} s")
                 delay(espera)
                 if (!Monitor.ajustes.value.debeMonitorear) break

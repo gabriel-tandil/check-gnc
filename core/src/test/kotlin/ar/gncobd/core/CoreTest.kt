@@ -157,6 +157,21 @@ class SesionElmTest {
     }
 
     @Test
+    fun usaElProtocoloConocido() {
+        val falso = elm()
+        SesionElm(falso) {}.inicializar(protocoloConocido = 6)
+        assertTrue("ATSPA6" in falso.enviados)
+        assertTrue("ATSP0" !in falso.enviados)
+    }
+
+    @Test
+    fun protocoloConocidoQueElClonNoEntiende() {
+        val falso = elm("ATSPA6" to listOf("?\r\r"))
+        SesionElm(falso) {}.inicializar(protocoloConocido = 6)
+        assertTrue("ATSP0" in falso.enviados)
+    }
+
+    @Test
     fun contactoApagado() {
         val falso = elm("0100" to listOf("SEARCHING...\rUNABLE TO CONNECT\r\r"))
         assertFailsWith<ObdException> { SesionElm(falso) {}.inicializar() }

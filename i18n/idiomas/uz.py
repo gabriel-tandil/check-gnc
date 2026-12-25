@@ -132,6 +132,8 @@ TEXTOS = {
     "ayuda": "Yordam",
     "cerrar": "Yopish",
     "ayuda_web": "Bu yordam internetda ham bor, uni hali ilovani oʻrnatmagan odamga yuborish uchun:",
+    "con_sigue_obd": "uzildi, OBD orqali",
+    "sigue_por_adaptador": "Dvigatel ishlab turganda mashina Bluetooth'i uzildi (masalan, telefon bilan uzoqlashdingiz yoki magnitola boshqa telefonga ulandi). Ilova tekshiruvni bevosita OBD adapter orqali davom ettiradi.",
     "idioma_auto": "Avtomatik (telefon tili)",
     "estado_sin_revisar": "Hali tekshirilmagan",
     "elegi_adaptador": "Roʻyxatdan OBD adapterni tanlang",

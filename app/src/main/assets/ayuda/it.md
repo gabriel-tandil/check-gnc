@@ -47,6 +47,7 @@ Alcune auto non permettono di cancellare i codici a motore acceso. L'app se ne a
 - **"Adattatore non trovato (auto spenta o lontana?)"**: controlla che l'adattatore sia collegato, con il quadro acceso, e associato al telefono.
 - **"L'adattatore non risponde: si collega via Bluetooth ma non risponde"**: scollega l'adattatore e ricollegalo; alcuni si bloccano.
 - **"L'auto non risponde (quadro spento?)"**: l'adattatore funziona, ma la centralina dell'auto non risponde. Accendi il quadro.
+- **"caduto, continua via OBD"**: il Bluetooth dell'auto si è scollegato con il motore acceso (ti sei allontanato con il telefono, o l'autoradio si è collegata a un altro telefono). Molte autoradio non si ricollegano da sole fino alla prossima accensione; nel frattempo l'app continua il viaggio direttamente tramite l'adattatore, e smette quando spegni l'auto.
 - Se l'adattatore è BLE o Wi-Fi, non funzionerà: serve uno Bluetooth classico.
 
 ## Se qualcosa non va

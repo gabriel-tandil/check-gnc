@@ -132,6 +132,8 @@
     <string name="ayuda">Yordam</string>
     <string name="cerrar">Yopish</string>
     <string name="ayuda_web">Bu yordam internetda ham bor, uni hali ilovani oʻrnatmagan odamga yuborish uchun:</string>
+    <string name="con_sigue_obd">uzildi, OBD orqali</string>
+    <string name="sigue_por_adaptador">Dvigatel ishlab turganda mashina Bluetooth\'i uzildi (masalan, telefon bilan uzoqlashdingiz yoki magnitola boshqa telefonga ulandi). Ilova tekshiruvni bevosita OBD adapter orqali davom ettiradi.</string>
     <string name="idioma_auto">Avtomatik (telefon tili)</string>
     <string name="estado_sin_revisar">Hali tekshirilmagan</string>
     <string name="elegi_adaptador">Roʻyxatdan OBD adapterni tanlang</string>

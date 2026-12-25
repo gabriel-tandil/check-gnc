@@ -132,6 +132,8 @@
     <string name="ayuda">Aiuto</string>
     <string name="cerrar">Chiudi</string>
     <string name="ayuda_web">Questa guida è anche online, da inviare a chi non ha ancora installato l\'app:</string>
+    <string name="con_sigue_obd">caduto, continua via OBD</string>
+    <string name="sigue_por_adaptador">Il Bluetooth dell\'auto si è scollegato con il motore acceso (per esempio, ti sei allontanato con il telefono, o l\'autoradio si è collegata a un altro telefono). L\'app continua a controllare direttamente tramite l\'adattatore OBD.</string>
     <string name="idioma_auto">Automatica (lingua del telefono)</string>
     <string name="estado_sin_revisar">Non ancora controllato</string>
     <string name="elegi_adaptador">Scegli l\'adattatore OBD nell\'elenco</string>

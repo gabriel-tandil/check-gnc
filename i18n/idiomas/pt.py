@@ -132,6 +132,8 @@ TEXTOS = {
     "ayuda": "Ajuda",
     "cerrar": "Fechar",
     "ayuda_web": "Esta ajuda também está na internet, para enviar a alguém que ainda não instalou o app:",
+    "con_sigue_obd": "caiu, segue pelo OBD",
+    "sigue_por_adaptador": "O Bluetooth do carro caiu com o motor ligado (por exemplo, você se afastou com o celular, ou o rádio se conectou a outro celular). O app continua verificando direto pelo adaptador OBD.",
     "idioma_auto": "Automático (idioma do celular)",
     "estado_sin_revisar": "Ainda não verificado",
     "elegi_adaptador": "Escolha o adaptador OBD na lista",

@@ -33,16 +33,30 @@ class ConexionAutoReceiver : BroadcastReceiver() {
         // Una conexión siempre dispara la revisión, aunque figure conectado de antes: si se perdió
         // el aviso de desconexión del viaje anterior, ignorarla dejaría todo este viaje sin revisar.
         if (!conectado && repetido.isNotEmpty()) return
+        // Se seguía por el adaptador después de un corte con el motor en marcha: es el mismo viaje.
+        val mismoViaje = conectado && ajustes.siguePorAdaptador
         if (conectado) {
             Monitor.detenidoHastaConexion = false
-            Monitor.nuevoViaje("conexión con el auto")
+            if (mismoViaje) Monitor.tecnico("Volvió el Bluetooth del auto: sigue el mismo viaje")
+            else Monitor.nuevoViaje("conexión con el auto")
         }
-        Monitor.cambiarAjustes { it.copy(autoConectado = conectado) }
+        // Un corte con el motor andando no es el fin del viaje (ver Ajustes.siguePorAdaptador).
+        val seguir = !conectado && Monitor.motorAndabaHacePoco()
+        if (seguir) Monitor.empezarBusqueda()
+        Monitor.cambiarAjustes { it.copy(autoConectado = conectado, siguePorAdaptador = seguir) }
         if (conectado) {
             try {
                 ServicioMonitor.enviar(context, ServicioMonitor.ACCION_AUTO_CONECTADO)
             } catch (e: Exception) {
                 Monitor.registrarInfo("Android no dejó arrancar el monitoreo al conectar con el auto: ${e.message}")
+            }
+        } else if (seguir) {
+            // Revisa enseguida: si en realidad se apagó el contacto, el auto no contesta y se
+            // termina el viaje como siempre; si el celular se alejó, se sigue buscando el adaptador.
+            try {
+                ServicioMonitor.enviar(context, ServicioMonitor.ACCION_REVISAR_AHORA, "se cortó el Bluetooth del auto")
+            } catch (e: Exception) {
+                Monitor.registrarInfo("Android no dejó seguir revisando sin el Bluetooth del auto: ${e.message}")
             }
         } else {
             // Corta la revisión; el servicio sigue si está en "Arrancar sola al prender el celular".

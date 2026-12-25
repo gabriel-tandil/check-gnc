@@ -73,12 +73,18 @@ class SesionElm(
      * Reinicia y configura el adaptador, y busca el protocolo del auto.
      * @throws ObdException si la computadora del auto no responde (contacto apagado).
      */
-    fun inicializar() {
+    fun inicializar(protocoloConocido: Int? = null) {
         version = transporte.enviar("ATZ", 8_000).split('\r', '\n').map { it.trim() }
             .lastOrNull { it.contains("ELM", ignoreCase = true) } ?: ""
-        for (c in listOf("ATE0", "ATL0", "ATS1", "ATH0", "ATAT1", "ATSP0")) {
+        for (c in listOf("ATE0", "ATL0", "ATS1", "ATH0", "ATAT1")) {
             transporte.enviar(c)
         }
+        // Con el protocolo de la conexión anterior el adaptador prueba ese primero en vez de
+        // recorrerlos todos (puede tardar 15 s o más); la "A" hace que, si no anda, siga
+        // buscando solo. Un clon que no entiende "ATSPAh" contesta "?": búsqueda normal.
+        val elegido = protocoloConocido?.takeIf { it in 1..0xC }
+            ?.let { transporte.enviar("ATSPA%X".format(it)) }
+        if (elegido == null || elegido.contains('?')) transporte.enviar("ATSP0")
         // La primera consulta dispara la búsqueda automática del protocolo ("SEARCHING...").
         val r = transporte.enviar("0100", 15_000)
         RespuestaObd.verificarError(r)

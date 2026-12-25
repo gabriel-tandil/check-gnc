@@ -138,6 +138,47 @@ object Monitor {
     @Volatile
     var motorRearrancado = false
 
+    /** Última vez que se vio el motor en marcha (0 si la última lectura lo vio parado). */
+    @Volatile
+    private var motorVistoEnMarcha = 0L
+
+    /** Última vez que el auto contestó una revisión. */
+    @Volatile
+    private var ultimoContacto = 0L
+
+    /** Ya se anotó en el historial que se sigue por el adaptador, en este corte del Bluetooth del auto. */
+    @Volatile
+    private var avisadoSiguePorAdaptador = false
+
+    private fun verMotor(enMarcha: Boolean?) {
+        if (enMarcha == true) motorVistoEnMarcha = System.currentTimeMillis()
+        else if (enMarcha == false) motorVistoEnMarcha = 0L
+    }
+
+    /**
+     * La última lectura vio el motor en marcha, y hace poco: un corte del Bluetooth del auto
+     * ahora no es el fin del viaje (el contacto se apagó), sino que el celular se alejó o la radio
+     * se conectó a otro. "Hace poco" alcanza para una revisión periódica sin vigilancia del viaje.
+     */
+    fun motorAndabaHacePoco(): Boolean {
+        val margen = maxOf(3, _ajustes.value.intervaloMin + 1) * 60_000L
+        return System.currentTimeMillis() - motorVistoEnMarcha < margen
+    }
+
+    /** Empieza a seguir el viaje por el adaptador, sin el Bluetooth del auto ([Ajustes.siguePorAdaptador]). */
+    fun empezarBusqueda() {
+        ultimoContacto = maxOf(ultimoContacto, System.currentTimeMillis())
+        avisadoSiguePorAdaptador = false
+        tecnico("El motor andaba: no es el fin del viaje, se sigue directo con el adaptador")
+    }
+
+    private fun terminarBusqueda(context: Context, motivo: String) {
+        if (!_ajustes.value.siguePorAdaptador) return
+        tecnico("Deja de seguir por el adaptador: $motivo")
+        cambiarAjustes { it.copy(siguePorAdaptador = false) }
+        ServicioMonitor.ajustesCambiados(context)
+    }
+
     /** Se tocó "Detener": no se retoma solo hasta que el celular vuelva a conectarse al auto. */
     @Volatile
     var detenidoHastaConexion = false
@@ -225,17 +266,23 @@ object Monitor {
                     revisarYActuar(context, c.sesion, ajustes.conocidos, borrarPendientes)
                     inicioDeViaje = false
                 }
+                ultimoContacto = System.currentTimeMillis()
+                if (ajustes.direccionAuto != null && !_ajustes.value.autoConectado) seguirSinAuto(context, c.sesion)
                 true
             } catch (e: ObdException) {
                 noResponde()
                 // El auto no contesta: lo normal es que tenga el contacto apagado.
                 nuevoViaje("el auto no responde")
+                terminarBusqueda(context, "el auto no responde")
                 tecnico("El auto no responde: ${e.message}")
                 terminar(t(R.string.auto_no_responde))
                 false
             } catch (e: IOException) {
                 noResponde()
                 tecnico("Error de conexión: ${e.message}${ConexionElm.causa(e)}")
+                if (System.currentTimeMillis() - ultimoContacto > BUSQUEDA_MS) {
+                    terminarBusqueda(context, "no se encontró el adaptador en ${BUSQUEDA_MS / 60_000} min")
+                }
                 terminar(t(if (ConexionElm.noContesta(e)) R.string.adaptador_no_contesta else R.string.adaptador_no_encontrado))
                 false
             } catch (e: SecurityException) {
@@ -283,8 +330,9 @@ object Monitor {
                 if (restos.isNotEmpty()) tecnico("El adaptador mandó solo al conectarse: ${restos.take(120)}")
                 val registrado = TransporteRegistrado(t) { tecnico(it) }
                 val sesion = SesionElm(registrado)
-                sesion.inicializar()
+                sesion.inicializar(almacen.protocolo(direccion))
                 tecnico("Adaptador: ${sesion.version.ifEmpty { "?" }}, protocolo ${sesion.protocolo ?: "?"}")
+                sesion.protocolo?.let { almacen.guardarProtocolo(direccion, it) }
                 guardarInfo(sesion)
                 Conexion(t, sesion, registrado).also {
                     conexion = it
@@ -363,7 +411,10 @@ object Monitor {
             val a = _ajustes.value
             val direccion = a.direccionAdaptador ?: return@withLock false
             try {
-                val c = conexion ?: abrirConexion(context, direccion, System.currentTimeMillis())
+                // Sin el Bluetooth del auto el adaptador lo busca la revisión (cada 30 s): no probar dos veces.
+                val c = conexion
+                    ?: if (a.siguePorAdaptador) return@withLock false
+                    else abrirConexion(context, direccion, System.currentTimeMillis())
                 // Sin registro: cada 5 segundos llenaría el registro técnico; se anotan solo los cambios.
                 val sesion = SesionElm(c.transporte)
                 val velocidad = sesion.leerVelocidad()
@@ -371,6 +422,7 @@ object Monitor {
                 val temperatura = if (a.avisoTemperatura) sesion.leerTemperatura() else null
                 val ahora = System.currentTimeMillis()
                 _vivo.value = Vivo(ahora, velocidad, rpm, temperatura)
+                rpm?.let { verMotor(it >= RPM_EN_MARCHA) }
                 val config = listOf(a.avisoLuces, a.velocidadAviso, a.minutosAviso, a.avisoTemperatura, a.temperaturaMaxima)
                 val v = vigia?.takeIf { vigiaConfig == config }
                     ?: VigiaViaje(
@@ -405,6 +457,7 @@ object Monitor {
             } catch (e: Exception) {
                 tecnico("Vigilancia del viaje: ${e.javaClass.simpleName}: ${e.message}")
                 noResponde()
+                if (e is ObdException) terminarBusqueda(context, "el auto no responde")
                 // Los últimos valores quedan a la vista (la pantalla los muestra apagados si son
                 // viejos): con un error suelto del adaptador no desaparecen y vuelven.
                 false
@@ -432,14 +485,39 @@ object Monitor {
 
     private const val INTENTOS_CONEXION = 3
     private const val RPM_EN_MARCHA = 300
+
+    /** Sin el Bluetooth del auto, cuánto se sigue buscando el adaptador desde la última respuesta del auto. */
+    private const val BUSQUEDA_MS = 30 * 60_000L
     private const val RECHAZOS_PARA_APRENDER = 2
     private const val ESPERA_ENTRE_INTENTOS_MS = 10_000L
 
     /** El motor está en marcha, según las RPM; null si el auto no las informa. */
     private fun motorEnMarcha(sesion: SesionElm): Boolean? = try {
-        sesion.leerRpm()?.let { it >= RPM_EN_MARCHA }
+        sesion.leerRpm()?.let { it >= RPM_EN_MARCHA }.also { verMotor(it) }
     } catch (e: Exception) {
         null
+    }
+
+    /**
+     * El auto contestó sin el Bluetooth del auto conectado. Si el motor anda, se sigue el viaje
+     * por el adaptador (por ejemplo, "Revisar ahora" al volver al auto, si la radio no se
+     * reconectó), y queda anotado en el historial una vez por corte. Solo con [candado] tomado.
+     */
+    private fun seguirSinAuto(context: Context, sesion: SesionElm) {
+        val enMarcha = motorEnMarcha(sesion)
+        val siguiendo = _ajustes.value.siguePorAdaptador
+        if (!siguiendo && enMarcha != true) return
+        if (!siguiendo) {
+            empezarBusqueda()
+            cambiarAjustes { it.copy(siguePorAdaptador = true) }
+            ServicioMonitor.ajustesCambiados(context)
+        }
+        // Con el motor parado y el contacto puesto se sigue, pero no se anota: suele ser que se
+        // está por apagar el contacto, y la próxima revisión lo confirma.
+        if (!avisadoSiguePorAdaptador && enMarcha == true) {
+            avisadoSiguePorAdaptador = true
+            registrar(TipoEvento.INFO, emptyList(), t(R.string.sigue_por_adaptador))
+        }
     }
 
     private fun revisarYActuar(context: Context, sesion: SesionElm, conocidos: Set<String>, borrarPendientesInicio: Boolean) {

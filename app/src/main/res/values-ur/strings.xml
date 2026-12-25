@@ -132,6 +132,8 @@
     <string name="ayuda">مدد</string>
     <string name="cerrar">بند کریں</string>
     <string name="ayuda_web">یہ مدد انٹرنیٹ پر بھی ہے، اسے کسی ایسے شخص کو بھیجنے کے لیے جس نے ابھی ایپ انسٹال نہیں کی:</string>
+    <string name="con_sigue_obd">کٹ گیا، OBD سے جاری</string>
+    <string name="sigue_por_adaptador">گاڑی کا بلوٹوتھ انجن چلتے ہوئے کٹ گیا (مثلاً آپ فون لے کر دور چلے گئے، یا ریڈیو کسی اور فون سے جڑ گیا)۔ ایپ براہِ راست OBD اڈاپٹر سے جانچ جاری رکھتی ہے۔</string>
     <string name="idioma_auto">خودکار (فون کی زبان)</string>
     <string name="estado_sin_revisar">ابھی جانچ نہیں ہوئی</string>
     <string name="elegi_adaptador">فہرست میں سے OBD اڈاپٹر منتخب کریں</string>

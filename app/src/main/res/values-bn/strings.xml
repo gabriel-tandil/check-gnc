@@ -132,6 +132,8 @@
     <string name="ayuda">সহায়তা</string>
     <string name="cerrar">বন্ধ করুন</string>
     <string name="ayuda_web">এই সহায়তা ইন্টারনেটেও আছে, এমন কাউকে পাঠানোর জন্য যিনি এখনো অ্যাপটি ইনস্টল করেননি:</string>
+    <string name="con_sigue_obd">কেটে গেছে, OBD দিয়ে চলছে</string>
+    <string name="sigue_por_adaptador">ইঞ্জিন চালু থাকা অবস্থায় গাড়ির ব্লুটুথ কেটে গেছে (যেমন আপনি ফোন নিয়ে দূরে গেছেন, বা রেডিও অন্য ফোনে যুক্ত হয়েছে)। অ্যাপটি সরাসরি OBD অ্যাডাপ্টার দিয়ে পরীক্ষা চালিয়ে যাচ্ছে।</string>
     <string name="idioma_auto">স্বয়ংক্রিয় (ফোনের ভাষা)</string>
     <string name="estado_sin_revisar">এখনো পরীক্ষা হয়নি</string>
     <string name="elegi_adaptador">তালিকা থেকে OBD অ্যাডাপ্টার বাছুন</string>

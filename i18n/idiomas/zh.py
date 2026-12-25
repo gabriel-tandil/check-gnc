@@ -132,6 +132,8 @@ TEXTOS = {
     "ayuda": "帮助",
     "cerrar": "关闭",
     "ayuda_web": "这份帮助也在网上，可以发给还没安装应用的人：",
+    "con_sigue_obd": "已断开，改用 OBD",
+    "sigue_por_adaptador": "发动机运转时汽车蓝牙断开了（例如你拿着手机走开了，或车机连上了别的手机）。应用继续直接通过 OBD 适配器检查。",
     "idioma_auto": "自动（手机语言）",
     "estado_sin_revisar": "尚未检查",
     "elegi_adaptador": "请在列表中选择 OBD 适配器",

@@ -132,6 +132,8 @@
     <string name="ayuda">วิธีใช้</string>
     <string name="cerrar">ปิด</string>
     <string name="ayuda_web">วิธีใช้นี้มีบนอินเทอร์เน็ตด้วย สำหรับส่งให้คนที่ยังไม่ได้ติดตั้งแอป:</string>
+    <string name="con_sigue_obd">หลุด ใช้ OBD ต่อ</string>
+    <string name="sigue_por_adaptador">บลูทูธของรถหลุดขณะเครื่องยนต์ติดอยู่ (เช่น คุณถือโทรศัพท์เดินออกไป หรือวิทยุไปเชื่อมกับโทรศัพท์เครื่องอื่น) แอปยังคงตรวจผ่านอะแดปเตอร์ OBD โดยตรง</string>
     <string name="idioma_auto">อัตโนมัติ (ภาษาของโทรศัพท์)</string>
     <string name="estado_sin_revisar">ยังไม่ได้ตรวจ</string>
     <string name="elegi_adaptador">เลือกอะแดปเตอร์ OBD จากรายการ</string>

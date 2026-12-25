@@ -124,6 +124,7 @@ internal fun TarjetaEstado(
                 val (colorAuto, textoAuto) = when {
                     ajustes.direccionAuto == null -> GRIS to R.string.con_sin_elegir
                     ajustes.autoConectado -> VERDE to R.string.con_conectado
+                    ajustes.siguePorAdaptador -> AMARILLO to R.string.con_sigue_obd
                     else -> GRIS to R.string.con_no_conectado
                 }
                 RecuadroConexion(stringResource(R.string.con_auto), stringResource(textoAuto), colorAuto, onAbrirAuto)

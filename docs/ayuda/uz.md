@@ -48,6 +48,7 @@ Baʼzi mashinalar dvigatel ishlab turganda kodlarni oʻchirishga yoʻl qoʻymayd
 - **«Adapter topilmadi (mashina oʻchiqmi yoki uzoqdami?)»**: adapter ulanganini, kalit yoqilganini va telefon bilan juftlanganini tekshiring.
 - **«Adapter javob bermayapti: Bluetooth orqali ulanadi, lekin javob bermaydi»**: adapterni chiqarib, qayta ulang; baʼzilari qotib qoladi.
 - **«Mashina javob bermayapti (kalit oʻchirilganmi?)»**: adapter ishlayapti, lekin mashina kompyuteri javob bermayapti. Kalitni buring.
+- **«uzildi, OBD orqali»**: dvigatel ishlab turganda mashina Bluetooth'i uzildi (telefon bilan uzoqlashdingiz yoki magnitola boshqa telefonga ulandi). Koʻp magnitolalar keyingi oʻt oldirishgacha oʻzi qayta ulanmaydi; shu vaqtda ilova safarni bevosita adapter orqali davom ettiradi va mashinani oʻchirganingizda toʻxtaydi.
 - Adapter BLE yoki Wi-Fi boʻlsa, ishlamaydi: klassik Bluetoothli adapter kerak.
 
 ## Biror narsa ishlamasa

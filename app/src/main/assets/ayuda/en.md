@@ -47,6 +47,7 @@ Some cars don't allow clearing codes with the engine running. The app notices on
 - **"The adapter was not found (car off or too far?)"**: check that the adapter is plugged in, the ignition is on, and it is paired with the phone.
 - **"The adapter does not answer: it connects over Bluetooth but does not respond"**: unplug the adapter and plug it back in; some of them hang.
 - **"The car does not respond (ignition off?)"**: the adapter works, but the car's computer doesn't answer. Turn the ignition on.
+- **"dropped, using OBD"**: the car's Bluetooth dropped with the engine running (you walked away with the phone, or the radio connected to another phone). Many radios don't reconnect by themselves until the next start; meanwhile the app keeps following the trip directly through the adapter, and stops when you turn the car off.
 - If the adapter is BLE or Wi-Fi, it won't work: you need a classic Bluetooth one.
 
 ## If something doesn't work

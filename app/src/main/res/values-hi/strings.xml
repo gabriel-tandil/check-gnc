@@ -132,6 +132,8 @@
     <string name="ayuda">सहायता</string>
     <string name="cerrar">बंद करें</string>
     <string name="ayuda_web">यह सहायता इंटरनेट पर भी है, उसे किसी ऐसे व्यक्ति को भेजने के लिए जिसने अभी ऐप इंस्टॉल नहीं किया:</string>
+    <string name="con_sigue_obd">कट गया, OBD से जारी</string>
+    <string name="sigue_por_adaptador">इंजन चालू रहते कार का ब्लूटूथ कट गया (जैसे आप फ़ोन लेकर दूर चले गए, या रेडियो किसी दूसरे फ़ोन से जुड़ गया)। ऐप सीधे OBD अडैप्टर से जाँच जारी रखता है।</string>
     <string name="idioma_auto">अपने-आप (फ़ोन की भाषा)</string>
     <string name="estado_sin_revisar">अभी जाँच नहीं हुई</string>
     <string name="elegi_adaptador">सूची में से OBD एडैप्टर चुनें</string>

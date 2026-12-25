@@ -32,7 +32,7 @@ object Compartir {
             appendLine()
             appendLine("== Ajustes ==")
             appendLine("Adaptador OBD: ${a.nombreAdaptador ?: "-"} ${a.direccionAdaptador ?: ""}")
-            appendLine("Bluetooth del auto: ${a.nombreAuto ?: "-"} ${a.direccionAuto ?: ""} (conectado: ${if (a.autoConectado) "sí" else "no"})")
+            appendLine("Bluetooth del auto: ${a.nombreAuto ?: "-"} ${a.direccionAuto ?: ""} (conectado: ${if (a.autoConectado) "sí" else "no"}${if (a.siguePorAdaptador) ", sigue por el adaptador" else ""})")
             appendLine("Borrar pendientes solo al empezar el viaje: ${if (a.borrarAlInicio) "sí" else "no"}")
             appendLine("Borrar solo con el motor parado (aprendido): ${if (a.borrarConMotorParado) "sí" else "no"}")
             appendLine("Monitoreo siempre activo: ${if (a.monitoreoActivo) "sí" else "no"}, cada ${a.intervaloMin} min")

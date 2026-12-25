@@ -132,6 +132,8 @@
     <string name="ayuda">Help</string>
     <string name="cerrar">Close</string>
     <string name="ayuda_web">This help is also online, to send to someone who hasn\'t installed the app yet:</string>
+    <string name="con_sigue_obd">dropped, using OBD</string>
+    <string name="sigue_por_adaptador">The car\'s Bluetooth dropped with the engine running (for example, you walked away with the phone, or the radio connected to another phone). The app keeps checking directly through the OBD adapter.</string>
     <string name="idioma_auto">Automatic (phone language)</string>
     <string name="estado_sin_revisar">Not checked yet</string>
     <string name="elegi_adaptador">Choose the OBD adapter in the list</string>

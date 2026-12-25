@@ -146,6 +146,7 @@ internal fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, Strin
     val estadoAuto = when {
         ajustes.direccionAuto == null -> null
         ajustes.autoConectado -> stringResource(R.string.auto_revisando)
+        ajustes.siguePorAdaptador -> stringResource(R.string.sigue_por_adaptador)
         else -> stringResource(R.string.auto_esperando)
     }
     TarjetaPlegable(
@@ -192,7 +193,7 @@ internal fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, Strin
                 }
             }
         }
-        if (ajustes.direccionAuto != null && !ajustes.autoConectado) {
+        if (ajustes.direccionAuto != null && !ajustes.autoConectado && !ajustes.siguePorAdaptador) {
             Text(
                 stringResource(R.string.auto_no_detectado),
                 style = MaterialTheme.typography.bodySmall,

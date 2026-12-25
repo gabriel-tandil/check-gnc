@@ -131,6 +131,8 @@ T = [
 ("ayuda", "Ayuda", "Help"),
 ("cerrar", "Cerrar", "Close"),
 ("ayuda_web", "Esta ayuda también está en internet, para mandársela a alguien que todavía no instaló la app:", "This help is also online, to send to someone who hasn't installed the app yet:"),
+("con_sigue_obd", "cortado, sigue por OBD", "dropped, using OBD"),
+("sigue_por_adaptador", "El Bluetooth del auto se cortó con el motor en marcha (por ejemplo, te alejaste con el celular, o la radio se conectó a otro celular). La app sigue revisando directamente con el adaptador OBD.", "The car's Bluetooth dropped with the engine running (for example, you walked away with the phone, or the radio connected to another phone). The app keeps checking directly through the OBD adapter."),
 ("idioma_auto", "Automático (idioma del celular)", "Automatic (phone language)"),
 # Monitor
 ("estado_sin_revisar", "Todavía no se revisó", "Not checked yet"),

@@ -132,6 +132,8 @@
     <string name="ayuda">راهنما</string>
     <string name="cerrar">بستن</string>
     <string name="ayuda_web">این راهنما در اینترنت هم هست، برای فرستادن به کسی که هنوز برنامه را نصب نکرده:</string>
+    <string name="con_sigue_obd">قطع شد، ادامه با OBD</string>
+    <string name="sigue_por_adaptador">بلوتوث خودرو با موتور روشن قطع شد (مثلاً با گوشی دور شدید، یا ضبط به گوشی دیگری وصل شد). برنامه مستقیم با آداپتور OBD به بررسی ادامه می‌دهد.</string>
     <string name="idioma_auto">خودکار (زبان گوشی)</string>
     <string name="estado_sin_revisar">هنوز بررسی نشده</string>
     <string name="elegi_adaptador">آداپتور OBD را از فهرست انتخاب کنید</string>

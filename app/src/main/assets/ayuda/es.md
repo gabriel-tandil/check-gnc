@@ -47,6 +47,7 @@ Algunos autos no dejan borrar los códigos con el motor en marcha. La app se da 
 - **"No se encontró el adaptador (¿auto apagado o lejos?)"**: revisá que el adaptador esté enchufado, con el contacto puesto, y emparejado en el celular.
 - **"El adaptador no contesta: se conecta por Bluetooth pero no responde"**: desenchufá el adaptador y volvé a enchufarlo; algunos se cuelgan.
 - **"El auto no responde (¿contacto apagado?)"**: el adaptador anda, pero la computadora del auto no contesta. Poné el contacto.
+- **"cortado, sigue por OBD"**: el Bluetooth del auto se cortó con el motor en marcha (te alejaste con el celular, o la radio se conectó a otro celular). Muchas radios no se reconectan solas hasta el próximo arranque; mientras tanto la app sigue el viaje directamente con el adaptador, y deja de hacerlo cuando apagás el auto.
 - Si el adaptador es BLE o Wi-Fi, no va a funcionar: hace falta uno Bluetooth clásico.
 
 ## Si algo no anda

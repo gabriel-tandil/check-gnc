@@ -15,7 +15,10 @@ Check Engine light that a CNG (natural gas) conversion kit turns on.
   **clears nothing**, so the light keeps working as a warning.
 - **Starts by itself when you get in the car:** when the phone connects to the car's
   Bluetooth (for example, the radio), it checks every 2, 5, 10 or 15 minutes, and stops when
-  it disconnects. It also has an always-on mode and a "Check now" button.
+  it disconnects. If the car's Bluetooth drops with the engine running (you walked away with
+  the phone, or the radio connected to another phone), it keeps going directly with the OBD
+  adapter until the car is turned off, since many radios don't reconnect by themselves. It
+  also has an always-on mode and a "Check now" button.
 - **While driving** it reads speed, RPM and coolant temperature every 5 seconds: it reminds
   you once per trip to turn on the headlights after driving fast for a while, and warns you
   by voice if the engine gets too hot.
@@ -95,7 +98,9 @@ el Check Engine que prende el equipo de GNC.
   así la luz sigue funcionando como alerta.
 - **Arranca sola al subir al auto:** cuando el celular se conecta al Bluetooth del auto
   (el equipo de audio o el manos libres), empieza a revisar cada 2, 5, 10 o 15 minutos. Al
-  desconectarse, se detiene.
+  desconectarse, se detiene. Si se corta con el motor en marcha (te alejaste con el celular, o la
+  radio se conectó a otro celular), sigue directamente con el adaptador OBD hasta que apagás
+  el auto, porque muchas radios no se reconectan solas.
 - También tiene un modo "siempre activo" y un botón "Revisar ahora".
 
 Debería funcionar en cualquier auto con OBD-II y equipo de GNC (en Argentina y Europa, los
