@@ -277,6 +277,16 @@ class SesionElmTest {
 
 class InfoAutoTest {
     @Test
+    fun elRegistroNoGuardaElVinCompleto() {
+        val r = "014\r0: 49 02 01 38 41 46\r1: 42 5A 5A 46 48 43 42\r2: 4A 31 32 33 34 35 36\r\r"
+        val lineas = mutableListOf<String>()
+        TransporteRegistrado(elm("0902" to listOf(r)), { 0L }) { lineas += it }.enviar("0902", 1_000)
+        assertTrue(lineas.single().contains("8AFBZZFHCBJ…"))
+        assertFalse(lineas.single().contains("123456"))
+        assertFalse(lineas.single().contains("34 35 36"))
+    }
+
+    @Test
     fun vinEnCanDeVariosCuadros() {
         val r = "014\r0: 49 02 01 38 41 46\r1: 42 5A 5A 46 48 43 42\r2: 4A 31 32 33 34 35 36\r\r"
         assertEquals("8AFBZZFHCBJ123456", Vin.deRespuesta(r))

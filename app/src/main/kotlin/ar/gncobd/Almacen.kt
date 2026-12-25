@@ -94,12 +94,12 @@ class Almacen(context: Context) {
 
     fun leerAjustes() = Ajustes(
         direccionAdaptador = prefs.getString("direccion", null),
-        nombreAdaptador = prefs.getString("nombre", null),
+        nombreAdaptador = prefs.getString("nombre", null)?.trim(),
         conocidos = prefs.getStringSet("conocidos", emptySet())!!.toSet(),
         intervaloMin = prefs.getInt("intervalo", 5),
         monitoreoActivo = prefs.getBoolean("monitoreo", false),
         direccionAuto = prefs.getString("direccionAuto", null),
-        nombreAuto = prefs.getString("nombreAuto", null),
+        nombreAuto = prefs.getString("nombreAuto", null)?.trim(),
         autoConectado = prefs.getBoolean("autoConectado", false),
         mantenerActiva = prefs.getBoolean("mantenerActiva", true),
         alarmaDesconocidas = prefs.getBoolean("alarmaDesconocidas", true),

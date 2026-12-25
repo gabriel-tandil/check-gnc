@@ -40,7 +40,12 @@ class TransporteRegistrado(
         val inicio = reloj()
         try {
             val r = transporte.enviar(comando, timeoutMs)
-            val limpio = r.split('\r', '\n').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" | ")
+            val limpio = if (comando == "0902") {
+                // El VIN completo identifica al auto: el registro se comparte, así que va sin el número de serie.
+                Vin.deRespuesta(r)?.let { "VIN ${Vin.parcial(it)}… (sin el número de serie)" } ?: "sin VIN"
+            } else {
+                r.split('\r', '\n').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" | ")
+            }
             anotar("> $comando  < $limpio  (${reloj() - inicio} ms)")
             return r
         } catch (e: Exception) {

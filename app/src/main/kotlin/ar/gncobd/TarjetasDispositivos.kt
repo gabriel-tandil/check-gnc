@@ -123,7 +123,7 @@ internal fun TarjetaAdaptador(
                 RadioButton(
                     selected = ajustes.direccionAdaptador == direccion,
                     onClick = {
-                        Monitor.cambiarAjustes { it.copy(direccionAdaptador = direccion, nombreAdaptador = nombre) }
+                        Monitor.cambiarAjustes { it.copy(direccionAdaptador = direccion, nombreAdaptador = nombre.trim()) }
                         abierta = false
                     },
                 )
@@ -173,7 +173,7 @@ internal fun TarjetaAuto(ajustes: Ajustes, dispositivos: List<Pair<String, Strin
                     onClick = {
                         val yaConectado = op != null && TransporteBluetooth.estaConectado(ctx, op.second)
                         Monitor.cambiarAjustes {
-                            it.copy(direccionAuto = op?.second, nombreAuto = op?.first, autoConectado = yaConectado)
+                            it.copy(direccionAuto = op?.second, nombreAuto = op?.first?.trim(), autoConectado = yaConectado)
                         }
                         if (yaConectado) {
                             ServicioMonitor.enviar(ctx, ServicioMonitor.ACCION_AUTO_CONECTADO)

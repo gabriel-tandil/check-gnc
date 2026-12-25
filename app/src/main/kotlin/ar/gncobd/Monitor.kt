@@ -333,7 +333,11 @@ object Monitor {
                 sesion.inicializar(almacen.protocolo(direccion))
                 tecnico("Adaptador: ${sesion.version.ifEmpty { "?" }}, protocolo ${sesion.protocolo ?: "?"}")
                 sesion.protocolo?.let { almacen.guardarProtocolo(direccion, it) }
-                guardarInfo(sesion)
+                // Una vez cada tanto: al subir al auto suele conectarse dos veces seguidas.
+                if (System.currentTimeMillis() - infoLeida > INFO_CADA_MS) {
+                    guardarInfo(sesion)
+                    infoLeida = System.currentTimeMillis()
+                }
                 Conexion(t, sesion, registrado).also {
                     conexion = it
                     _adaptador.value = EstadoAdaptador.CONECTADO
@@ -344,6 +348,9 @@ object Monitor {
             anotar = { tecnico(it) },
         )
     }
+
+    @Volatile
+    private var infoLeida = 0L
 
     /** Guarda los datos del auto y del adaptador para el registro. Si algo falla, no importa. */
     private fun guardarInfo(sesion: SesionElm) {
@@ -485,6 +492,7 @@ object Monitor {
 
     private const val INTENTOS_CONEXION = 3
     private const val RPM_EN_MARCHA = 300
+    private const val INFO_CADA_MS = 30 * 60_000L
 
     /** Sin el Bluetooth del auto, cuánto se sigue buscando el adaptador desde la última respuesta del auto. */
     private const val BUSQUEDA_MS = 30 * 60_000L
@@ -531,6 +539,9 @@ object Monitor {
             is Decision.SinFallas -> {
                 borrarAlApagar = false
                 almacen.gncBloqueadas = emptySet()
+                // Un pendiente dejado para este viaje que ya no está (la computadora lo retiró
+                // sola): no queda anotado, o un Check Engine posterior se tomaría como suyo.
+                almacen.postergados = emptySet()
                 if (esperandoContacto) {
                     // El código ya no estaba: no hace falta esperar más.
                     esperandoContacto = false
