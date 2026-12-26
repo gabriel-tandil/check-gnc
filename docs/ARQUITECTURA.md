@@ -27,7 +27,7 @@ flowchart LR
 ```
 core/            Lógica pura (Kotlin sin Android): protocolo OBD, decisiones, avisos de viaje.
   src/main/...   El código.
-  src/test/...   Pruebas automáticas (48 casos), corren en cualquier computadora.
+  src/test/...   Pruebas automáticas (66 casos), corren en cualquier computadora.
 app/             La app Android: servicio, Bluetooth, pantalla, notificaciones, voz.
   src/main/...   El código de la app.
   src/debug/...  Solo en la versión de prueba: datos de demostración para las capturas.
@@ -61,6 +61,7 @@ códigos borrar, cuándo avisar de las luces) vive en `core`. Eso tiene dos vent
 | `Politica.kt` | **La decisión central.** Con los códigos leídos y la lista de "conocidos del GNC" devuelve una de tres respuestas: `SinFallas`, `BorrarConocidas` o `HayDesconocidas`. |
 | `ConexionElm.kt` | Las reglas para abrir la conexión: cuántas veces reintentar, cuándo probar otra forma de conectar, cómo saber si una conexión abierta sigue viva. |
 | `VigiaViaje.kt` | Recibe cada lectura del viaje (velocidad, RPM, temperatura) y decide si hay que dar un aviso ahora. Lleva la cuenta del "viaje" (empieza al prender el motor). |
+| `AvisoSinAuto.kt` | Decide cuándo anotar en el historial que el Bluetooth del auto se cortó con el motor en marcha: recién al minuto, si el motor sigue andando, y una vez por viaje. |
 | `TextoVoz.kt` | Arma las frases a decir en voz alta (por ejemplo, deletrea `P 0 3 0 0`). |
 
 ### La regla de borrado (`Politica`)
@@ -145,7 +146,7 @@ flowchart TB
 |---|---|
 | `Monitor.kt` | **El corazón de la app.** Un objeto único que guarda el estado que ven la pantalla y el servicio (último resultado, ajustes, historial, datos en vivo, estado del adaptador) y hace la revisión: conecta, consulta, decide, borra, registra y avisa. Un candado (`Mutex`) asegura que nunca haya dos conversaciones con el adaptador al mismo tiempo. |
 | `ServicioMonitor.kt` | El servicio en primer plano (el de la notificación fija). Maneja los **dos bucles**: la revisión de códigos cada N minutos y la vigilancia del viaje cada 5 segundos. Recibe órdenes ("revisar ahora", "borrar todo", "detener", "auto conectado"). |
-| `ConexionAutoReceiver.kt` | Escucha el aviso de Android "se conectó/desconectó un dispositivo Bluetooth". Si es el del auto, arranca o corta la revisión. Funciona aunque la app esté cerrada. Un corte cuenta recién si dura 8 s (muchas radios se desconectan y reconectan en menos de un segundo al dar arranque). Si se corta con el motor en marcha (la última lectura lo vio andando hace poco), no corta: sigue el viaje directo con el adaptador (`Ajustes.siguePorAdaptador`), buscándolo cada 30 s, hasta que el auto deja de contestar o pasan 30 min sin encontrarlo; muchas radios no se reconectan solas. "Revisar ahora" con el motor en marcha y sin la radio también lo activa. |
+| `ConexionAutoReceiver.kt` | Escucha el aviso de Android "se conectó/desconectó un dispositivo Bluetooth". Si es el del auto, arranca o corta la revisión. Funciona aunque la app esté cerrada. Un corte cuenta recién si dura 8 s (muchas radios se desconectan y reconectan en menos de un segundo al dar arranque). Si se corta con el motor en marcha (la última lectura lo vio andando hace poco), no corta: sigue el viaje directo con el adaptador (`Ajustes.siguePorAdaptador`), buscándolo cada 30 s, hasta que el auto deja de contestar o pasan 30 min sin encontrarlo; muchas radios no se reconectan solas. En el historial se anota recién si el corte dura 1 minuto con el motor en marcha (`AvisoSinAuto.kt`): al arrancar la radio puede tardar unos 20 s en quedar conectada, y al bajarse puede apagarse antes que el motor. "Revisar ahora" con el motor en marcha y sin la radio también lo activa. |
 | `ArranqueReceiver.kt` | Al prender el celular o actualizar la app, vuelve a levantar el servicio si corresponde, y se fija si el auto ya estaba conectado. |
 | `TransporteBluetooth.kt` | La conexión Bluetooth real con el adaptador (perfil serie, SPP). Implementa `TransporteElm` de `core`. |
 | `Almacen.kt` | Guarda los ajustes (`SharedPreferences`), el historial (`historial.json`, hasta 1000 eventos) y el registro técnico (`tecnico.log`, hasta ~400 KB). Define `Ajustes`. |

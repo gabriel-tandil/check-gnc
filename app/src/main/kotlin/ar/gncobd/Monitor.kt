@@ -3,6 +3,7 @@ package ar.gncobd
 import android.content.Context
 import android.os.PowerManager
 import ar.gncobd.core.ConexionElm
+import ar.gncobd.core.AvisoSinAuto
 import ar.gncobd.core.AvisoViaje
 import ar.gncobd.core.Decision
 import ar.gncobd.core.TransporteElm
@@ -113,7 +114,7 @@ object Monitor {
         if (!inicioDeViaje) tecnico("Viaje nuevo ($motivo)")
         inicioDeViaje = true
         avisoEsperaDado = false
-        avisadoSiguePorAdaptador = false
+        avisoSinAuto.viajeNuevo()
     }
 
     /**
@@ -147,9 +148,8 @@ object Monitor {
     @Volatile
     private var ultimoContacto = 0L
 
-    /** Ya se anotó en el historial, en este viaje, que se sigue por el adaptador. */
-    @Volatile
-    private var avisadoSiguePorAdaptador = false
+    /** Cuándo anotar en el historial que se sigue por el adaptador (no enseguida, y una vez por viaje). */
+    private val avisoSinAuto = AvisoSinAuto()
 
     private fun verMotor(enMarcha: Boolean?) {
         if (enMarcha == true) motorVistoEnMarcha = System.currentTimeMillis()
@@ -199,7 +199,9 @@ object Monitor {
 
     /** Empieza a seguir el viaje por el adaptador, sin el Bluetooth del auto ([Ajustes.siguePorAdaptador]). */
     fun empezarBusqueda() {
-        ultimoContacto = maxOf(ultimoContacto, System.currentTimeMillis())
+        val ahora = System.currentTimeMillis()
+        ultimoContacto = maxOf(ultimoContacto, ahora)
+        avisoSinAuto.cortado(ahora)
         tecnico("El motor andaba: no es el fin del viaje, se sigue directo con el adaptador")
     }
 
@@ -236,6 +238,7 @@ object Monitor {
 
     fun cambiarAjustes(cambio: (Ajustes) -> Ajustes) {
         val nuevos = _ajustes.updateAndGet(cambio)
+        if (!nuevos.siguePorAdaptador) avisoSinAuto.terminado()
         almacen.guardarAjustes(nuevos)
     }
 
@@ -464,7 +467,9 @@ object Monitor {
                 val temperatura = if (a.avisoTemperatura) sesion.leerTemperatura() else null
                 val ahora = System.currentTimeMillis()
                 _vivo.value = Vivo(ahora, velocidad, rpm, temperatura)
-                rpm?.let { verMotor(it >= RPM_EN_MARCHA) }
+                val enMarcha = rpm?.let { it >= RPM_EN_MARCHA }
+                verMotor(enMarcha)
+                anotarSinAuto(enMarcha)
                 val config = listOf(a.avisoLuces, a.velocidadAviso, a.minutosAviso, a.avisoTemperatura, a.temperaturaMaxima)
                 val v = vigia?.takeIf { vigiaConfig == config }
                     ?: VigiaViaje(
@@ -544,7 +549,7 @@ object Monitor {
     /**
      * El auto contestó sin el Bluetooth del auto conectado. Si el motor anda, se sigue el viaje
      * por el adaptador (por ejemplo, "Revisar ahora" al volver al auto, si la radio no se
-     * reconectó), y queda anotado en el historial una vez por corte. Solo con [candado] tomado.
+     * reconectó), y si dura queda anotado en el historial. Solo con [candado] tomado.
      */
     private fun seguirSinAuto(context: Context, sesion: SesionElm) {
         val enMarcha = motorEnMarcha(sesion)
@@ -555,12 +560,15 @@ object Monitor {
             cambiarAjustes { it.copy(siguePorAdaptador = true) }
             ServicioMonitor.ajustesCambiados(context)
         }
-        // Con el motor parado y el contacto puesto se sigue, pero no se anota: suele ser que se
-        // está por apagar el contacto, y la próxima revisión lo confirma.
-        if (!avisadoSiguePorAdaptador && enMarcha == true) {
-            avisadoSiguePorAdaptador = true
-            registrar(TipoEvento.INFO, emptyList(), t(R.string.sigue_por_adaptador))
-        }
+        anotarSinAuto(enMarcha)
+    }
+
+    /**
+     * Anota en el historial que se sigue por el adaptador, si el corte ya duró lo suficiente y el
+     * motor sigue andando (ver [AvisoSinAuto]).
+     */
+    private fun anotarSinAuto(enMarcha: Boolean?) {
+        if (avisoSinAuto.lectura(System.currentTimeMillis(), enMarcha)) registrarInfo(t(R.string.sigue_por_adaptador))
     }
 
     private fun revisarYActuar(context: Context, sesion: SesionElm, conocidos: Set<String>, borrarPendientesInicio: Boolean) {
