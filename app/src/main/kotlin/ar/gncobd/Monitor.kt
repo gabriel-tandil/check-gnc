@@ -347,13 +347,17 @@ object Monitor {
      * A veces el Bluetooth conecta pero el adaptador no contesta, o no conecta justo cuando
      * el celular se está conectando al equipo de audio del auto: reintenta hasta [INTENTOS_CONEXION] veces,
      * cerrando y volviendo a abrir. Si directamente no se encuentra el adaptador, reintenta
-     * solo con el auto conectado (si no, lo normal es que no esté).
+     * solo con el auto conectado y al empezar el viaje (si no, lo normal es que no esté).
      */
     private fun abrirConexion(context: Context, direccion: String, inicio: Long): Conexion {
         _adaptador.value = EstadoAdaptador.CONECTANDO
         return ConexionElm.abrir(
             intentos = INTENTOS_CONEXION,
-            reintentarSiNoConecta = { _ajustes.value.autoConectado },
+            // Solo al empezar el viaje: el celular está ocupado conectándose a la radio y el primer
+            // intento suele fallar. A mitad de viaje, si no conecta es que el celular se alejó:
+            // insistir solo ocupa el adaptador (cada intento tarda 10 a 25 s) y demora la
+            // búsqueda que lo encuentra al volver.
+            reintentarSiNoConecta = { _ajustes.value.autoConectado && inicioDeViaje },
             conectar = { TransporteBluetooth.conectar(context, direccion) },
             preparar = { t ->
                 tecnico("Conectado al adaptador (${t.forma}) en ${System.currentTimeMillis() - inicio} ms")
