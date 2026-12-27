@@ -139,9 +139,16 @@ internal fun TarjetaEstado(
                 }
                 RecuadroConexion(stringResource(R.string.con_adaptador), stringResource(textoObd), colorObd, onAbrirAdaptador)
             }
-            Text(estado.mensaje, fontWeight = FontWeight.SemiBold)
+            // En espera (sin el Bluetooth del auto conectado) el resultado es de la última revisión,
+            // quizás de hace horas: no va como título, que parecería que está pasando ahora.
+            val enEspera = ajustes.direccionAuto != null && !ajustes.debeMonitorear && !estado.revisando
+            Text(if (enEspera) stringResource(R.string.auto_esperando) else estado.mensaje, fontWeight = FontWeight.SemiBold)
             estado.ultimaRevision?.let {
-                Text(stringResource(R.string.ultima_revision, FECHA.format(Date(it))), style = MaterialTheme.typography.bodySmall)
+                val fecha = FECHA.format(Date(it))
+                Text(
+                    stringResource(R.string.ultima_revision, if (enEspera) "$fecha · ${estado.mensaje}" else fecha),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             val vivo by Monitor.vivo.collectAsStateWithLifecycle()
             // Para apagar los valores cuando dejan de llegar lecturas nuevas.
