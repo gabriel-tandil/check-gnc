@@ -146,6 +146,7 @@
     <string name="solo_lectura_aviso">صرف پڑھنا: سی این جی کی خرابیاں نہیں مٹاتی</string>
     <string name="solo_lectura_estado">سی این جی کی خرابی (%1$s): نہیں مٹائی جاتی، صرف پڑھنا</string>
     <string name="solo_lectura_evento">سی این جی کی خرابی ملی۔ نہیں مٹائی گئی کیونکہ خودکار مٹانا بند ہے۔</string>
+    <string name="borrar_todo_texto_gnc">سارے کوڈ ایک ساتھ مٹ جاتے ہیں اور چیک انجن کی بتی بجھ جاتی ہے۔ خودکار مٹانا بند ہو تو انہیں مٹانے کا یہی طریقہ ہے۔</string>
     <string name="idioma_auto">خودکار (فون کی زبان)</string>
     <string name="estado_sin_revisar">ابھی جانچ نہیں ہوئی</string>
     <string name="elegi_adaptador">فہرست میں سے OBD اڈاپٹر منتخب کریں</string>

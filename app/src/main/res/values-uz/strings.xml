@@ -146,6 +146,7 @@
     <string name="solo_lectura_aviso">Faqat oʻqish: metan nosozliklarini oʻchirmaydi</string>
     <string name="solo_lectura_estado">Metan nosozligi (%1$s): oʻchirilmaydi, faqat oʻqish</string>
     <string name="solo_lectura_evento">Metan nosozligi topildi. Avtomatik oʻchirish oʻchiq boʻlgani uchun oʻchirilmadi.</string>
+    <string name="borrar_todo_texto_gnc">Barcha kodlar birga oʻchiriladi va Check Engine chirogʻi oʻchadi. Avtomatik oʻchirish oʻchiq boʻlsa, ularni shu yoʻl bilan oʻchirasiz.</string>
     <string name="idioma_auto">Avtomatik (telefon tili)</string>
     <string name="estado_sin_revisar">Hali tekshirilmagan</string>
     <string name="elegi_adaptador">Roʻyxatdan OBD adapterni tanlang</string>

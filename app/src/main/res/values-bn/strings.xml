@@ -146,6 +146,7 @@
     <string name="solo_lectura_aviso">শুধু পড়া: সিএনজির ত্রুটি মোছে না</string>
     <string name="solo_lectura_estado">সিএনজির ত্রুটি (%1$s): মোছা হয় না, শুধু পড়া</string>
     <string name="solo_lectura_evento">সিএনজির ত্রুটি পাওয়া গেছে। মোছা হয়নি, কারণ স্বয়ংক্রিয় মোছা বন্ধ।</string>
+    <string name="borrar_todo_texto_gnc">সব কোড একসাথে মুছে যায় এবং চেক ইঞ্জিনের বাতি নিভে যায়। স্বয়ংক্রিয় মোছা বন্ধ থাকলে এভাবেই মুছতে হয়।</string>
     <string name="idioma_auto">স্বয়ংক্রিয় (ফোনের ভাষা)</string>
     <string name="estado_sin_revisar">এখনো পরীক্ষা হয়নি</string>
     <string name="elegi_adaptador">তালিকা থেকে OBD অ্যাডাপ্টার বাছুন</string>

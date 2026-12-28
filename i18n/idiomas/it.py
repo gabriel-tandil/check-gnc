@@ -146,6 +146,7 @@ TEXTOS = {
     "solo_lectura_aviso": "Sola lettura: non cancella i guasti del metano",
     "solo_lectura_estado": "Guasto del metano (%1$s): non cancellato, sola lettura",
     "solo_lectura_evento": "Guasto del metano rilevato. Non è stato cancellato perché la cancellazione automatica è spenta.",
+    "borrar_todo_texto_gnc": "Tutti i codici vengono cancellati insieme e la spia Check Engine si spegne. Con la cancellazione automatica spenta, è il modo per cancellarli.",
     "idioma_auto": "Automatica (lingua del telefono)",
     "estado_sin_revisar": "Non ancora controllato",
     "elegi_adaptador": "Scegli l'adattatore OBD nell'elenco",

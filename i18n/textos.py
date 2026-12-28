@@ -145,6 +145,7 @@ T = [
 ("solo_lectura_aviso", "Solo lectura: no borra las fallas del GNC", "Read only: doesn't clear CNG faults"),
 ("solo_lectura_estado", "Falla del GNC (%1$s): no se borra, solo lectura", "CNG fault (%1$s): not cleared, read only"),
 ("solo_lectura_evento", "Falla del GNC detectada. No se borró porque el borrado automático está apagado.", "CNG fault detected. It wasn't cleared because automatic clearing is off."),
+("borrar_todo_texto_gnc", "Se borran todos los códigos juntos y se apaga el Check Engine. Con el borrado automático apagado, es la forma de borrarlos.", "All codes are cleared together and the Check Engine light turns off. With automatic clearing off, this is the way to clear them."),
 ("idioma_auto", "Automático (idioma del celular)", "Automatic (phone language)"),
 # Monitor
 ("estado_sin_revisar", "Todavía no se revisó", "Not checked yet"),

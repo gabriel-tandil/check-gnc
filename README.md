@@ -224,7 +224,9 @@ en el siguiente ciclo.
 - **Solo lectura:** con "Borrar solas las fallas del GNC" apagado, la app revisa igual pero no
   borra nada: muestra las fallas del GNC (sin voz, una vez cada una en el historial) y las otras
   avisan como siempre. Sirve antes de la VTV (cada borrado reinicia los monitores de
-  preparación) o para llevar el auto al taller. El borrado a mano sigue andando.
+  preparación) o para llevar el auto al taller. Para borrar a mano, el botón "Borrar todo igual…"
+  de la tarjeta Estado aparece en ese modo con cualquier falla (normalmente, solo con una que
+  no es del GNC).
 - **Apagar la app:** el interruptor "Activa" de la tarjeta Estado la apaga del todo: no arranca
   con el celular ni al subir al auto, no revisa, no borra y no queda la notificación fija.
 - **Textos de los avisos hablados:** cada aviso (luces, motor caliente y fallas) tiene un

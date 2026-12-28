@@ -146,6 +146,7 @@ TEXTOS = {
     "solo_lectura_aviso": "Faqat oʻqish: metan nosozliklarini oʻchirmaydi",
     "solo_lectura_estado": "Metan nosozligi (%1$s): oʻchirilmaydi, faqat oʻqish",
     "solo_lectura_evento": "Metan nosozligi topildi. Avtomatik oʻchirish oʻchiq boʻlgani uchun oʻchirilmadi.",
+    "borrar_todo_texto_gnc": "Barcha kodlar birga oʻchiriladi va Check Engine chirogʻi oʻchadi. Avtomatik oʻchirish oʻchiq boʻlsa, ularni shu yoʻl bilan oʻchirasiz.",
     "idioma_auto": "Avtomatik (telefon tili)",
     "estado_sin_revisar": "Hali tekshirilmagan",
     "elegi_adaptador": "Roʻyxatdan OBD adapterni tanlang",

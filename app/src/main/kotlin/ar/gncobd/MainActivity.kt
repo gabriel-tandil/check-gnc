@@ -253,7 +253,8 @@ internal fun Pantalla() {
             onDismissRequest = { confirmarBorrado = false },
             title = { Text(stringResource(R.string.borrar_todo_titulo)) },
             text = {
-                Text(stringResource(R.string.borrar_todo_texto))
+                // Sin fallas desconocidas (solo lectura, con fallas del GNC) el texto no habla de "la desconocida".
+                Text(stringResource(if (estado.desconocidas.isNotEmpty()) R.string.borrar_todo_texto else R.string.borrar_todo_texto_gnc))
             },
             confirmButton = {
                 TextButton(onClick = {

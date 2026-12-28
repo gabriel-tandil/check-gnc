@@ -146,6 +146,7 @@
     <string name="solo_lectura_aviso">सिर्फ़ पढ़ना: सीएनजी की खराबियाँ नहीं मिटाता</string>
     <string name="solo_lectura_estado">सीएनजी की खराबी (%1$s): मिटाई नहीं जाती, सिर्फ़ पढ़ना</string>
     <string name="solo_lectura_evento">सीएनजी की खराबी मिली। मिटाई नहीं गई, क्योंकि अपने आप मिटाना बंद है।</string>
+    <string name="borrar_todo_texto_gnc">सारे कोड एक साथ मिट जाते हैं और चेक इंजन की बत्ती बुझ जाती है। अपने आप मिटाना बंद हो, तो उन्हें मिटाने का यही तरीका है।</string>
     <string name="idioma_auto">अपने-आप (फ़ोन की भाषा)</string>
     <string name="estado_sin_revisar">अभी जाँच नहीं हुई</string>
     <string name="elegi_adaptador">सूची में से OBD एडैप्टर चुनें</string>

@@ -146,6 +146,7 @@ TEXTOS = {
     "solo_lectura_aviso": "Só leitura: não apaga as falhas do GNV",
     "solo_lectura_estado": "Falha do GNV (%1$s): não é apagada, só leitura",
     "solo_lectura_evento": "Falha do GNV detectada. Não foi apagada porque o apagamento automático está desligado.",
+    "borrar_todo_texto_gnc": "Todos os códigos são apagados juntos e a luz do Check Engine se apaga. Com o apagamento automático desligado, é assim que se apagam.",
     "idioma_auto": "Automático (idioma do celular)",
     "estado_sin_revisar": "Ainda não verificado",
     "elegi_adaptador": "Escolha o adaptador OBD na lista",

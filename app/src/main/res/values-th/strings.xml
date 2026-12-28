@@ -146,6 +146,7 @@
     <string name="solo_lectura_aviso">อ่านอย่างเดียว: ไม่ลบข้อผิดพลาด NGV</string>
     <string name="solo_lectura_estado">ข้อผิดพลาด NGV (%1$s): ไม่ลบ อ่านอย่างเดียว</string>
     <string name="solo_lectura_evento">พบข้อผิดพลาด NGV ไม่ได้ลบ เพราะปิดการลบอัตโนมัติไว้</string>
+    <string name="borrar_todo_texto_gnc">ลบรหัสทั้งหมดพร้อมกันและไฟ Check Engine จะดับ เมื่อปิดการลบอัตโนมัติไว้ ต้องลบด้วยวิธีนี้</string>
     <string name="idioma_auto">อัตโนมัติ (ภาษาของโทรศัพท์)</string>
     <string name="estado_sin_revisar">ยังไม่ได้ตรวจ</string>
     <string name="elegi_adaptador">เลือกอะแดปเตอร์ OBD จากรายการ</string>

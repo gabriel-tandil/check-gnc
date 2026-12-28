@@ -146,6 +146,7 @@
     <string name="solo_lectura_aviso">قراءة فقط: لا يمسح أعطال الغاز</string>
     <string name="solo_lectura_estado">عطل الغاز (%1$s): لا يُمسح، قراءة فقط</string>
     <string name="solo_lectura_evento">تم اكتشاف عطل في الغاز. لم يُمسح لأن المسح التلقائي متوقف.</string>
+    <string name="borrar_todo_texto_gnc">تُمسح كل الرموز معًا وينطفئ ضوء فحص المحرك. عندما يكون المسح التلقائي متوقفًا، هذه هي طريقة مسحها.</string>
     <string name="idioma_auto">تلقائي (لغة الهاتف)</string>
     <string name="estado_sin_revisar">لم يُفحص بعد</string>
     <string name="elegi_adaptador">اختر محوّل OBD من القائمة</string>

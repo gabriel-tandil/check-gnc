@@ -146,6 +146,7 @@
     <string name="solo_lectura_aviso">Лише читання: не стирає помилки ГБО</string>
     <string name="solo_lectura_estado">Помилка ГБО (%1$s): не стирається, лише читання</string>
     <string name="solo_lectura_evento">Виявлено помилку ГБО. Не стерто, бо автоматичне стирання вимкнено.</string>
+    <string name="borrar_todo_texto_gnc">Усі коди стираються разом, і лампа Check Engine гасне. Коли автоматичне стирання вимкнено, стерти їх можна лише так.</string>
     <string name="idioma_auto">Автоматично (мова телефона)</string>
     <string name="estado_sin_revisar">Ще не перевірялося</string>
     <string name="elegi_adaptador">Виберіть адаптер OBD у списку</string>

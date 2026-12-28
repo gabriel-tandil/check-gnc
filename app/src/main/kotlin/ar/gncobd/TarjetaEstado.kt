@@ -223,6 +223,11 @@ internal fun TarjetaEstado(
                     stringResource(R.string.ayuda_es_del_gnc),
                     style = MaterialTheme.typography.bodySmall,
                 )
+            }
+            // El borrado a mano: con fallas que no son del GNC (no se borran solas), y en solo
+            // lectura con cualquier falla (ahí tampoco se borran las del GNC).
+            val hayCodigos = estado.confirmados.isNotEmpty() || estado.pendientes.isNotEmpty()
+            if (hayDesconocidas || (hayCodigos && !ajustes.borrarAutomatico)) {
                 OutlinedButton(onClick = onBorrarTodo, enabled = permisosOk && !estado.revisando) {
                     Text(stringResource(R.string.borrar_todo_igual))
                 }

@@ -146,6 +146,7 @@
     <string name="solo_lectura_aviso">Solo lectura: no borra las fallas del GNC</string>
     <string name="solo_lectura_estado">Falla del GNC (%1$s): no se borra, solo lectura</string>
     <string name="solo_lectura_evento">Falla del GNC detectada. No se borró porque el borrado automático está apagado.</string>
+    <string name="borrar_todo_texto_gnc">Se borran todos los códigos juntos y se apaga el Check Engine. Con el borrado automático apagado, es la forma de borrarlos.</string>
     <string name="idioma_auto">Automático (idioma del celular)</string>
     <string name="estado_sin_revisar">Todavía no se revisó</string>
     <string name="elegi_adaptador">Elegí el adaptador OBD en la lista</string>

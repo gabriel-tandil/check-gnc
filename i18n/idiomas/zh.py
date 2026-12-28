@@ -146,6 +146,7 @@ TEXTOS = {
     "solo_lectura_aviso": "只读：不清除天然气故障",
     "solo_lectura_estado": "天然气故障（%1$s）：不清除，只读",
     "solo_lectura_evento": "检测到天然气故障。未清除，因为自动清除已关闭。",
+    "borrar_todo_texto_gnc": "所有代码会一起清除，故障灯熄灭。自动清除关闭时，就用这种方式清除。",
     "idioma_auto": "自动（手机语言）",
     "estado_sin_revisar": "尚未检查",
     "elegi_adaptador": "请在列表中选择 OBD 适配器",

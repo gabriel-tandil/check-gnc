@@ -146,6 +146,7 @@ TEXTOS = {
     "solo_lectura_aviso": "อ่านอย่างเดียว: ไม่ลบข้อผิดพลาด NGV",
     "solo_lectura_estado": "ข้อผิดพลาด NGV (%1$s): ไม่ลบ อ่านอย่างเดียว",
     "solo_lectura_evento": "พบข้อผิดพลาด NGV ไม่ได้ลบ เพราะปิดการลบอัตโนมัติไว้",
+    "borrar_todo_texto_gnc": "ลบรหัสทั้งหมดพร้อมกันและไฟ Check Engine จะดับ เมื่อปิดการลบอัตโนมัติไว้ ต้องลบด้วยวิธีนี้",
     "idioma_auto": "อัตโนมัติ (ภาษาของโทรศัพท์)",
     "estado_sin_revisar": "ยังไม่ได้ตรวจ",
     "elegi_adaptador": "เลือกอะแดปเตอร์ OBD จากรายการ",

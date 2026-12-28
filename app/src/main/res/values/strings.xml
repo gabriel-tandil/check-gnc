@@ -146,6 +146,7 @@
     <string name="solo_lectura_aviso">Read only: doesn\'t clear CNG faults</string>
     <string name="solo_lectura_estado">CNG fault (%1$s): not cleared, read only</string>
     <string name="solo_lectura_evento">CNG fault detected. It wasn\'t cleared because automatic clearing is off.</string>
+    <string name="borrar_todo_texto_gnc">All codes are cleared together and the Check Engine light turns off. With automatic clearing off, this is the way to clear them.</string>
     <string name="idioma_auto">Automatic (phone language)</string>
     <string name="estado_sin_revisar">Not checked yet</string>
     <string name="elegi_adaptador">Choose the OBD adapter in the list</string>
