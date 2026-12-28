@@ -30,7 +30,7 @@ You don't need to open the app. While the phone is connected to the car:
 
 - It checks every few minutes. If there are only CNG codes, it clears them and checks that the Check Engine light went off.
 - If another fault shows up, **it clears nothing**, because clearing removes all codes together and the warning would be lost. It tells you by voice and with a notification. If you already know what it is, the screen has **Clear everything anyway…**.
-- **Alerts while driving** has the headlights reminder on the road and the hot engine warning.
+- **Alerts while driving** has the headlights reminder on the road and the hot engine warning. There is also the **Seat belt reminder**, off by default, for cars that don't warn about an unfastened belt.
 
 ### Cars that only clear with the engine off
 

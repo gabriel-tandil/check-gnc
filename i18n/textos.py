@@ -133,6 +133,10 @@ T = [
 ("ayuda_web", "Esta ayuda también está en internet, para mandársela a alguien que todavía no instaló la app:", "This help is also online, to send to someone who hasn't installed the app yet:"),
 ("con_sigue_obd", "cortado, sigue por OBD", "dropped, using OBD"),
 ("sigue_por_adaptador", "El Bluetooth del auto se cortó con el motor en marcha (por ejemplo, te alejaste con el celular, o la radio se conectó a otro celular). La app sigue revisando directamente con el adaptador OBD.", "The car's Bluetooth dropped with the engine running (for example, you walked away with the phone, or the radio connected to another phone). The app keeps checking directly through the OBD adapter."),
+("cinturon_titulo", "Recordatorio del cinturón", "Seat belt reminder"),
+("viaje_cinturon", "Cinturón", "Seat belt"),
+("voz_cinturon", "Acordate de ponerte el cinturón de seguridad", "Remember to fasten your seat belt"),
+("cinturon_ayuda", "Dice \"%1$s\" una vez por viaje, apenas el auto empieza a moverse. No sabe si ya lo tenés puesto: sirve para autos que no avisan del cinturón, o para que lo escuchen los de atrás.", "Says \"%1$s\" once per trip, as soon as the car starts moving. It does not know whether it is already fastened: useful for cars without a seat belt warning, or so the passengers in the back hear it."),
 ("idioma_auto", "Automático (idioma del celular)", "Automatic (phone language)"),
 # Monitor
 ("estado_sin_revisar", "Todavía no se revisó", "Not checked yet"),

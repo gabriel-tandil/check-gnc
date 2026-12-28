@@ -151,7 +151,7 @@ class ServicioMonitor : Service() {
     private fun actualizarVigilancia() {
         val a = Monitor.ajustes.value
         // También para borrar al apagar el motor en los autos que solo borran con el motor parado.
-        val debe = a.debeMonitorear && (a.avisoLuces || a.avisoTemperatura || a.borrarConMotorParado)
+        val debe = a.debeMonitorear && (a.avisoLuces || a.avisoTemperatura || a.avisoCinturon || a.borrarConMotorParado)
         if (debe && vigilancia?.isActive != true) {
             Monitor.tecnico("Servicio: empieza la vigilancia del viaje")
             vigilancia = alcance.launch {

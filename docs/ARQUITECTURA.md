@@ -107,6 +107,8 @@ OBD-II **no permite borrar un código solo**: el modo `04` borra todos juntos. P
 
 - **Luces:** como el auto no informa si las luces están prendidas, avisa **una vez por viaje**
   cuando se va un rato seguido (de fábrica, 1 minuto) a cierta velocidad o más (80 km/h).
+- **Cinturón** (si está activado): tampoco se sabe si está puesto; avisa **una vez por viaje** la
+  primera vez que se pasan 10 km/h.
 - **Motor caliente:** avisa cuando el refrigerante llega a la temperatura elegida (110 °C);
   repite cada 5 minutos mientras siga arriba; si baja 5 grados, se "rearma".
 - **Viaje nuevo:** cuando el motor se apaga (RPM 0 en dos lecturas seguidas) o pasan 2 minutos

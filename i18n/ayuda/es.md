@@ -29,7 +29,7 @@ No hace falta abrir la app. Mientras el celular está conectado al auto:
 
 - Revisa cada pocos minutos. Si solo hay códigos del GNC, los borra y verifica que el Check Engine quedó apagado.
 - Si aparece otra falla, **no borra nada**, porque el borrado se lleva todos los códigos juntos y se perdería el aviso. Avisa con la voz y una notificación. Si ya sabés qué es, en la pantalla está **{{borrar_todo_igual}}**.
-- En **{{viaje_titulo}}** están el recordatorio de luces en ruta y el aviso de motor caliente.
+- En **{{viaje_titulo}}** están el recordatorio de luces en ruta y el aviso de motor caliente. También está el **{{cinturon_titulo}}**, apagado de entrada, para autos que no avisan cuando falta el cinturón.
 
 ### Autos que solo borran con el motor apagado
 

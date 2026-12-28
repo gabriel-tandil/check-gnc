@@ -470,14 +470,15 @@ object Monitor {
                 val enMarcha = rpm?.let { it >= RPM_EN_MARCHA }
                 verMotor(enMarcha)
                 anotarSinAuto(enMarcha)
-                val config = listOf(a.avisoLuces, a.velocidadAviso, a.minutosAviso, a.avisoTemperatura, a.temperaturaMaxima)
+                val config = listOf(a.avisoLuces, a.velocidadAviso, a.minutosAviso, a.avisoTemperatura, a.temperaturaMaxima, a.avisoCinturon)
                 val v = vigia?.takeIf { vigiaConfig == config }
                     ?: VigiaViaje(
                         a.velocidadAviso, a.minutosAviso * 60, a.temperaturaMaxima,
                         avisarLuces = a.avisoLuces, avisarTemperatura = a.avisoTemperatura,
+                        avisarCinturon = a.avisoCinturon,
                     ).also {
                         // Cambiar los ajustes en pleno viaje no repite un aviso ya dado.
-                        if (vigia?.lucesAvisadas == true) it.marcarLucesAvisadas()
+                        vigia?.let { viejo -> it.marcarAvisados(viejo.lucesAvisadas, viejo.cinturonAvisado) }
                         vigia = it
                         vigiaConfig = config
                     }
@@ -519,6 +520,12 @@ object Monitor {
                 registrar(TipoEvento.LUCES, emptyList(), t(R.string.evento_luces_texto, Unidades.textoVelocidad(app, aviso.velocidad)))
                 Voz.decir(context, Frases.luces(context))
                 Notificaciones.luces(context, aviso.velocidad)
+            }
+
+            is AvisoViaje.Cinturon -> {
+                // Solo la voz: un aviso por viaje en el historial lo llenaría.
+                tecnico("Recordatorio del cinturón")
+                Voz.decir(context, Frases.cinturon(context))
             }
 
             is AvisoViaje.Temperatura -> {

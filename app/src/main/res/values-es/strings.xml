@@ -134,6 +134,10 @@
     <string name="ayuda_web">Esta ayuda también está en internet, para mandársela a alguien que todavía no instaló la app:</string>
     <string name="con_sigue_obd">cortado, sigue por OBD</string>
     <string name="sigue_por_adaptador">El Bluetooth del auto se cortó con el motor en marcha (por ejemplo, te alejaste con el celular, o la radio se conectó a otro celular). La app sigue revisando directamente con el adaptador OBD.</string>
+    <string name="cinturon_titulo">Recordatorio del cinturón</string>
+    <string name="viaje_cinturon">Cinturón</string>
+    <string name="voz_cinturon">Acordate de ponerte el cinturón de seguridad</string>
+    <string name="cinturon_ayuda">Dice \"%1$s\" una vez por viaje, apenas el auto empieza a moverse. No sabe si ya lo tenés puesto: sirve para autos que no avisan del cinturón, o para que lo escuchen los de atrás.</string>
     <string name="idioma_auto">Automático (idioma del celular)</string>
     <string name="estado_sin_revisar">Todavía no se revisó</string>
     <string name="elegi_adaptador">Elegí el adaptador OBD en la lista</string>

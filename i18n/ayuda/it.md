@@ -29,7 +29,7 @@ Non serve aprire l'app. Mentre il telefono è collegato all'auto:
 
 - Controlla ogni pochi minuti. Se ci sono solo codici del metano, li cancella e verifica che la spia Check Engine sia spenta.
 - Se compare un altro guasto, **non cancella nulla**, perché la cancellazione elimina tutti i codici insieme e l'avviso andrebbe perso. Avvisa con la voce e con una notifica. Se sai già cos'è, sullo schermo c'è **{{borrar_todo_igual}}**.
-- In **{{viaje_titulo}}** ci sono il promemoria dei fari in strada e l'avviso di motore caldo.
+- In **{{viaje_titulo}}** ci sono il promemoria dei fari in strada e l'avviso di motore caldo. C'è anche il **{{cinturon_titulo}}**, spento all'inizio, per le auto che non avvisano della cintura.
 
 ### Auto che cancellano solo a motore spento
 

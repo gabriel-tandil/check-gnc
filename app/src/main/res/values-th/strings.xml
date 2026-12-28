@@ -134,6 +134,10 @@
     <string name="ayuda_web">วิธีใช้นี้มีบนอินเทอร์เน็ตด้วย สำหรับส่งให้คนที่ยังไม่ได้ติดตั้งแอป:</string>
     <string name="con_sigue_obd">หลุด ใช้ OBD ต่อ</string>
     <string name="sigue_por_adaptador">บลูทูธของรถหลุดขณะเครื่องยนต์ติดอยู่ (เช่น คุณถือโทรศัพท์เดินออกไป หรือวิทยุไปเชื่อมกับโทรศัพท์เครื่องอื่น) แอปยังคงตรวจผ่านอะแดปเตอร์ OBD โดยตรง</string>
+    <string name="cinturon_titulo">เตือนคาดเข็มขัด</string>
+    <string name="viaje_cinturon">เข็มขัด</string>
+    <string name="voz_cinturon">อย่าลืมคาดเข็มขัดนิรภัย</string>
+    <string name="cinturon_ayuda">พูดว่า «%1$s» หนึ่งครั้งต่อการเดินทาง ทันทีที่รถเริ่มเคลื่อนที่ แอปไม่รู้ว่าคาดเข็มขัดแล้วหรือยัง เหมาะกับรถที่ไม่มีเสียงเตือนเข็มขัด หรือให้คนนั่งข้างหลังได้ยิน</string>
     <string name="idioma_auto">อัตโนมัติ (ภาษาของโทรศัพท์)</string>
     <string name="estado_sin_revisar">ยังไม่ได้ตรวจ</string>
     <string name="elegi_adaptador">เลือกอะแดปเตอร์ OBD จากรายการ</string>

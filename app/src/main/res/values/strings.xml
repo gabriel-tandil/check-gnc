@@ -134,6 +134,10 @@
     <string name="ayuda_web">This help is also online, to send to someone who hasn\'t installed the app yet:</string>
     <string name="con_sigue_obd">dropped, using OBD</string>
     <string name="sigue_por_adaptador">The car\'s Bluetooth dropped with the engine running (for example, you walked away with the phone, or the radio connected to another phone). The app keeps checking directly through the OBD adapter.</string>
+    <string name="cinturon_titulo">Seat belt reminder</string>
+    <string name="viaje_cinturon">Seat belt</string>
+    <string name="voz_cinturon">Remember to fasten your seat belt</string>
+    <string name="cinturon_ayuda">Says \"%1$s\" once per trip, as soon as the car starts moving. It does not know whether it is already fastened: useful for cars without a seat belt warning, or so the passengers in the back hear it.</string>
     <string name="idioma_auto">Automatic (phone language)</string>
     <string name="estado_sin_revisar">Not checked yet</string>
     <string name="elegi_adaptador">Choose the OBD adapter in the list</string>

@@ -30,7 +30,7 @@ Não é preciso abrir o app. Enquanto o celular está conectado ao carro:
 
 - Ele verifica a cada poucos minutos. Se houver só códigos do GNV, apaga e confere que o Check Engine ficou apagado.
 - Se aparecer outra falha, **não apaga nada**, porque apagar remove todos os códigos juntos e o aviso se perderia. Avisa por voz e com uma notificação. Se você já sabe o que é, na tela há **Apagar tudo mesmo assim…**.
-- Em **Avisos durante a viagem** ficam o lembrete de faróis na estrada e o aviso de motor quente.
+- Em **Avisos durante a viagem** ficam o lembrete de faróis na estrada e o aviso de motor quente. Também há o **Lembrete do cinto**, desligado de início, para carros que não avisam do cinto.
 
 ### Carros que só apagam com o motor desligado
 

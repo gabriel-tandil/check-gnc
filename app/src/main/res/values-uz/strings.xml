@@ -134,6 +134,10 @@
     <string name="ayuda_web">Bu yordam internetda ham bor, uni hali ilovani oʻrnatmagan odamga yuborish uchun:</string>
     <string name="con_sigue_obd">uzildi, OBD orqali</string>
     <string name="sigue_por_adaptador">Dvigatel ishlab turganda mashina Bluetooth\'i uzildi (masalan, telefon bilan uzoqlashdingiz yoki magnitola boshqa telefonga ulandi). Ilova tekshiruvni bevosita OBD adapter orqali davom ettiradi.</string>
+    <string name="cinturon_titulo">Kamar eslatmasi</string>
+    <string name="viaje_cinturon">Kamar</string>
+    <string name="voz_cinturon">Xavfsizlik kamarini taqishni unutmang</string>
+    <string name="cinturon_ayuda">Har safarda bir marta, mashina yura boshlashi bilan «%1$s» deydi. Kamar taqilganini bilmaydi: kamar ogohlantirishi yoʻq mashinalar uchun yoki orqadagilar eshitishi uchun.</string>
     <string name="idioma_auto">Avtomatik (telefon tili)</string>
     <string name="estado_sin_revisar">Hali tekshirilmagan</string>
     <string name="elegi_adaptador">Roʻyxatdan OBD adapterni tanlang</string>

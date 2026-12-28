@@ -22,6 +22,10 @@ object Frases {
 
     fun luces(context: Context) = ajustes().vozLuces ?: lucesOriginal(context)
 
+    fun cinturonOriginal(context: Context) = Idioma.texto(context, R.string.voz_cinturon)
+
+    fun cinturon(context: Context) = ajustes().vozCinturon ?: cinturonOriginal(context)
+
     fun motor(context: Context, grados: Int) =
         (ajustes().vozMotor ?: motorOriginal(context)).replace(TEMP, Unidades.vozTemperatura(context, grados))
 

@@ -21,7 +21,8 @@ Check Engine light that a CNG (natural gas) conversion kit turns on.
   also has an always-on mode and a "Check now" button.
 - **While driving** it reads speed, RPM and coolant temperature every 5 seconds: it reminds
   you once per trip to turn on the headlights after driving fast for a while, and warns you
-  by voice if the engine gets too hot.
+  by voice if the engine gets too hot. Optionally, it reminds you of the seat belt when the car
+  starts moving, for cars without a seat belt warning.
 
 It should work with any OBD-II car with a CNG kit (any car sold since about 2001 in Europe
 and Latin America, 1996 in the US) and any car audio or hands-free system with Bluetooth.
@@ -240,6 +241,10 @@ esté en silencio o en No molestar.
   por viaje**: frenar y volver a acelerar no lo repite. Un viaje nuevo empieza al apagar el
   motor y volver a prenderlo (RPM en 0 o el auto sin contestar en dos lecturas seguidas), o
   si el celular estuvo más de 2 minutos sin leer al auto.
+- **Recordatorio del cinturón** (apagado de fábrica): dice **"Acordate de ponerte el cinturón
+  de seguridad"** una vez por viaje, la primera vez que el auto pasa los 10 km/h. Tampoco sabe
+  si está puesto (es otro dato de la red de carrocería): sirve para autos que no avisan, o
+  para que lo escuchen los de atrás. Solo habla, no deja nada en el historial.
 - **Motor caliente:** si el refrigerante llega a **110 °C**, avisa con la voz y con una
   notificación, diciendo la temperatura. Mientras siga arriba, repite cada 5 minutos; si
   baja 5 grados y vuelve a subir, avisa enseguida.

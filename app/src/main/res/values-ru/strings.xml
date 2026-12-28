@@ -134,6 +134,10 @@
     <string name="ayuda_web">Эта справка есть и в интернете — её можно отправить тому, кто ещё не установил приложение:</string>
     <string name="con_sigue_obd">обрыв, работаю через OBD</string>
     <string name="sigue_por_adaptador">Bluetooth машины отключился при работающем двигателе (например, вы отошли с телефоном или магнитола подключилась к другому телефону). Приложение продолжает проверку напрямую через адаптер OBD.</string>
+    <string name="cinturon_titulo">Напоминание о ремне</string>
+    <string name="viaje_cinturon">Ремень</string>
+    <string name="voz_cinturon">Не забудьте пристегнуть ремень безопасности</string>
+    <string name="cinturon_ayuda">Говорит «%1$s» один раз за поездку, как только машина трогается. Не знает, пристёгнуты ли вы: пригодится в машинах без сигнала ремня или чтобы услышали задние пассажиры.</string>
     <string name="idioma_auto">Автоматически (язык телефона)</string>
     <string name="estado_sin_revisar">Ещё не проверялось</string>
     <string name="elegi_adaptador">Выберите адаптер OBD в списке</string>

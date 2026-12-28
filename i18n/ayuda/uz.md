@@ -29,7 +29,7 @@ Ilovani ochish shart emas. Telefon mashinaga ulangan ekan:
 
 - U har bir necha daqiqada tekshiradi. Faqat metan kodlari boʻlsa, ularni oʻchiradi va Check Engine oʻchganini tekshiradi.
 - Boshqa nosozlik chiqsa, **hech narsa oʻchirilmaydi**, chunki oʻchirish barcha kodlarni birga oʻchiradi va ogohlantirish yoʻqolardi. Ovoz va bildirishnoma bilan xabar beradi. Nima ekanini bilsangiz, ekranda **{{borrar_todo_igual}}** bor.
-- **{{viaje_titulo}}** boʻlimida yoʻlda faralarni yoqish eslatmasi va dvigatel qizishi haqida ogohlantirish bor.
+- **{{viaje_titulo}}** boʻlimida yoʻlda faralarni yoqish eslatmasi va dvigatel qizishi haqida ogohlantirish bor. **{{cinturon_titulo}}** ham bor, boshida oʻchiq, kamar taqilmaganda ogohlantirmaydigan mashinalar uchun.
 
 ### Faqat dvigatel oʻchiq paytda oʻchiradigan mashinalar
 

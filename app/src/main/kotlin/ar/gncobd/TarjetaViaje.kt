@@ -100,7 +100,8 @@ import java.util.Locale
 internal fun TarjetaViaje(ajustes: Ajustes) {
     val ctx = LocalContext.current
     var abierta by rememberSaveable { mutableStateOf(false) }
-    val resumen = listOf(
+    val resumen = listOfNotNull(
+        if (ajustes.avisoCinturon) stringResource(R.string.viaje_cinturon) else null,
         if (ajustes.avisoLuces) stringResource(R.string.viaje_luces_si, Unidades.textoVelocidad(ctx, ajustes.velocidadAviso, ajustes)) else stringResource(R.string.viaje_luces_no),
         if (ajustes.avisoTemperatura) stringResource(R.string.viaje_motor_si, Unidades.textoTemperatura(ctx, ajustes.temperaturaMaxima, ajustes)) else stringResource(R.string.viaje_motor_no),
     ).joinToString(" · ")
@@ -143,6 +144,28 @@ internal fun TarjetaViaje(ajustes: Ajustes) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { Voz.decir(ctx, Frases.luces(ctx)) }) { Text(stringResource(R.string.probar_voz)) }
             EditarVoz(ajustes.vozLuces, Frases.lucesOriginal(ctx), null) { v -> Monitor.cambiarAjustes { it.copy(vozLuces = v) } }
+        }
+
+        HorizontalDivider()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.cinturon_titulo))
+                Text(
+                    stringResource(R.string.cinturon_ayuda, stringResource(R.string.voz_cinturon)),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Switch(
+                checked = ajustes.avisoCinturon,
+                onCheckedChange = { v ->
+                    Monitor.cambiarAjustes { it.copy(avisoCinturon = v) }
+                    ServicioMonitor.ajustesCambiados(ctx)
+                },
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { Voz.decir(ctx, Frases.cinturon(ctx)) }) { Text(stringResource(R.string.probar_voz)) }
+            EditarVoz(ajustes.vozCinturon, Frases.cinturonOriginal(ctx), null) { v -> Monitor.cambiarAjustes { it.copy(vozCinturon = v) } }
         }
 
         HorizontalDivider()

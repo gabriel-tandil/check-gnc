@@ -77,4 +77,24 @@ class VigiaViajeTest {
         val v = vigia()
         assertTrue(v.durante(0, 60, null, temp = null).isEmpty())
     }
+
+    @Test
+    fun cinturonUnaVezPorViajeAlEmpezarAMoverse() {
+        val v = VigiaViaje(80, 60, 110, avisarCinturon = true)
+        assertEquals(emptyList(), v.actualizar(0, 0, 800, 80))
+        assertEquals(emptyList(), v.actualizar(5_000, 6, 900, 80))
+        assertEquals(listOf<AvisoViaje>(AvisoViaje.Cinturon), v.actualizar(10_000, 15, 1500, 80))
+        assertEquals(emptyList(), v.actualizar(15_000, 30, 2000, 80))
+        // Se apaga y se prende el motor: viaje nuevo, vuelve a recordar.
+        v.actualizar(20_000, 0, 0, 80)
+        v.actualizar(25_000, 0, 0, 80)
+        v.actualizar(30_000, 0, 800, 80)
+        assertEquals(listOf<AvisoViaje>(AvisoViaje.Cinturon), v.actualizar(35_000, 12, 1500, 80))
+    }
+
+    @Test
+    fun cinturonApagadoNoAvisa() {
+        val v = VigiaViaje(80, 60, 110)
+        assertEquals(emptyList(), v.actualizar(0, 30, 2000, 80))
+    }
 }
