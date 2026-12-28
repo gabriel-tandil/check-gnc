@@ -464,18 +464,19 @@ object Monitor {
                 val sesion = SesionElm(c.transporte)
                 val velocidad = sesion.leerVelocidad()
                 val rpm = sesion.leerRpm()
-                val temperatura = if (a.avisoTemperatura) sesion.leerTemperatura() else null
+                // Se lee aunque el aviso de motor caliente esté apagado: se muestra en el estado.
+                val temperatura = sesion.leerTemperatura()
                 val ahora = System.currentTimeMillis()
                 _vivo.value = Vivo(ahora, velocidad, rpm, temperatura)
                 val enMarcha = rpm?.let { it >= RPM_EN_MARCHA }
                 verMotor(enMarcha)
                 anotarSinAuto(enMarcha)
-                val config = listOf(a.avisoLuces, a.velocidadAviso, a.minutosAviso, a.avisoTemperatura, a.temperaturaMaxima, a.avisoCinturon)
+                val config = listOf(a.avisoLuces, a.velocidadAviso, a.minutosAviso, a.avisoTemperatura, a.temperaturaMaxima, a.avisoCinturon, a.velocidadCinturon)
                 val v = vigia?.takeIf { vigiaConfig == config }
                     ?: VigiaViaje(
                         a.velocidadAviso, a.minutosAviso * 60, a.temperaturaMaxima,
                         avisarLuces = a.avisoLuces, avisarTemperatura = a.avisoTemperatura,
-                        avisarCinturon = a.avisoCinturon,
+                        avisarCinturon = a.avisoCinturon, velocidadCinturon = a.velocidadCinturon,
                     ).also {
                         // Cambiar los ajustes en pleno viaje no repite un aviso ya dado.
                         vigia?.let { viejo -> it.marcarAvisados(viejo.lucesAvisadas, viejo.cinturonAvisado) }

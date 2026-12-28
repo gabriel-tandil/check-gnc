@@ -242,7 +242,7 @@ esté en silencio o en No molestar.
   motor y volver a prenderlo (RPM en 0 o el auto sin contestar en dos lecturas seguidas), o
   si el celular estuvo más de 2 minutos sin leer al auto.
 - **Recordatorio del cinturón** (apagado de fábrica): dice **"Acordate de ponerte el cinturón
-  de seguridad"** una vez por viaje, la primera vez que el auto pasa los 10 km/h. Tampoco sabe
+  de seguridad"** una vez por viaje, la primera vez que el auto pasa los 10 km/h (se puede cambiar). Tampoco sabe
   si está puesto (es otro dato de la red de carrocería): sirve para autos que no avisan, o
   para que lo escuchen los de atrás. Solo habla, no deja nada en el historial.
 - **Motor caliente:** si el refrigerante llega a **110 °C**, avisa con la voz y con una

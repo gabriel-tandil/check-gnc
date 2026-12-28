@@ -159,7 +159,7 @@ internal fun TarjetaEstado(
                 }
             }
             vivo?.let { v ->
-                val caliente = (v.temperatura ?: 0) >= ajustes.temperaturaMaxima
+                val caliente = ajustes.avisoTemperatura && (v.temperatura ?: 0) >= ajustes.temperaturaMaxima
                 val viejo = ahora - v.momento > 15_000
                 // Una fila de tres recuadros iguales, para que los valores no se corran al cambiar.
                 Row(

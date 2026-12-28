@@ -40,6 +40,7 @@ data class Ajustes(
     val vozFallas: String? = null,
     /** Recordatorio hablado del cinturón al empezar a moverse, una vez por viaje (para autos sin ese aviso). */
     val avisoCinturon: Boolean = false,
+    val velocidadCinturon: Int = 10,
     val vozCinturon: String? = null,
     /**
      * Los códigos del GNC que solo están pendientes (la luz apagada) se borran en la primera
@@ -117,6 +118,7 @@ class Almacen(context: Context) {
         vozMotor = prefs.getString("vozMotor", null),
         vozFallas = prefs.getString("vozFallas", null),
         avisoCinturon = prefs.getBoolean("avisoCinturon", false),
+        velocidadCinturon = prefs.getInt("velocidadCinturon", 10),
         vozCinturon = prefs.getString("vozCinturon", null),
         borrarAlInicio = prefs.getBoolean("borrarAlInicio", true),
         borrarConMotorParado = prefs.getBoolean("borrarConMotorParado", false),
@@ -145,6 +147,7 @@ class Almacen(context: Context) {
             .putString("vozMotor", a.vozMotor)
             .putString("vozFallas", a.vozFallas)
             .putBoolean("avisoCinturon", a.avisoCinturon)
+            .putInt("velocidadCinturon", a.velocidadCinturon)
             .putString("vozCinturon", a.vozCinturon)
             .putBoolean("borrarAlInicio", a.borrarAlInicio)
             .putBoolean("borrarConMotorParado", a.borrarConMotorParado)

@@ -163,6 +163,14 @@ internal fun TarjetaViaje(ajustes: Ajustes) {
                 },
             )
         }
+        CampoNumero(
+            stringResource(R.string.campo_desde_kmh, Unidades.nombreVelocidad(ctx, ajustes)),
+            Unidades.velocidad(ajustes.velocidadCinturon, ajustes),
+            Unidades.rangoVelocidad(1..60, ajustes),
+            Modifier.fillMaxWidth(),
+        ) { v ->
+            Monitor.cambiarAjustes { it.copy(velocidadCinturon = Unidades.aKmh(v, it)) }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { Voz.decir(ctx, Frases.cinturon(ctx)) }) { Text(stringResource(R.string.probar_voz)) }
             EditarVoz(ajustes.vozCinturon, Frases.cinturonOriginal(ctx), null) { v -> Monitor.cambiarAjustes { it.copy(vozCinturon = v) } }
