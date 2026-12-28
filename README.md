@@ -221,6 +221,12 @@ en el siguiente ciclo.
   de alarma: suena aunque el celular esté en silencio o en No molestar; si el volumen de
   alarma está muy bajo, lo sube mientras habla. Hay un botón "Probar la voz". Con No
   molestar en "Silencio total" ni las alarmas suenan.
+- **Solo lectura:** con "Borrar solas las fallas del GNC" apagado, la app revisa igual pero no
+  borra nada: muestra las fallas del GNC (sin voz, una vez cada una en el historial) y las otras
+  avisan como siempre. Sirve antes de la VTV (cada borrado reinicia los monitores de
+  preparación) o para llevar el auto al taller. El borrado a mano sigue andando.
+- **Apagar la app:** el interruptor "Activa" de la tarjeta Estado la apaga del todo: no arranca
+  con el celular ni al subir al auto, no revisa, no borra y no queda la notificación fija.
 - **Textos de los avisos hablados:** cada aviso (luces, motor caliente y fallas) tiene un
   botón "Cambiar el texto". En el de la temperatura, `{temp}` marca dónde va la temperatura;
   en el de las fallas se cambia la frase del principio, y después se dicen los códigos.

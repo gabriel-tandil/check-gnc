@@ -60,16 +60,20 @@ data class Ajustes(
      * el auto deje de contestar o pase un rato sin encontrarlo (ver [Monitor]). No se guarda.
      */
     val siguePorAdaptador: Boolean = false,
+    /** La app está prendida. Apagada no arranca sola, no revisa ni borra (solo a mano, con "Revisar ahora"). */
+    val activa: Boolean = true,
+    /** Borra solas las fallas del GNC. Apagado es "solo lectura": las muestra pero no las borra. */
+    val borrarAutomatico: Boolean = true,
 ) {
     /**
      * El servicio tiene que estar revisando. Con el Bluetooth del auto elegido, solo mientras
      * está conectado: si no está, el auto no está cerca y probar solo daría errores. Sin el
      * Bluetooth del auto elegido, cuando está el monitoreo fijo.
      */
-    val debeMonitorear: Boolean get() = if (direccionAuto != null) autoConectado || siguePorAdaptador else monitoreoActivo
+    val debeMonitorear: Boolean get() = activa && (if (direccionAuto != null) autoConectado || siguePorAdaptador else monitoreoActivo)
 
     /** El servicio tiene que estar corriendo, revise o no. */
-    val servicioNecesario: Boolean get() = mantenerActiva || debeMonitorear
+    val servicioNecesario: Boolean get() = activa && (mantenerActiva || debeMonitorear)
 }
 
 enum class TipoEvento(@StringRes val titulo: Int) {
@@ -118,6 +122,8 @@ class Almacen(context: Context) {
         vozMotor = prefs.getString("vozMotor", null),
         vozFallas = prefs.getString("vozFallas", null),
         avisoCinturon = prefs.getBoolean("avisoCinturon", false),
+        activa = prefs.getBoolean("activa", true),
+        borrarAutomatico = prefs.getBoolean("borrarAutomatico", true),
         velocidadCinturon = prefs.getInt("velocidadCinturon", 10),
         vozCinturon = prefs.getString("vozCinturon", null),
         borrarAlInicio = prefs.getBoolean("borrarAlInicio", true),
@@ -147,6 +153,8 @@ class Almacen(context: Context) {
             .putString("vozMotor", a.vozMotor)
             .putString("vozFallas", a.vozFallas)
             .putBoolean("avisoCinturon", a.avisoCinturon)
+            .putBoolean("activa", a.activa)
+            .putBoolean("borrarAutomatico", a.borrarAutomatico)
             .putInt("velocidadCinturon", a.velocidadCinturon)
             .putString("vozCinturon", a.vozCinturon)
             .putBoolean("borrarAlInicio", a.borrarAlInicio)

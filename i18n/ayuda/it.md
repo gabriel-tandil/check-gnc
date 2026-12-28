@@ -40,6 +40,7 @@ Alcune auto non permettono di cancellare i codici a motore acceso. L'app se ne a
 - **{{segundo_titulo}}**: "{{mantener_activa}}" e "{{monitoreo_siempre}}".
 - **{{conocidos_titulo}}**: i codici che si cancellano da soli e "{{borrar_inicio_titulo}}" (attivo: cancella al massimo una volta per viaggio).
 - **{{config_titulo}}**: lingua e unità.
+- **{{app_activa_corto}}** (in alto, in {{estado}}): spegnila se non vuoi che l'app si avvii né controlli. **{{borrar_auto_titulo}}** (in {{conocidos_titulo}}): se spento, legge soltanto e non cancella nulla; utile prima della revisione o per andare in officina.
 - Alcuni telefoni (Xiaomi, Samsung, Huawei e altri) chiudono le app che lavorano in background. Se l'app smette di partire da sola, toglila dall'ottimizzazione della batteria nelle impostazioni del telefono.
 
 ## Problemi frequenti

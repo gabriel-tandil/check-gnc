@@ -118,6 +118,15 @@ internal fun TarjetaEstado(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.estado), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 if (estado.revisando) CircularProgressIndicator(Modifier.padding(4.dp))
+                Text(stringResource(R.string.app_activa_corto), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(end = 8.dp))
+                Switch(
+                    checked = ajustes.activa,
+                    onCheckedChange = { v ->
+                        Monitor.cambiarAjustes { it.copy(activa = v) }
+                        ServicioMonitor.ajustesCambiados(ctx)
+                        if (v) Monitor.comprobarAuto(ctx, "al prender la app")
+                    },
+                )
             }
             val adaptador by Monitor.adaptador.collectAsStateWithLifecycle()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -141,8 +150,18 @@ internal fun TarjetaEstado(
             }
             // En espera (sin el Bluetooth del auto conectado) el resultado es de la última revisión,
             // quizás de hace horas: no va como título, que parecería que está pasando ahora.
-            val enEspera = ajustes.direccionAuto != null && !ajustes.debeMonitorear && !estado.revisando
-            Text(if (enEspera) stringResource(R.string.auto_esperando) else estado.mensaje, fontWeight = FontWeight.SemiBold)
+            val enEspera = (!ajustes.activa || ajustes.direccionAuto != null) && !ajustes.debeMonitorear && !estado.revisando
+            val titulo = when {
+                !ajustes.activa && !estado.revisando -> stringResource(R.string.app_apagada)
+                enEspera -> stringResource(R.string.auto_esperando)
+                else -> estado.mensaje
+            }
+            Text(titulo, fontWeight = FontWeight.SemiBold)
+            if (!ajustes.activa) {
+                Text(stringResource(R.string.app_apagada_ayuda), style = MaterialTheme.typography.bodySmall)
+            } else if (!ajustes.borrarAutomatico) {
+                Text(stringResource(R.string.solo_lectura_aviso), style = MaterialTheme.typography.bodySmall, color = AMBAR)
+            }
             estado.ultimaRevision?.let {
                 val fecha = FECHA.format(Date(it))
                 Text(

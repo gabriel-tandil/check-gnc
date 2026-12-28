@@ -40,6 +40,7 @@ Alguns carros não deixam apagar os códigos com o motor ligado. O app percebe s
 - **{{segundo_titulo}}**: "{{mantener_activa}}" e "{{monitoreo_siempre}}".
 - **{{conocidos_titulo}}**: os códigos que são apagados sozinhos e "{{borrar_inicio_titulo}}" (ativado, apaga no máximo uma vez por viagem).
 - **{{config_titulo}}**: idioma e unidades.
+- **{{app_activa_corto}}** (em cima, em {{estado}}): desligue se não quiser que o app inicie nem verifique. **{{borrar_auto_titulo}}** (em {{conocidos_titulo}}): desligado, só lê e não apaga nada; útil antes da inspeção ou para levar o carro à oficina.
 - Alguns celulares (Xiaomi, Samsung, Huawei e outros) fecham os apps que trabalham em segundo plano. Se o app deixar de iniciar sozinho, tire-o da otimização de bateria nas configurações do celular.
 
 ## Problemas frequentes

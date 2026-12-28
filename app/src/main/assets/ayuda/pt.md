@@ -40,6 +40,7 @@ Alguns carros não deixam apagar os códigos com o motor ligado. O app percebe s
 - **Segundo plano e avisos**: "Iniciar sozinho ao ligar o celular" e "Verificar sempre, mesmo fora do carro".
 - **Códigos do GNV (apagados automaticamente)**: os códigos que são apagados sozinhos e "Apagar os pendentes só no início da viagem" (ativado, apaga no máximo uma vez por viagem).
 - **Configurações**: idioma e unidades.
+- **Ativo** (em cima, em Status): desligue se não quiser que o app inicie nem verifique. **Apagar sozinho as falhas do GNV** (em Códigos do GNV (apagados automaticamente)): desligado, só lê e não apaga nada; útil antes da inspeção ou para levar o carro à oficina.
 - Alguns celulares (Xiaomi, Samsung, Huawei e outros) fecham os apps que trabalham em segundo plano. Se o app deixar de iniciar sozinho, tire-o da otimização de bateria nas configurações do celular.
 
 ## Problemas frequentes

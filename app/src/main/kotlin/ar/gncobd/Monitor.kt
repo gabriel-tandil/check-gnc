@@ -225,7 +225,7 @@ object Monitor {
     fun comprobarAuto(context: Context, origen: String) {
         val a = _ajustes.value
         val direccion = a.direccionAuto ?: return
-        if (a.autoConectado || detenidoHastaConexion) return
+        if (a.autoConectado || detenidoHastaConexion || !a.activa) return
         if (!TransporteBluetooth.estaConectado(context, direccion)) return
         tecnico("Bluetooth del auto: ya estaba conectado ($origen)")
         cambiarAjustes { it.copy(autoConectado = true) }
@@ -389,6 +389,10 @@ object Monitor {
 
     @Volatile
     private var infoLeida = 0L
+
+    /** Solo lectura: los códigos del GNC ya anotados en el historial (se anotan de nuevo si vuelven). */
+    @Volatile
+    private var gncSinBorrar: Set<String> = emptySet()
 
     /** Guarda los datos del auto y del adaptador para el registro. Si algo falla, no importa. */
     private fun guardarInfo(sesion: SesionElm) {
@@ -581,15 +585,18 @@ object Monitor {
 
     private fun revisarYActuar(context: Context, sesion: SesionElm, conocidos: Set<String>, borrarPendientesInicio: Boolean) {
         val soloParado = _ajustes.value.borrarConMotorParado
+        // Solo lectura: se revisa igual, pero no se manda ningún borrado automático.
+        val soloLectura = !_ajustes.value.borrarAutomatico
         // En los autos que solo borran con el motor parado no se intenta con el motor en marcha.
         // Con el motor parado se borra todo, también los pendientes: es el principio o el final del viaje.
-        val esperarMotor = soloParado && motorEnMarcha(sesion) == true
+        val esperarMotor = !soloLectura && soloParado && motorEnMarcha(sesion) == true
         val borrarPendientes = soloParado || borrarPendientesInicio
-        val r = sesion.revisar(conocidos, permitirBorrar = !esperarMotor, borrarPendientes = borrarPendientes)
+        val r = sesion.revisar(conocidos, permitirBorrar = !esperarMotor && !soloLectura, borrarPendientes = borrarPendientes)
         when (val d = r.decision) {
             is Decision.SinFallas -> {
                 borrarAlApagar = false
                 almacen.gncBloqueadas = emptySet()
+                gncSinBorrar = emptySet()
                 // Un pendiente dejado para este viaje que ya no está (la computadora lo retiró
                 // sola): no queda anotado, o un Check Engine posterior se tomaría como suyo.
                 almacen.postergados = emptySet()
@@ -609,6 +616,17 @@ object Monitor {
                 almacen.ultimasDesconocidas = emptySet()
                 almacen.ultimasConfirmadas = emptySet()
                 when {
+                    soloLectura -> {
+                        // Se anota una vez cada código (sin voz): no en cada revisión.
+                        val nuevos = d.codigos.toSet() - gncSinBorrar
+                        gncSinBorrar = d.codigos.toSet()
+                        if (nuevos.isNotEmpty()) {
+                            tecnico("Solo lectura: ${nuevos.joinToString()} no se borra")
+                            registrar(TipoEvento.INFO, nuevos.toList(), t(R.string.solo_lectura_evento))
+                        }
+                        terminar(t(R.string.solo_lectura_estado, d.codigos.joinToString()), r.confirmados, r.pendientes, emptyList())
+                    }
+
                     esperarMotor -> {
                         borrarAlApagar = true
                         tecnico("Para borrar ${d.codigos.joinToString()}: este auto solo borra con el motor parado, se borra al apagarlo")
@@ -694,7 +712,8 @@ object Monitor {
                 borrarAlApagar = false
                 esperandoContacto = false
                 almacen.postergados = emptySet()
-                avisarGncBloqueada(context, d, r.confirmados)
+                // En solo lectura no hay nada que "desbloquear": no se iba a borrar igual.
+                if (!soloLectura) avisarGncBloqueada(context, d, r.confirmados)
                 val nuevas = d.desconocidas.toSet()
                 // Las que ya prenden la luz. Las pendientes solo van en la notificación: la voz
                 // avisa recién cuando la falla prende el Check Engine.

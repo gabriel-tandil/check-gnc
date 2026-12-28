@@ -138,6 +138,14 @@
     <string name="viaje_cinturon">Cinturón</string>
     <string name="voz_cinturon">Acordate de ponerte el cinturón de seguridad</string>
     <string name="cinturon_ayuda">Dice \"%1$s\" una vez por viaje, apenas el auto empieza a moverse. No sabe si ya lo tenés puesto: sirve para autos que no avisan del cinturón, o para que lo escuchen los de atrás.</string>
+    <string name="app_activa_corto">Activa</string>
+    <string name="app_apagada">La app está apagada: no revisa ni borra</string>
+    <string name="app_apagada_ayuda">No arranca sola con el celular ni al subir al auto. Para prenderla, usá el interruptor de arriba.</string>
+    <string name="borrar_auto_titulo">Borrar solas las fallas del GNC</string>
+    <string name="borrar_auto_ayuda">Apagado, la app solo lee: muestra las fallas del GNC pero no las borra. Sirve, por ejemplo, antes de la VTV o para llevar el auto al taller. Las otras fallas avisan igual, y el botón para borrar a mano sigue andando.</string>
+    <string name="solo_lectura_aviso">Solo lectura: no borra las fallas del GNC</string>
+    <string name="solo_lectura_estado">Falla del GNC (%1$s): no se borra, solo lectura</string>
+    <string name="solo_lectura_evento">Falla del GNC detectada. No se borró porque el borrado automático está apagado.</string>
     <string name="idioma_auto">Automático (idioma del celular)</string>
     <string name="estado_sin_revisar">Todavía no se revisó</string>
     <string name="elegi_adaptador">Elegí el adaptador OBD en la lista</string>

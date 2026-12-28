@@ -138,6 +138,14 @@
     <string name="viaje_cinturon">کمربند</string>
     <string name="voz_cinturon">یادتان باشد کمربند ایمنی را ببندید</string>
     <string name="cinturon_ayuda">یک بار در هر سفر، همین که خودرو راه می‌افتد، می‌گوید «%1$s». نمی‌داند کمربند بسته است یا نه: برای خودروهای بدون هشدار کمربند، یا برای اینکه سرنشینان عقب بشنوند.</string>
+    <string name="app_activa_corto">فعال</string>
+    <string name="app_apagada">برنامه خاموش است: بررسی و پاک نمی‌کند</string>
+    <string name="app_apagada_ayuda">نه با روشن شدن گوشی خودش شروع می‌شود و نه وقتی سوار خودرو می‌شوید. برای روشن کردن، از کلید بالا استفاده کنید.</string>
+    <string name="borrar_auto_titulo">پاک کردن خودکار خطاهای سی‌ان‌جی</string>
+    <string name="borrar_auto_ayuda">اگر خاموش باشد، برنامه فقط می‌خواند: خطاهای سی‌ان‌جی را نشان می‌دهد ولی پاک نمی‌کند. مثلاً پیش از معاینه فنی یا بردن خودرو به تعمیرگاه به کار می‌آید. خطاهای دیگر مثل قبل هشدار می‌دهند و دکمه پاک کردن دستی هم کار می‌کند.</string>
+    <string name="solo_lectura_aviso">فقط خواندن: خطاهای سی‌ان‌جی را پاک نمی‌کند</string>
+    <string name="solo_lectura_estado">خطای سی‌ان‌جی (%1$s): پاک نمی‌شود، فقط خواندن</string>
+    <string name="solo_lectura_evento">خطای سی‌ان‌جی پیدا شد. پاک نشد، چون پاک کردن خودکار خاموش است.</string>
     <string name="idioma_auto">خودکار (زبان گوشی)</string>
     <string name="estado_sin_revisar">هنوز بررسی نشده</string>
     <string name="elegi_adaptador">آداپتور OBD را از فهرست انتخاب کنید</string>

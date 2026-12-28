@@ -138,6 +138,14 @@
     <string name="viaje_cinturon">الحزام</string>
     <string name="voz_cinturon">تذكّر ربط حزام الأمان</string>
     <string name="cinturon_ayuda">يقول «%1$s» مرة في كل رحلة، بمجرد أن تبدأ السيارة بالتحرك. لا يعرف إن كان الحزام مربوطًا: مفيد للسيارات التي لا تنبّه للحزام، أو ليسمعه ركاب الخلف.</string>
+    <string name="app_activa_corto">مفعّل</string>
+    <string name="app_apagada">التطبيق متوقف: لا يفحص ولا يمسح</string>
+    <string name="app_apagada_ayuda">لا يبدأ وحده مع الهاتف ولا عند ركوب السيارة. لتشغيله استخدم المفتاح في الأعلى.</string>
+    <string name="borrar_auto_titulo">مسح أعطال الغاز تلقائيًا</string>
+    <string name="borrar_auto_ayuda">عند الإيقاف يكتفي التطبيق بالقراءة: يعرض أعطال الغاز ولا يمسحها. مفيد مثلًا قبل الفحص الدوري أو لأخذ السيارة إلى الورشة. الأعطال الأخرى تنبّه كالمعتاد، وزر المسح اليدوي يعمل.</string>
+    <string name="solo_lectura_aviso">قراءة فقط: لا يمسح أعطال الغاز</string>
+    <string name="solo_lectura_estado">عطل الغاز (%1$s): لا يُمسح، قراءة فقط</string>
+    <string name="solo_lectura_evento">تم اكتشاف عطل في الغاز. لم يُمسح لأن المسح التلقائي متوقف.</string>
     <string name="idioma_auto">تلقائي (لغة الهاتف)</string>
     <string name="estado_sin_revisar">لم يُفحص بعد</string>
     <string name="elegi_adaptador">اختر محوّل OBD من القائمة</string>

@@ -40,6 +40,7 @@ Baʼzi mashinalar dvigatel ishlab turganda kodlarni oʻchirishga yoʻl qoʻymayd
 - **{{segundo_titulo}}**: «{{mantener_activa}}» va «{{monitoreo_siempre}}».
 - **{{conocidos_titulo}}**: oʻzi oʻchiriladigan kodlar va «{{borrar_inicio_titulo}}» (yoqilgan boʻlsa, har safarda koʻpi bilan bir marta oʻchiradi).
 - **{{config_titulo}}**: til va birliklar.
+- **{{app_activa_corto}}** (yuqorida, «{{estado}}» ichida): ilova ishga tushishini yoki tekshirishini istamasangiz, oʻchiring. **{{borrar_auto_titulo}}** («{{conocidos_titulo}}» ichida): oʻchiq boʻlsa faqat oʻqiydi va hech narsani oʻchirmaydi; texnik koʻrik yoki ustaga borishdan oldin foydali.
 - Baʼzi telefonlar (Xiaomi, Samsung, Huawei va boshqalar) fonda ishlaydigan ilovalarni yopadi. Ilova oʻzi ishga tushmay qolsa, telefon sozlamalarida uni batareyani tejash roʻyxatidan chiqaring.
 
 ## Koʻp uchraydigan muammolar

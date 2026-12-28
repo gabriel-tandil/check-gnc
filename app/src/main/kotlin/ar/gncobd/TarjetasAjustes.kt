@@ -186,8 +186,20 @@ internal fun TarjetaConocidos(ajustes: Ajustes) {
     val valido = Dtc.normalizar(nuevo)
     var abierta by rememberSaveable { mutableStateOf(false) }
     val ninguno = stringResource(R.string.ninguno_todavia)
-    val resumen = ajustes.conocidos.sorted().joinToString().ifEmpty { ninguno }
+    val codigos = ajustes.conocidos.sorted().joinToString().ifEmpty { ninguno }
+    val resumen = if (ajustes.borrarAutomatico) codigos else stringResource(R.string.solo_lectura_aviso) + " · " + codigos
     TarjetaPlegable(stringResource(R.string.conocidos_titulo), resumen, abierta, { abierta = !abierta }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.borrar_auto_titulo))
+                Text(stringResource(R.string.borrar_auto_ayuda), style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(
+                checked = ajustes.borrarAutomatico,
+                onCheckedChange = { v -> Monitor.cambiarAjustes { it.copy(borrarAutomatico = v) } },
+            )
+        }
+        HorizontalDivider()
         if (ajustes.conocidos.isEmpty()) {
             Text(
                 stringResource(R.string.conocidos_vacio),

@@ -138,6 +138,14 @@
     <string name="viaje_cinturon">Seat belt</string>
     <string name="voz_cinturon">Remember to fasten your seat belt</string>
     <string name="cinturon_ayuda">Says \"%1$s\" once per trip, as soon as the car starts moving. It does not know whether it is already fastened: useful for cars without a seat belt warning, or so the passengers in the back hear it.</string>
+    <string name="app_activa_corto">On</string>
+    <string name="app_apagada">The app is off: it doesn\'t check or clear</string>
+    <string name="app_apagada_ayuda">It doesn\'t start by itself with the phone or when you get in the car. To turn it on, use the switch above.</string>
+    <string name="borrar_auto_titulo">Clear CNG faults automatically</string>
+    <string name="borrar_auto_ayuda">When off, the app only reads: it shows CNG faults but doesn\'t clear them. Useful, for example, before an emissions inspection or to take the car to the mechanic. Other faults still alert, and the manual clear button still works.</string>
+    <string name="solo_lectura_aviso">Read only: doesn\'t clear CNG faults</string>
+    <string name="solo_lectura_estado">CNG fault (%1$s): not cleared, read only</string>
+    <string name="solo_lectura_evento">CNG fault detected. It wasn\'t cleared because automatic clearing is off.</string>
     <string name="idioma_auto">Automatic (phone language)</string>
     <string name="estado_sin_revisar">Not checked yet</string>
     <string name="elegi_adaptador">Choose the OBD adapter in the list</string>

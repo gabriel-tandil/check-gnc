@@ -41,6 +41,7 @@ Alcune auto non permettono di cancellare i codici a motore acceso. L'app se ne a
 - **Background e avvisi**: "Avvia da sola all'accensione del telefono" e "Controlla sempre, anche fuori dall'auto".
 - **Codici del metano (cancellati da soli)**: i codici che si cancellano da soli e "Cancella i codici in sospeso solo a inizio viaggio" (attivo: cancella al massimo una volta per viaggio).
 - **Impostazioni**: lingua e unità.
+- **Attiva** (in alto, in Stato): spegnila se non vuoi che l'app si avvii né controlli. **Cancellare da sola i guasti del metano** (in Codici del metano (cancellati da soli)): se spento, legge soltanto e non cancella nulla; utile prima della revisione o per andare in officina.
 - Alcuni telefoni (Xiaomi, Samsung, Huawei e altri) chiudono le app che lavorano in background. Se l'app smette di partire da sola, toglila dall'ottimizzazione della batteria nelle impostazioni del telefono.
 
 ## Problemi frequenti

@@ -40,6 +40,7 @@ Algunos autos no dejan borrar los códigos con el motor en marcha. La app se da 
 - **{{segundo_titulo}}**: "{{mantener_activa}}" y "{{monitoreo_siempre}}".
 - **{{conocidos_titulo}}**: los códigos que se borran solos y "{{borrar_inicio_titulo}}" (activado, borra como mucho una vez por viaje).
 - **{{config_titulo}}**: idioma y unidades.
+- **{{app_activa_corto}}** (arriba, en {{estado}}): apagala si no querés que la app arranque ni revise. **{{borrar_auto_titulo}}** (en {{conocidos_titulo}}): apagado, solo lee y no borra nada; útil antes de la VTV o para llevar el auto al taller.
 - Algunos celulares (Xiaomi, Samsung, Huawei y otros) cierran las apps que trabajan en segundo plano. Si la app deja de arrancar sola, sacala de la optimización de batería en los ajustes del celular.
 
 ## Problemas frecuentes

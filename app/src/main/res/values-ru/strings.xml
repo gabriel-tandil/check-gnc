@@ -138,6 +138,14 @@
     <string name="viaje_cinturon">Ремень</string>
     <string name="voz_cinturon">Не забудьте пристегнуть ремень безопасности</string>
     <string name="cinturon_ayuda">Говорит «%1$s» один раз за поездку, как только машина трогается. Не знает, пристёгнуты ли вы: пригодится в машинах без сигнала ремня или чтобы услышали задние пассажиры.</string>
+    <string name="app_activa_corto">Вкл.</string>
+    <string name="app_apagada">Приложение выключено: не проверяет и не стирает</string>
+    <string name="app_apagada_ayuda">Не запускается само ни с телефоном, ни когда вы садитесь в машину. Чтобы включить, используйте переключатель выше.</string>
+    <string name="borrar_auto_titulo">Стирать ошибки ГБО автоматически</string>
+    <string name="borrar_auto_ayuda">Если выключено, приложение только читает: показывает ошибки ГБО, но не стирает их. Пригодится, например, перед техосмотром или чтобы показать машину мастеру. Остальные ошибки предупреждают как обычно, а кнопка ручного стирания работает.</string>
+    <string name="solo_lectura_aviso">Только чтение: не стирает ошибки ГБО</string>
+    <string name="solo_lectura_estado">Ошибка ГБО (%1$s): не стирается, только чтение</string>
+    <string name="solo_lectura_evento">Обнаружена ошибка ГБО. Не стёрта, потому что автоматическое стирание выключено.</string>
     <string name="idioma_auto">Автоматически (язык телефона)</string>
     <string name="estado_sin_revisar">Ещё не проверялось</string>
     <string name="elegi_adaptador">Выберите адаптер OBD в списке</string>

@@ -40,6 +40,7 @@ Baʼzi mashinalar dvigatel ishlab turganda kodlarni oʻchirishga yoʻl qoʻymayd
 - **Fon va ogohlantirishlar**: «Telefon yoqilganda oʻzi ishga tushsin» va «Doim tekshirish, mashinada boʻlmaganda ham».
 - **Metan kodlari (avtomatik oʻchiriladi)**: oʻzi oʻchiriladigan kodlar va «Kutilayotgan kodlarni faqat safar boshida oʻchirish» (yoqilgan boʻlsa, har safarda koʻpi bilan bir marta oʻchiradi).
 - **Sozlamalar**: til va birliklar.
+- **Yoqilgan** (yuqorida, «Holat» ichida): ilova ishga tushishini yoki tekshirishini istamasangiz, oʻchiring. **Metan nosozliklarini avtomatik oʻchirish** («Metan kodlari (avtomatik oʻchiriladi)» ichida): oʻchiq boʻlsa faqat oʻqiydi va hech narsani oʻchirmaydi; texnik koʻrik yoki ustaga borishdan oldin foydali.
 - Baʼzi telefonlar (Xiaomi, Samsung, Huawei va boshqalar) fonda ishlaydigan ilovalarni yopadi. Ilova oʻzi ishga tushmay qolsa, telefon sozlamalarida uni batareyani tejash roʻyxatidan chiqaring.
 
 ## Koʻp uchraydigan muammolar

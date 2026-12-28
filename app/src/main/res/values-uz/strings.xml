@@ -138,6 +138,14 @@
     <string name="viaje_cinturon">Kamar</string>
     <string name="voz_cinturon">Xavfsizlik kamarini taqishni unutmang</string>
     <string name="cinturon_ayuda">Har safarda bir marta, mashina yura boshlashi bilan «%1$s» deydi. Kamar taqilganini bilmaydi: kamar ogohlantirishi yoʻq mashinalar uchun yoki orqadagilar eshitishi uchun.</string>
+    <string name="app_activa_corto">Yoqilgan</string>
+    <string name="app_apagada">Ilova oʻchiq: tekshirmaydi va oʻchirmaydi</string>
+    <string name="app_apagada_ayuda">Telefon bilan ham, mashinaga oʻtirganda ham oʻzi ishga tushmaydi. Yoqish uchun yuqoridagi tugmadan foydalaning.</string>
+    <string name="borrar_auto_titulo">Metan nosozliklarini avtomatik oʻchirish</string>
+    <string name="borrar_auto_ayuda">Oʻchiq boʻlsa, ilova faqat oʻqiydi: metan nosozliklarini koʻrsatadi, lekin oʻchirmaydi. Masalan, texnik koʻrikdan oldin yoki mashinani ustaga olib borishda foydali. Boshqa nosozliklar odatdagidek ogohlantiradi, qoʻlda oʻchirish tugmasi ham ishlaydi.</string>
+    <string name="solo_lectura_aviso">Faqat oʻqish: metan nosozliklarini oʻchirmaydi</string>
+    <string name="solo_lectura_estado">Metan nosozligi (%1$s): oʻchirilmaydi, faqat oʻqish</string>
+    <string name="solo_lectura_evento">Metan nosozligi topildi. Avtomatik oʻchirish oʻchiq boʻlgani uchun oʻchirilmadi.</string>
     <string name="idioma_auto">Avtomatik (telefon tili)</string>
     <string name="estado_sin_revisar">Hali tekshirilmagan</string>
     <string name="elegi_adaptador">Roʻyxatdan OBD adapterni tanlang</string>

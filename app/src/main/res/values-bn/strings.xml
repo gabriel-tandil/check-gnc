@@ -138,6 +138,14 @@
     <string name="viaje_cinturon">সিট বেল্ট</string>
     <string name="voz_cinturon">সিট বেল্ট বাঁধতে ভুলবেন না</string>
     <string name="cinturon_ayuda">প্রতি যাত্রায় একবার, গাড়ি চলতে শুরু করলেই «%1$s» বলে। বেল্ট আগে থেকে বাঁধা আছে কিনা তা জানে না: সিট বেল্টের সতর্কতা নেই এমন গাড়ির জন্য, বা পেছনের যাত্রীরা যেন শোনেন।</string>
+    <string name="app_activa_corto">চালু</string>
+    <string name="app_apagada">অ্যাপ বন্ধ: পরীক্ষা বা মোছে না</string>
+    <string name="app_apagada_ayuda">ফোনের সাথে বা গাড়িতে উঠলে নিজে থেকে চালু হয় না। চালু করতে ওপরের সুইচটি ব্যবহার করুন।</string>
+    <string name="borrar_auto_titulo">সিএনজির ত্রুটি নিজে থেকে মোছা</string>
+    <string name="borrar_auto_ayuda">বন্ধ থাকলে অ্যাপ শুধু পড়ে: সিএনজির ত্রুটি দেখায় কিন্তু মোছে না। যেমন পরিদর্শনের আগে বা গাড়ি মিস্ত্রির কাছে নেওয়ার জন্য কাজে লাগে। অন্য ত্রুটির সতর্কতা আগের মতোই আসে, আর হাতে মোছার বোতামও কাজ করে।</string>
+    <string name="solo_lectura_aviso">শুধু পড়া: সিএনজির ত্রুটি মোছে না</string>
+    <string name="solo_lectura_estado">সিএনজির ত্রুটি (%1$s): মোছা হয় না, শুধু পড়া</string>
+    <string name="solo_lectura_evento">সিএনজির ত্রুটি পাওয়া গেছে। মোছা হয়নি, কারণ স্বয়ংক্রিয় মোছা বন্ধ।</string>
     <string name="idioma_auto">স্বয়ংক্রিয় (ফোনের ভাষা)</string>
     <string name="estado_sin_revisar">এখনো পরীক্ষা হয়নি</string>
     <string name="elegi_adaptador">তালিকা থেকে OBD অ্যাডাপ্টার বাছুন</string>

@@ -33,6 +33,12 @@ class ConexionAutoReceiver : BroadcastReceiver() {
         // Una conexión siempre dispara la revisión, aunque figure conectado de antes: si se perdió
         // el aviso de desconexión del viaje anterior, ignorarla dejaría todo este viaje sin revisar.
         if (!conectado && repetido.isNotEmpty()) return
+        if (!ajustes.activa) {
+            // Apagada: solo se lleva la cuenta, para que al prenderla sepa si está en el auto.
+            Monitor.cortePendiente = false
+            Monitor.cambiarAjustes { it.copy(autoConectado = conectado, siguePorAdaptador = false) }
+            return
+        }
         // Muchas radios se desconectan y reconectan en menos de un segundo, sobre todo al dar
         // arranque (baja la tensión). Un corte cuenta recién si dura unos segundos (ver
         // ServicioMonitor.ACCION_AUTO_DESCONECTADO): si vuelve antes, no pasó nada.

@@ -40,6 +40,7 @@ Check GNC 是一款免费的安卓应用，专为装有天然气（CNG）系统�
 - **{{segundo_titulo}}**："{{mantener_activa}}"和"{{monitoreo_siempre}}"。
 - **{{conocidos_titulo}}**：自动清除的故障码，以及"{{borrar_inicio_titulo}}"（开启时每次行程最多清除一次）。
 - **{{config_titulo}}**：语言和单位。
+- **{{app_activa_corto}}**（在上方"{{estado}}"中）：不想让应用启动或检查时关闭它。**{{borrar_auto_titulo}}**（在"{{conocidos_titulo}}"中）：关闭时只读取、不清除任何故障；适合年检前或送修时使用。
 - 有些手机（小米、三星、华为等）会关闭在后台运行的应用。如果应用不再自动启动，请在手机设置中把它从电池优化中移除。
 
 ## 常见问题

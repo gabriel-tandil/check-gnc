@@ -138,6 +138,14 @@
     <string name="viaje_cinturon">Cinto</string>
     <string name="voz_cinturon">Lembre-se de colocar o cinto de segurança</string>
     <string name="cinturon_ayuda">Diz \"%1$s\" uma vez por viagem, assim que o carro começa a andar. Não sabe se você já colocou: serve para carros sem aviso do cinto, ou para os passageiros de trás ouvirem.</string>
+    <string name="app_activa_corto">Ativo</string>
+    <string name="app_apagada">O app está desligado: não verifica nem apaga</string>
+    <string name="app_apagada_ayuda">Não inicia sozinho com o celular nem ao entrar no carro. Para ligar, use o botão acima.</string>
+    <string name="borrar_auto_titulo">Apagar sozinho as falhas do GNV</string>
+    <string name="borrar_auto_ayuda">Desligado, o app só lê: mostra as falhas do GNV mas não apaga. Serve, por exemplo, antes da inspeção veicular ou para levar o carro à oficina. As outras falhas avisam igual, e o botão de apagar manualmente continua funcionando.</string>
+    <string name="solo_lectura_aviso">Só leitura: não apaga as falhas do GNV</string>
+    <string name="solo_lectura_estado">Falha do GNV (%1$s): não é apagada, só leitura</string>
+    <string name="solo_lectura_evento">Falha do GNV detectada. Não foi apagada porque o apagamento automático está desligado.</string>
     <string name="idioma_auto">Automático (idioma do celular)</string>
     <string name="estado_sin_revisar">Ainda não verificado</string>
     <string name="elegi_adaptador">Escolha o adaptador OBD na lista</string>

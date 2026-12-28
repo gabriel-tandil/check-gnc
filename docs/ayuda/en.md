@@ -41,6 +41,7 @@ Some cars don't allow clearing codes with the engine running. The app notices on
 - **Background and alerts**: "Start by itself when the phone turns on" and "Always check, even when you are not in the car".
 - **CNG codes (cleared automatically)**: the codes that are cleared automatically, and "Clear pending codes only when a trip starts" (on: it clears at most once per trip).
 - **Settings**: language and units.
+- **On** (at the top, in Status): turn it off if you don't want the app to start or check. **Clear CNG faults automatically** (in CNG codes (cleared automatically)): when off, it only reads and clears nothing; useful before an inspection or a visit to the mechanic.
 - Some phones (Xiaomi, Samsung, Huawei and others) close apps that work in the background. If the app stops starting on its own, remove it from battery optimization in the phone's settings.
 
 ## Common problems

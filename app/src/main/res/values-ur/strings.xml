@@ -138,6 +138,14 @@
     <string name="viaje_cinturon">سیٹ بیلٹ</string>
     <string name="voz_cinturon">سیٹ بیلٹ باندھنا یاد رکھیں</string>
     <string name="cinturon_ayuda">ہر سفر میں ایک بار، گاڑی چلنا شروع ہوتے ہی «%1$s» کہتی ہے۔ اسے معلوم نہیں کہ بیلٹ پہلے سے بندھی ہے یا نہیں: یہ ان گاڑیوں کے لیے ہے جن میں بیلٹ کا الارم نہیں، یا پیچھے بیٹھے لوگوں کے سننے کے لیے۔</string>
+    <string name="app_activa_corto">فعال</string>
+    <string name="app_apagada">ایپ بند ہے: نہ جانچتی ہے نہ مٹاتی ہے</string>
+    <string name="app_apagada_ayuda">نہ فون کے ساتھ خود چلتی ہے اور نہ گاڑی میں بیٹھنے پر۔ چلانے کے لیے اوپر والا بٹن استعمال کریں۔</string>
+    <string name="borrar_auto_titulo">سی این جی کی خرابیاں خود بخود مٹانا</string>
+    <string name="borrar_auto_ayuda">بند ہونے پر ایپ صرف پڑھتی ہے: سی این جی کی خرابیاں دکھاتی ہے مگر مٹاتی نہیں۔ مثلاً معائنے سے پہلے یا گاڑی ورکشاپ لے جانے کے لیے مفید ہے۔ باقی خرابیاں ویسے ہی خبردار کرتی ہیں، اور ہاتھ سے مٹانے کا بٹن کام کرتا ہے۔</string>
+    <string name="solo_lectura_aviso">صرف پڑھنا: سی این جی کی خرابیاں نہیں مٹاتی</string>
+    <string name="solo_lectura_estado">سی این جی کی خرابی (%1$s): نہیں مٹائی جاتی، صرف پڑھنا</string>
+    <string name="solo_lectura_evento">سی این جی کی خرابی ملی۔ نہیں مٹائی گئی کیونکہ خودکار مٹانا بند ہے۔</string>
     <string name="idioma_auto">خودکار (فون کی زبان)</string>
     <string name="estado_sin_revisar">ابھی جانچ نہیں ہوئی</string>
     <string name="elegi_adaptador">فہرست میں سے OBD اڈاپٹر منتخب کریں</string>

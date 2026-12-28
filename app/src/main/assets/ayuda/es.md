@@ -40,6 +40,7 @@ Algunos autos no dejan borrar los códigos con el motor en marcha. La app se da 
 - **Segundo plano y avisos**: "Arrancar sola al prender el celular" y "Revisar siempre, aunque no estés en el auto".
 - **Códigos del GNC (se borran solos)**: los códigos que se borran solos y "Borrar los pendientes solo al empezar el viaje" (activado, borra como mucho una vez por viaje).
 - **Configuración**: idioma y unidades.
+- **Activa** (arriba, en Estado): apagala si no querés que la app arranque ni revise. **Borrar solas las fallas del GNC** (en Códigos del GNC (se borran solos)): apagado, solo lee y no borra nada; útil antes de la VTV o para llevar el auto al taller.
 - Algunos celulares (Xiaomi, Samsung, Huawei y otros) cierran las apps que trabajan en segundo plano. Si la app deja de arrancar sola, sacala de la optimización de batería en los ajustes del celular.
 
 ## Problemas frecuentes

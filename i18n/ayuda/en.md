@@ -40,6 +40,7 @@ Some cars don't allow clearing codes with the engine running. The app notices on
 - **{{segundo_titulo}}**: "{{mantener_activa}}" and "{{monitoreo_siempre}}".
 - **{{conocidos_titulo}}**: the codes that are cleared automatically, and "{{borrar_inicio_titulo}}" (on: it clears at most once per trip).
 - **{{config_titulo}}**: language and units.
+- **{{app_activa_corto}}** (at the top, in {{estado}}): turn it off if you don't want the app to start or check. **{{borrar_auto_titulo}}** (in {{conocidos_titulo}}): when off, it only reads and clears nothing; useful before an inspection or a visit to the mechanic.
 - Some phones (Xiaomi, Samsung, Huawei and others) close apps that work in the background. If the app stops starting on its own, remove it from battery optimization in the phone's settings.
 
 ## Common problems

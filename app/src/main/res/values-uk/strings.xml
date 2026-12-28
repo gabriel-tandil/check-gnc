@@ -138,6 +138,14 @@
     <string name="viaje_cinturon">Пасок</string>
     <string name="voz_cinturon">Не забудьте пристебнути пасок безпеки</string>
     <string name="cinturon_ayuda">Каже «%1$s» один раз за поїздку, щойно машина рушає. Не знає, чи ви вже пристебнулися: знадобиться в машинах без сигналу паска або щоб почули пасажири ззаду.</string>
+    <string name="app_activa_corto">Увімк.</string>
+    <string name="app_apagada">Застосунок вимкнено: не перевіряє й не стирає</string>
+    <string name="app_apagada_ayuda">Не запускається сам ні з телефоном, ні коли ви сідаєте в машину. Щоб увімкнути, скористайтеся перемикачем вище.</string>
+    <string name="borrar_auto_titulo">Стирати помилки ГБО автоматично</string>
+    <string name="borrar_auto_ayuda">Якщо вимкнено, застосунок лише читає: показує помилки ГБО, але не стирає їх. Знадобиться, наприклад, перед техоглядом або щоб показати машину майстру. Інші помилки попереджають як завжди, а кнопка ручного стирання працює.</string>
+    <string name="solo_lectura_aviso">Лише читання: не стирає помилки ГБО</string>
+    <string name="solo_lectura_estado">Помилка ГБО (%1$s): не стирається, лише читання</string>
+    <string name="solo_lectura_evento">Виявлено помилку ГБО. Не стерто, бо автоматичне стирання вимкнено.</string>
     <string name="idioma_auto">Автоматично (мова телефона)</string>
     <string name="estado_sin_revisar">Ще не перевірялося</string>
     <string name="elegi_adaptador">Виберіть адаптер OBD у списку</string>
