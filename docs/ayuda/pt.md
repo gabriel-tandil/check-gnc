@@ -3,6 +3,8 @@
 
 Check GNC é um app gratuito para Android pensado para carros com GNV. Com um adaptador OBD-II Bluetooth, ele apaga sozinho a falha do GNV (normalmente P0171, mistura pobre) antes que acenda o Check Engine. Se aparecer outra falha, não apaga nada e avisa por voz e com uma notificação.
 
+**Importante:** o app não substitui a calibração do kit. Com um kit bem calibrado essa falha deveria ser rara. Se aparecer com frequência (o app avisa se for apagada 4 vezes ou mais em uma semana) ou também na gasolina, leve para revisar. Ao apagar, ele anota no histórico a correção de mistura que o computador estava fazendo, útil para o técnico de GNV.
+
 ## O que você precisa
 
 - Um celular com Android 8 ou mais novo.

@@ -363,3 +363,42 @@ class InfoAutoTest {
         assertTrue(0x0C in i.pidsSoportados)
     }
 }
+
+class MezclaTest {
+    @Test
+    fun porcentajes() {
+        assertEquals(0.0, AjusteMezcla.porcentaje(0x80))
+        assertEquals(25.0, AjusteMezcla.porcentaje(0xA0))
+        assertEquals(-100.0, AjusteMezcla.porcentaje(0x00))
+    }
+
+    @Test
+    fun seLeeAntesDeBorrar() {
+        val falso = elm(
+            "03" to listOf("43 01 01 71 \r\r"),
+            "0106" to listOf("41 06 88 \r\r"),
+            "0107" to listOf("41 07 9C \r\r"),
+        )
+        val s = SesionElm(falso) {}
+        s.inicializar()
+        var leido: AjusteMezcla? = null
+        s.revisar(setOf("P0171"), antesDeBorrar = { leido = s.leerAjusteMezcla() })
+        assertEquals(6.25, leido?.corto)
+        assertEquals(21.875, leido?.largo)
+        assertTrue(falso.enviados.indexOf("0107") < falso.enviados.indexOf("04"))
+    }
+
+    @Test
+    fun frecuencia() {
+        val dia = 24 * 3_600_000L
+        val ahora = 30 * dia
+        val tres = listOf(ahora - 1 * dia, ahora - 2 * dia, ahora - 3 * dia)
+        assertFalse(FrecuenciaBorrados.debeAvisar(tres, ahora, 0))
+        val cuatro = tres + (ahora - 6 * dia)
+        assertTrue(FrecuenciaBorrados.debeAvisar(cuatro, ahora, 0))
+        // Uno de hace más de 7 días no cuenta.
+        assertFalse(FrecuenciaBorrados.debeAvisar(tres + (ahora - 8 * dia), ahora, 0))
+        // Ya se avisó hace 2 días: no se repite hasta la semana.
+        assertFalse(FrecuenciaBorrados.debeAvisar(cuatro, ahora, ahora - 2 * dia))
+    }
+}

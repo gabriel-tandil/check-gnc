@@ -221,6 +221,11 @@ en el siguiente ciclo.
   de alarma: suena aunque el celular esté en silencio o en No molestar; si el volumen de
   alarma está muy bajo, lo sube mientras habla. Hay un botón "Probar la voz". Con No
   molestar en "Silencio total" ni las alarmas suenan.
+- **No reemplaza la calibración:** con un equipo bien calibrado el P0171 debería ser raro. Si la
+  falla del GNC se borra 4 veces o más en 7 días, la app avisa (notificación, como mucho una vez
+  por semana) que conviene revisar la calibración. Antes de cada borrado lee la corrección de
+  mezcla del banco 1 (PIDs 06 y 07, corto y largo plazo) y la anota en el historial: es el dato
+  que le sirve al gasista, y el borrado suele reiniciar la de largo plazo.
 - **Solo lectura:** con "Borrar solas las fallas del GNC" apagado, la app revisa igual pero no
   borra nada: muestra las fallas del GNC (sin voz, una vez cada una en el historial) y las otras
   avisan como siempre. Sirve antes de la VTV (cada borrado reinicia los monitores de

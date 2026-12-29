@@ -147,6 +147,9 @@
     <string name="solo_lectura_estado">सीएनजी की खराबी (%1$s): मिटाई नहीं जाती, सिर्फ़ पढ़ना</string>
     <string name="solo_lectura_evento">सीएनजी की खराबी मिली। मिटाई नहीं गई, क्योंकि अपने आप मिटाना बंद है।</string>
     <string name="borrar_todo_texto_gnc">सारे कोड एक साथ मिट जाते हैं और चेक इंजन की बत्ती बुझ जाती है। अपने आप मिटाना बंद हो, तो उन्हें मिटाने का यही तरीका है।</string>
+    <string name="frecuencia_titulo">सीएनजी की कैलिब्रेशन जँचवाना बेहतर है</string>
+    <string name="frecuencia_aviso">सीएनजी की खराबी (%1$s) पिछले 7 दिनों में %2$d बार मिटाई गई। इतनी बार आना आम तौर पर बताता है कि गैस पर मिश्रण कमज़ोर है: बेहतर है कि सीएनजी मैकेनिक कैलिब्रेशन जाँचे। अगर पेट्रोल पर भी आए, तो वजह कुछ और है (जैसे हवा का रिसाव)।</string>
+    <string name="ajuste_mezcla">मिश्रण सुधार: अल्पकालिक %1$s, दीर्घकालिक %2$s।</string>
     <string name="idioma_auto">अपने-आप (फ़ोन की भाषा)</string>
     <string name="estado_sin_revisar">अभी जाँच नहीं हुई</string>
     <string name="elegi_adaptador">सूची में से OBD एडैप्टर चुनें</string>

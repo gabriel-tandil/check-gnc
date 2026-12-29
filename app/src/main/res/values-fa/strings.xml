@@ -147,6 +147,9 @@
     <string name="solo_lectura_estado">خطای سی‌ان‌جی (%1$s): پاک نمی‌شود، فقط خواندن</string>
     <string name="solo_lectura_evento">خطای سی‌ان‌جی پیدا شد. پاک نشد، چون پاک کردن خودکار خاموش است.</string>
     <string name="borrar_todo_texto_gnc">همه کدها با هم پاک می‌شوند و چراغ چک خاموش می‌شود. وقتی پاک کردن خودکار خاموش است، راه پاک کردنشان همین است.</string>
+    <string name="frecuencia_titulo">بهتر است تنظیم سی‌ان‌جی بررسی شود</string>
+    <string name="frecuencia_aviso">خطای سی‌ان‌جی (%1$s) در ۷ روز گذشته %2$d بار پاک شد. تکرار این‌قدر زیاد معمولاً یعنی مخلوط با گاز رقیق است: بهتر است تعمیرکار سی‌ان‌جی تنظیم سیستم را بررسی کند. اگر با بنزین هم پیدا شود، علت چیز دیگری است (مثلاً نشتی هوا).</string>
+    <string name="ajuste_mezcla">اصلاح مخلوط: کوتاه‌مدت %1$s، بلندمدت %2$s.</string>
     <string name="idioma_auto">خودکار (زبان گوشی)</string>
     <string name="estado_sin_revisar">هنوز بررسی نشده</string>
     <string name="elegi_adaptador">آداپتور OBD را از فهرست انتخاب کنید</string>

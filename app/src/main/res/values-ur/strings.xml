@@ -147,6 +147,9 @@
     <string name="solo_lectura_estado">سی این جی کی خرابی (%1$s): نہیں مٹائی جاتی، صرف پڑھنا</string>
     <string name="solo_lectura_evento">سی این جی کی خرابی ملی۔ نہیں مٹائی گئی کیونکہ خودکار مٹانا بند ہے۔</string>
     <string name="borrar_todo_texto_gnc">سارے کوڈ ایک ساتھ مٹ جاتے ہیں اور چیک انجن کی بتی بجھ جاتی ہے۔ خودکار مٹانا بند ہو تو انہیں مٹانے کا یہی طریقہ ہے۔</string>
+    <string name="frecuencia_titulo">سی این جی کی کیلیبریشن چیک کروانا بہتر ہے</string>
+    <string name="frecuencia_aviso">سی این جی کی خرابی (%1$s) پچھلے 7 دنوں میں %2$d بار مٹائی گئی۔ اتنی بار آنا عام طور پر بتاتا ہے کہ گیس پر مکسچر کمزور ہے: بہتر ہے کہ سی این جی مکینک کیلیبریشن چیک کرے۔ اگر پیٹرول پر بھی آئے تو وجہ کچھ اور ہے (مثلاً ہوا کا رساؤ)۔</string>
+    <string name="ajuste_mezcla">مکسچر کی درستی: مختصر %1$s، طویل %2$s۔</string>
     <string name="idioma_auto">خودکار (فون کی زبان)</string>
     <string name="estado_sin_revisar">ابھی جانچ نہیں ہوئی</string>
     <string name="elegi_adaptador">فہرست میں سے OBD اڈاپٹر منتخب کریں</string>

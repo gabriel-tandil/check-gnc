@@ -2,6 +2,8 @@
 
 Check GNC — metan (CNG) uskunasi oʻrnatilgan mashinalar uchun bepul Android ilovasi. Bluetooth OBD-II adapter bilan u Check Engine chirogʻi yonishidan oldin metan nosozligini (odatda P0171, aralashma juda suyuq) oʻzi oʻchiradi. Boshqa nosozlik chiqsa, hech narsani oʻchirmaydi va ovoz hamda bildirishnoma bilan xabar beradi.
 
+**Muhim:** ilova metan uskunasini sozlashning oʻrnini bosmaydi. Yaxshi sozlangan uskunada bu nosozlik kam uchrashi kerak. Agar tez-tez chiqsa (bir haftada 4 yoki undan koʻp marta oʻchirilsa ilova ogohlantiradi) yoki benzinda ham chiqsa, tekshirtiring. Oʻchirganda ilova mashina kompyuteri qilayotgan aralashma tuzatishini tarixga yozib qoʻyadi, bu ustaga foydali.
+
 ## Nima kerak
 
 - Android 8 yoki undan yangi telefon.

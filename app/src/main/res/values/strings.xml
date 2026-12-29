@@ -147,6 +147,9 @@
     <string name="solo_lectura_estado">CNG fault (%1$s): not cleared, read only</string>
     <string name="solo_lectura_evento">CNG fault detected. It wasn\'t cleared because automatic clearing is off.</string>
     <string name="borrar_todo_texto_gnc">All codes are cleared together and the Check Engine light turns off. With automatic clearing off, this is the way to clear them.</string>
+    <string name="frecuencia_titulo">Consider having the CNG system calibrated</string>
+    <string name="frecuencia_aviso">The CNG fault (%1$s) was cleared %2$d times in the last 7 days. Showing up this often usually means the mixture is lean on gas: have a CNG technician check the system\'s calibration. If it also appears on petrol, the cause is something else (for example, an air leak).</string>
+    <string name="ajuste_mezcla">Fuel trim: short %1$s, long %2$s.</string>
     <string name="idioma_auto">Automatic (phone language)</string>
     <string name="estado_sin_revisar">Not checked yet</string>
     <string name="elegi_adaptador">Choose the OBD adapter in the list</string>

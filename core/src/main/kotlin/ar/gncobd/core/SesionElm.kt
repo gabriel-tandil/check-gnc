@@ -164,6 +164,12 @@ class SesionElm(
     /** RPM del motor (PID 0C), o null si no contestó. */
     fun leerRpm(): Int? = leerPid(0x0C)?.takeIf { it.size >= 2 }?.let { (it[0] * 256 + it[1]) / 4 }
 
+    /** Corrección de mezcla del banco 1 (PIDs 06 y 07). Ver [AjusteMezcla]. */
+    fun leerAjusteMezcla(): AjusteMezcla = AjusteMezcla(
+        leerPid(0x06)?.firstOrNull()?.let(AjusteMezcla::porcentaje),
+        leerPid(0x07)?.firstOrNull()?.let(AjusteMezcla::porcentaje),
+    )
+
     /** Temperatura del líquido refrigerante en °C (PID 05), o null si no contestó. */
     fun leerTemperatura(): Int? = leerPid(0x05)?.firstOrNull()?.let { it - 40 }
 
@@ -193,7 +199,12 @@ class SesionElm(
      * Lee los códigos y, si todos los confirmados son conocidos, los borra.
      * Si hay alguno desconocido, no borra nada.
      */
-    fun revisar(conocidos: Set<String>, permitirBorrar: Boolean = true, borrarPendientes: Boolean = true): Revision {
+    fun revisar(
+        conocidos: Set<String>,
+        permitirBorrar: Boolean = true,
+        borrarPendientes: Boolean = true,
+        antesDeBorrar: () -> Unit = {},
+    ): Revision {
         val confirmados = leerConfirmados()
         val pendientes = leerPendientesSinFallar()
         val decision = Politica.decidir(confirmados, pendientes, conocidos)
@@ -205,6 +216,7 @@ class SesionElm(
         if (confirmados.isEmpty() && !borrarPendientes) {
             return Revision(confirmados, pendientes, decision, postergado = true)
         }
+        antesDeBorrar()
         val aceptado = borrarCodigos()
         esperar(1_000)
         if (!aceptado) return Revision(confirmados, pendientes, decision, false, confirmados, pendientes)

@@ -28,6 +28,7 @@ object Notificaciones {
     private const val ID_LUCES = 5
     private const val ID_TEMPERATURA = 6
     private const val ID_MOTOR_PARADO = 7
+    private const val ID_CALIBRACION = 8
 
     /** Crea los canales, o les cambia el nombre si cambió el idioma. */
     fun crearCanales(context: Context) {
@@ -152,6 +153,19 @@ object Notificaciones {
         NotificationCompat.Builder(context, CANAL_FALLAS)
             .setSmallIcon(R.drawable.ic_notif)
             .setContentTitle(Idioma.texto(context, R.string.notif_error_titulo))
+            .setContentText(texto)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
+            .setAutoCancel(true)
+            .setContentIntent(abrirApp(context))
+            .build(),
+    )
+
+    /** La falla del GNC aparece demasiado seguido: revisar la calibración del equipo. */
+    fun calibracion(context: Context, texto: String) = mostrar(
+        context, ID_CALIBRACION,
+        NotificationCompat.Builder(context, CANAL_FALLAS)
+            .setSmallIcon(R.drawable.ic_notif)
+            .setContentTitle(Idioma.texto(context, R.string.frecuencia_titulo))
             .setContentText(texto)
             .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
             .setAutoCancel(true)

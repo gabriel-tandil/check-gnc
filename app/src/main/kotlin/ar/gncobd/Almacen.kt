@@ -191,6 +191,11 @@ class Almacen(context: Context) {
     fun guardarProtocolo(adaptador: String, protocolo: Int) =
         prefs.edit().putInt("protocolo_$adaptador", protocolo).apply()
 
+    /** Cuándo se avisó por última vez que la falla del GNC se borra demasiado seguido. */
+    var avisoFrecuencia: Long
+        get() = prefs.getLong("avisoFrecuencia", 0L)
+        set(v) = prefs.edit().putLong("avisoFrecuencia", v).apply()
+
     var infoAuto: String?
         get() = prefs.getString("infoAuto", null)
         set(v) = prefs.edit().putString("infoAuto", v).apply()

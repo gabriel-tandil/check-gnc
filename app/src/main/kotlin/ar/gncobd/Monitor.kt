@@ -5,6 +5,8 @@ import android.os.PowerManager
 import ar.gncobd.core.ConexionElm
 import ar.gncobd.core.AvisoSinAuto
 import ar.gncobd.core.AvisoViaje
+import ar.gncobd.core.AjusteMezcla
+import ar.gncobd.core.FrecuenciaBorrados
 import ar.gncobd.core.Decision
 import ar.gncobd.core.TransporteElm
 import ar.gncobd.core.VigiaViaje
@@ -551,6 +553,36 @@ object Monitor {
     private const val RECHAZOS_PARA_APRENDER = 2
     private const val ESPERA_ENTRE_INTENTOS_MS = 10_000L
 
+    private fun leerMezcla(sesion: SesionElm): AjusteMezcla? = try {
+        sesion.leerAjusteMezcla().takeUnless { it.vacio }?.also {
+            tecnico("Corrección de mezcla: corto ${porcentaje(it.corto)}, largo ${porcentaje(it.largo)}")
+        }
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun porcentaje(v: Double?): String = v?.let { String.format(java.util.Locale.getDefault(), "%+.1f %%", it) } ?: "-"
+
+    /** Para el historial: " Corrección de mezcla: …", o nada si el auto no la informa. */
+    private fun textoMezcla(m: AjusteMezcla?): String =
+        if (m == null) "" else " " + t(R.string.ajuste_mezcla, porcentaje(m.corto), porcentaje(m.largo))
+
+    /**
+     * La falla del GNC se borra demasiado seguido: no es para tapar, es señal de que la mezcla está
+     * pobre a gas. Se avisa (notificación, sin voz) como mucho una vez por semana.
+     */
+    private fun avisarSiEsMuySeguido(context: Context, codigos: List<String>) {
+        val ahora = System.currentTimeMillis()
+        val borrados = _historial.value.filter { it.tipo == TipoEvento.BORRADO }.map { it.momento }
+        if (!FrecuenciaBorrados.debeAvisar(borrados, ahora, almacen.avisoFrecuencia)) return
+        almacen.avisoFrecuencia = ahora
+        val n = FrecuenciaBorrados.cuantos(borrados, ahora)
+        val aviso = t(R.string.frecuencia_aviso, codigos.joinToString(), n)
+        tecnico("Se borró $n veces en 7 días: se avisa que revisen la calibración")
+        registrar(TipoEvento.INFO, codigos, aviso)
+        Notificaciones.calibracion(context, aviso)
+    }
+
     /** El motor está en marcha, según las RPM; null si el auto no las informa. */
     private fun motorEnMarcha(sesion: SesionElm): Boolean? = try {
         sesion.leerRpm()?.let { it >= RPM_EN_MARCHA }.also { verMotor(it) }
@@ -591,7 +623,12 @@ object Monitor {
         // Con el motor parado se borra todo, también los pendientes: es el principio o el final del viaje.
         val esperarMotor = !soloLectura && soloParado && motorEnMarcha(sesion) == true
         val borrarPendientes = soloParado || borrarPendientesInicio
-        val r = sesion.revisar(conocidos, permitirBorrar = !esperarMotor && !soloLectura, borrarPendientes = borrarPendientes)
+        // La corrección de mezcla se lee justo antes de borrar: el borrado suele reiniciar lo aprendido.
+        var mezcla: AjusteMezcla? = null
+        val r = sesion.revisar(
+            conocidos, permitirBorrar = !esperarMotor && !soloLectura, borrarPendientes = borrarPendientes,
+            antesDeBorrar = { mezcla = leerMezcla(sesion) },
+        )
         when (val d = r.decision) {
             is Decision.SinFallas -> {
                 borrarAlApagar = false
@@ -622,7 +659,7 @@ object Monitor {
                         gncSinBorrar = d.codigos.toSet()
                         if (nuevos.isNotEmpty()) {
                             tecnico("Solo lectura: ${nuevos.joinToString()} no se borra")
-                            registrar(TipoEvento.INFO, nuevos.toList(), t(R.string.solo_lectura_evento))
+                            registrar(TipoEvento.INFO, nuevos.toList(), t(R.string.solo_lectura_evento) + textoMezcla(leerMezcla(sesion)))
                         }
                         terminar(t(R.string.solo_lectura_estado, d.codigos.joinToString()), r.confirmados, r.pendientes, emptyList())
                     }
@@ -661,8 +698,9 @@ object Monitor {
                         } else {
                             t(R.string.borrado_apagado)
                         }
-                        registrar(TipoEvento.BORRADO, d.codigos, txt)
+                        registrar(TipoEvento.BORRADO, d.codigos, txt + textoMezcla(mezcla))
                         almacen.borradosAceptados += 1
+                        avisarSiEsMuySeguido(context, d.codigos)
                         borrarAlApagar = false
                         almacen.rechazosConMotor = 0
                         if (esperandoContacto) {

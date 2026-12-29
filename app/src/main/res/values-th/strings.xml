@@ -147,6 +147,9 @@
     <string name="solo_lectura_estado">ข้อผิดพลาด NGV (%1$s): ไม่ลบ อ่านอย่างเดียว</string>
     <string name="solo_lectura_evento">พบข้อผิดพลาด NGV ไม่ได้ลบ เพราะปิดการลบอัตโนมัติไว้</string>
     <string name="borrar_todo_texto_gnc">ลบรหัสทั้งหมดพร้อมกันและไฟ Check Engine จะดับ เมื่อปิดการลบอัตโนมัติไว้ ต้องลบด้วยวิธีนี้</string>
+    <string name="frecuencia_titulo">ควรตรวจการจูนระบบ NGV</string>
+    <string name="frecuencia_aviso">ลบข้อผิดพลาด NGV (%1$s) ไป %2$d ครั้งใน 7 วันที่ผ่านมา การเกิดบ่อยขนาดนี้มักแปลว่าส่วนผสมบางเมื่อใช้แก๊ส ควรให้ช่าง NGV ตรวจการจูน หากเกิดตอนใช้น้ำมันด้วย แสดงว่าสาเหตุเป็นอย่างอื่น (เช่น อากาศรั่ว)</string>
+    <string name="ajuste_mezcla">การปรับส่วนผสม: ระยะสั้น %1$s ระยะยาว %2$s</string>
     <string name="idioma_auto">อัตโนมัติ (ภาษาของโทรศัพท์)</string>
     <string name="estado_sin_revisar">ยังไม่ได้ตรวจ</string>
     <string name="elegi_adaptador">เลือกอะแดปเตอร์ OBD จากรายการ</string>
