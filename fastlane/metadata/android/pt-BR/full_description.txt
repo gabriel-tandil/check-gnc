@@ -2,6 +2,7 @@ Check GNV se conecta por Bluetooth a um adaptador OBD-II ELM327 e cuida da luz d
 
 * Se a única falha é a conhecida do GNV, ele a apaga e a luz se apaga. Cada limpeza fica registrada.
 * Se aparece qualquer outra falha, avisa por voz e com uma notificação, e não apaga nada.
+* Não esconde o problema: se a falha do GNV aparece com muita frequência, avisa que convém revisar a calibração do kit e anota a correção de mistura para o técnico.
 * Começa sozinho quando o celular se conecta ao Bluetooth do carro (rádio ou viva-voz).
 * Durante a viagem, lembra de acender os faróis e avisa se o motor esquentar demais.
 * 15 idiomas, km/h ou mph, °C ou °F.

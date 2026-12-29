@@ -2,6 +2,7 @@ Metan Check Bluetooth orqali ELM327 OBD-II adapteriga ulanadi va metan uskunasi 
 
 * Agar yagona nosozlik metanning maʼlum nosozligi boʻlsa, uni oʻchiradi va chiroq oʻchadi. Har bir oʻchirish yozib boriladi.
 * Boshqa har qanday nosozlik chiqsa, ovoz va bildirishnoma bilan ogohlantiradi va hech narsani oʻchirmaydi.
+* Muammoni yashirmaydi: metan nosozligi juda tez-tez chiqsa, uskuna sozlamasini tekshirtirishni maslahat beradi va usta uchun aralashma tuzatishini yozib qoʻyadi.
 * Telefon mashina Bluetoothʼiga (magnitola yoki qoʻl bilan ushlamasdan gaplashish tizimi) ulanganda oʻzi ishga tushadi.
 * Yoʻlda chiroqlarni yoqishni eslatadi va dvigatel haddan tashqari qizisa ogohlantiradi.
 * 15 til, km/soat yoki mil/soat, °C yoki °F.

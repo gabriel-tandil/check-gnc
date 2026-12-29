@@ -13,6 +13,8 @@ Check Engine light that a CNG (natural gas) conversion kit turns on.
   Every clear is logged in the history.
 - If **any other** fault shows up, it alerts you (by voice and with a notification) and
   **clears nothing**, so the light keeps working as a warning.
+- **It doesn't hide the problem:** if the CNG fault shows up too often (4 times in a week), it
+  tells you to have the kit calibrated, and records the fuel trim for the technician.
 - **Starts by itself when you get in the car:** when the phone connects to the car's
   Bluetooth (for example, the radio), it checks every 2, 5, 10 or 15 minutes, and stops when
   it disconnects. If the car's Bluetooth drops with the engine running (you walked away with
@@ -97,6 +99,9 @@ el Check Engine que prende el equipo de GNC.
   Cada borrado queda registrado en el historial.
 - Si aparece **cualquier otra** falla, te avisa con una notificación y **no borra nada**,
   así la luz sigue funcionando como alerta.
+- **No tapa el problema:** si la falla del GNC aparece muy seguido (4 veces en una semana),
+  avisa que conviene revisar la calibración del equipo, y anota la corrección de mezcla para
+  el gasista.
 - **Arranca sola al subir al auto:** cuando el celular se conecta al Bluetooth del auto
   (el equipo de audio o el manos libres), empieza a revisar cada 2, 5, 10 o 15 minutos. Al
   desconectarse, se detiene. Si se corta con el motor en marcha (te alejaste con el celular, o la

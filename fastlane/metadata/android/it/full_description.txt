@@ -2,6 +2,7 @@ Check Metano si collega via Bluetooth a un adattatore OBD-II ELM327 e gestisce l
 
 * Se l'unico guasto è quello noto del metano, lo cancella e la spia si spegne. Ogni cancellazione viene registrata.
 * Se compare qualsiasi altro guasto, avvisa con la voce e con una notifica, e non cancella nulla.
+* Non nasconde il problema: se il guasto del metano compare troppo spesso, avvisa che conviene far tarare l'impianto e annota la correzione della miscela per l'installatore.
 * Si avvia da sola quando il telefono si collega al Bluetooth dell'auto (autoradio o vivavoce).
 * Durante il viaggio ricorda di accendere le luci e avvisa se il motore si scalda troppo.
 * 15 lingue, km/h o mph, °C o °F.

@@ -2,6 +2,7 @@ CNG Check connects over Bluetooth to an ELM327 OBD-II adapter and takes care of 
 
 * If the only fault is the known CNG one, it clears it and the light goes off. Every clear is logged.
 * If any other fault shows up, it warns you by voice and with a notification, and clears nothing.
+* It doesn't hide the problem: if the CNG fault shows up too often, it tells you to have the kit calibrated, and records the fuel trim for the technician.
 * It starts by itself when the phone connects to the car's Bluetooth (radio or hands-free).
 * While driving, it reminds you to turn on the headlights and warns you if the engine gets too hot.
 * 15 languages, km/h or mph, °C or °F.

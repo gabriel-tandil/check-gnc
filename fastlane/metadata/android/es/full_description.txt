@@ -2,6 +2,7 @@ Check GNC se conecta por Bluetooth a un adaptador OBD-II ELM327 y se ocupa de la
 
 * Si la única falla es la conocida del GNC, la borra y la luz se apaga. Cada borrado queda registrado.
 * Si aparece cualquier otra falla, avisa con la voz y con una notificación, y no borra nada.
+* No tapa el problema: si la falla del GNC aparece muy seguido, avisa que conviene revisar la calibración del equipo, y anota la corrección de mezcla para el gasista.
 * Arranca sola cuando el celular se conecta al Bluetooth del auto (radio o manos libres).
 * En el viaje, recuerda encender las luces y avisa si el motor se calienta demasiado.
 * 15 idiomas, km/h o mph, °C o °F.
