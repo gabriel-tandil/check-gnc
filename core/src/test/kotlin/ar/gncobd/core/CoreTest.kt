@@ -364,6 +364,32 @@ class InfoAutoTest {
     }
 }
 
+class RevisionIncompletaTest {
+    private fun sesion(vararg pares: Pair<String, List<String>>) = SesionElm(elm(*pares)) {}.also { it.inicializar() }
+
+    @Test
+    fun sinRespuestaNoEsSinFallas() {
+        // Recién arrancado el auto no contesta los pendientes; en la revisión siguiente sí.
+        val s = sesion(
+            "03" to listOf("43 00 \r\r"),
+            "07" to listOf("NO DATA\r\r", "NO DATA\r\r", "47 01 01 71 \r\r", "47 00 \r\r"),
+            "04" to listOf("44 \r\r"),
+        )
+        val primera = s.revisar(setOf("P0171"))
+        assertEquals(Decision.SinFallas, primera.decision)
+        assertTrue(primera.incompleta)
+        val segunda = s.revisar(setOf("P0171"))
+        assertFalse(segunda.incompleta)
+        assertTrue(segunda.borrado)
+    }
+
+    @Test
+    fun unNoDataSueltoNoLaHaceIncompleta() {
+        val s = sesion("03" to listOf("43 00 \r\r"), "07" to listOf("NO DATA\r\r", "47 00 \r\r"))
+        assertFalse(s.revisar(setOf("P0171")).incompleta)
+    }
+}
+
 class MezclaTest {
     @Test
     fun porcentajes() {

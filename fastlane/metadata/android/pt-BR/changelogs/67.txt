@@ -1,0 +1,1 @@
+Corrigido: se o carro não respondia ao dar partida, um código pendente do GNV podia acabar acendendo a luz.

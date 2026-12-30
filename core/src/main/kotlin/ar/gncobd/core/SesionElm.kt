@@ -36,6 +36,11 @@ data class Revision(
      * (ver [SesionElm.revisar], borrarPendientes).
      */
     val postergado: Boolean = false,
+    /**
+     * true si el auto no contestó alguno de los pedidos de códigos (pasa recién arrancado): que no
+     * haya fallas no es seguro. Solo con CAN, donde sin códigos contesta "43 00" / "47 00".
+     */
+    val incompleta: Boolean = false,
 )
 
 /**
@@ -241,8 +246,14 @@ class SesionElm(
      */
     private fun pedirCodigos(modo: String): String {
         val r = transporte.enviar(modo, 10_000)
-        return if (r.contains("NO DATA", ignoreCase = true)) transporte.enviar(modo, 10_000) else r
+        if (!r.contains("NO DATA", ignoreCase = true)) return r
+        val otra = transporte.enviar(modo, 10_000)
+        if (esCan == true && otra.contains("NO DATA", ignoreCase = true)) sinRespuesta = true
+        return otra
     }
+
+    /** En la revisión en curso, algún pedido de códigos quedó sin respuesta (ver [Revision.incompleta]). */
+    private var sinRespuesta = false
 
     /**
      * Borra TODOS los códigos y apaga el Check Engine (modo 04). OBD-II no permite
@@ -260,11 +271,13 @@ class SesionElm(
         borrarPendientes: Boolean = true,
         antesDeBorrar: () -> Unit = {},
     ): Revision {
+        sinRespuesta = false
         val confirmados = leerConfirmados()
         val pendientes = leerPendientesSinFallar()
+        val incompleta = sinRespuesta
         val decision = Politica.decidir(confirmados, pendientes, conocidos)
         if (decision !is Decision.BorrarConocidas || !permitirBorrar) {
-            return Revision(confirmados, pendientes, decision)
+            return Revision(confirmados, pendientes, decision, incompleta = incompleta)
         }
         // Solo pendientes (la luz apagada): un pendiente no llega a prender la luz en el mismo
         // viaje, así que se puede dejar para la primera revisión del viaje siguiente.

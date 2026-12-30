@@ -115,6 +115,14 @@ object Monitor {
     @Volatile
     private var inicioDeViaje = true
 
+    /** Revisiones seguidas en las que el auto no contestó los códigos. */
+    private var incompletas = 0
+
+    /** La primera revisión del viaje quedó incompleta: el servicio la repite enseguida. */
+    @Volatile
+    var repetirPronto = false
+        private set
+
     private val resumen = ResumenViaje()
 
     /**
@@ -145,6 +153,7 @@ object Monitor {
         terminarViaje()
         if (!inicioDeViaje) tecnico("Viaje nuevo ($motivo)")
         inicioDeViaje = true
+        incompletas = 0
         avisoEsperaDado = false
         avisoSinAuto.viajeNuevo()
     }
@@ -329,8 +338,14 @@ object Monitor {
                     borrarManual(context, c.sesion)
                 } else {
                     val borrarPendientes = !ajustes.borrarAlInicio || inicioDeViaje
-                    revisarYActuar(context, c.sesion, ajustes.conocidos, borrarPendientes)
-                    inicioDeViaje = false
+                    val completa = revisarYActuar(context, c.sesion, ajustes.conocidos, borrarPendientes)
+                    // Si el auto no contestó los códigos, la del principio del viaje es la próxima: si no,
+                    // un pendiente se dejaría para otro viaje y prendería la luz en este. Con un límite,
+                    // por si hay autos que sin códigos nunca contestan.
+                    incompletas = if (completa) 0 else incompletas + 1
+                    repetirPronto = inicioDeViaje && incompletas in 1 until INCOMPLETAS_MAXIMAS
+                    if (repetirPronto) tecnico("El auto no contestó los códigos: se repite como primera revisión del viaje")
+                    else inicioDeViaje = false
                     // También acá: sin avisos del viaje no hay vigilancia que la lea.
                     // Sin el registro de comandos: se anota una sola línea, y solo si cambió.
                     anotarMezclaEnMarcha(SesionElm(c.transporte))
@@ -582,6 +597,7 @@ object Monitor {
 
     private const val INTENTOS_CONEXION = 3
     private const val RPM_EN_MARCHA = 300
+    private const val INCOMPLETAS_MAXIMAS = 4
     private const val MEZCLA_CADA_MS = 30_000L
     private const val INFO_CADA_MS = 30 * 60_000L
 
@@ -727,7 +743,8 @@ object Monitor {
         if (avisoSinAuto.lectura(System.currentTimeMillis(), enMarcha)) registrarInfo(t(R.string.sigue_por_adaptador))
     }
 
-    private fun revisarYActuar(context: Context, sesion: SesionElm, conocidos: Set<String>, borrarPendientesInicio: Boolean) {
+    /** @return false si el auto no contestó todos los pedidos de códigos ([Revision.incompleta]). */
+    private fun revisarYActuar(context: Context, sesion: SesionElm, conocidos: Set<String>, borrarPendientesInicio: Boolean): Boolean {
         val soloParado = _ajustes.value.borrarConMotorParado
         // Solo lectura: se revisa igual, pero no se manda ningún borrado automático.
         val soloLectura = !_ajustes.value.borrarAutomatico
@@ -745,7 +762,10 @@ object Monitor {
             },
         )
         when (val d = r.decision) {
-            is Decision.SinFallas -> {
+            is Decision.SinFallas -> if (r.incompleta) {
+                // No contestó: no se sabe si no hay fallas, así que lo que se estaba esperando sigue.
+                terminar(t(R.string.sin_fallas), r.confirmados, r.pendientes, emptyList())
+            } else {
                 borrarAlApagar = false
                 almacen.gncBloqueadas = emptySet()
                 gncSinBorrar = emptySet()
@@ -895,6 +915,7 @@ object Monitor {
                 )
             }
         }
+        return !r.incompleta
     }
 
     /**

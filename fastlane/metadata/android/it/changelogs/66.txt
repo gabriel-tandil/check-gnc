@@ -1,1 +1,0 @@
-Pulsante Annota per le note con l'ora, riepilogo di ogni viaggio (temperatura massima e miscela) e più dati nel registro condiviso.

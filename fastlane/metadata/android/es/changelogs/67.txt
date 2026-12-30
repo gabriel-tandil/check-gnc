@@ -1,0 +1,1 @@
+Corregido: si el auto no contestaba al arrancar, un código pendiente del GNC podía llegar a prender la luz.

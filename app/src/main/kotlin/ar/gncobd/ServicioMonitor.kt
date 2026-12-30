@@ -214,12 +214,15 @@ class ServicioMonitor : Service() {
                 } else if (!contesto && alSubir && reintentos < REINTENTOS_RAPIDOS) {
                     reintentos++
                     ESPERA_REINTENTO_MS
+                } else if (contesto && Monitor.repetirPronto) {
+                    ESPERA_INCOMPLETA_MS
                 } else {
                     if (contesto) reintentos = 0
                     Monitor.ajustes.value.intervaloMin * 60_000L
                 }
                 motivo = when {
                     !contesto && Monitor.ajustes.value.siguePorAdaptador -> "buscando el adaptador"
+                    espera == ESPERA_INCOMPLETA_MS -> "el auto no había contestado los códigos"
                     espera == ESPERA_REINTENTO_MS -> "reintento $reintentos de $REINTENTOS_RAPIDOS"
                     else -> "periódica"
                 }
@@ -282,6 +285,7 @@ class ServicioMonitor : Service() {
 
         /** Lecturas fallidas seguidas del viaje que se reintentan a los 5 s, antes de esperar 30 s. */
         private const val FALLOS_RAPIDOS = 2
+        private const val ESPERA_INCOMPLETA_MS = 10_000L
         private const val ESPERA_REINTENTO_MS = 30_000L
         private const val ESPERA_INICIAL_MS = 6_000L
 
