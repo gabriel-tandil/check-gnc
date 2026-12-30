@@ -389,6 +389,35 @@ class MezclaTest {
     }
 
     @Test
+    fun lazoCerrado() {
+        fun cerrado(r: String) = SesionElm(elm("0103" to listOf(r))) {}.enLazoCerrado()
+        assertTrue(cerrado("41 03 02 00 \r\r"))
+        assertTrue(cerrado("41 03 10 00 \r\r"))
+        assertFalse(cerrado("41 03 01 00 \r\r")) // Motor frío.
+        assertFalse(cerrado("41 03 04 00 \r\r")) // Desaceleración o a fondo.
+        assertFalse(cerrado("NO DATA\r\r"))
+    }
+
+    @Test
+    fun promedioEnMarcha() {
+        val p = PromedioMezcla(maximo = 2)
+        assertEquals(null, p.promedio())
+        p.agregar(AjusteMezcla(null, null))
+        assertEquals(null, p.promedio())
+        p.agregar(AjusteMezcla(90.0, 90.0)) // Queda afuera: solo cuentan las últimas 2.
+        p.agregar(AjusteMezcla(10.0, 60.0))
+        p.agregar(AjusteMezcla(20.0, null))
+        assertEquals(AjusteMezcla(15.0, 60.0), p.promedio())
+        val otro = PromedioMezcla(maximo = 2)
+        otro.deTexto(p.aTexto())
+        assertEquals(p.promedio(), otro.promedio())
+        otro.deTexto("")
+        assertEquals(null, otro.promedio())
+        otro.deTexto("basura;1.0,2.0")
+        assertEquals(AjusteMezcla(1.0, 2.0), otro.promedio())
+    }
+
+    @Test
     fun frecuencia() {
         val dia = 24 * 3_600_000L
         val ahora = 30 * dia

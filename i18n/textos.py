@@ -148,7 +148,8 @@ T = [
 ("borrar_todo_texto_gnc", "Se borran todos los códigos juntos y se apaga el Check Engine. Con el borrado automático apagado, es la forma de borrarlos.", "All codes are cleared together and the Check Engine light turns off. With automatic clearing off, this is the way to clear them."),
 ("frecuencia_titulo", "Conviene revisar la calibración del GNC", "Consider having the CNG system calibrated"),
 ("frecuencia_aviso", "La falla del GNC (%1$s) se borró %2$d veces en los últimos 7 días. Que aparezca tan seguido suele indicar que la mezcla está pobre a gas: conviene que un gasista revise la calibración del equipo. Si también aparece andando a nafta, la causa es otra (por ejemplo, una entrada de aire).", "The CNG fault (%1$s) was cleared %2$d times in the last 7 days. Showing up this often usually means the mixture is lean on gas: have a CNG technician check the system's calibration. If it also appears on petrol, the cause is something else (for example, an air leak)."),
-("ajuste_mezcla", "Corrección de mezcla: corto %1$s, largo %2$s.", "Fuel trim: short %1$s, long %2$s."),
+("ajuste_mezcla", "La computadora intenta corregir la mezcla: corto %1$s, largo %2$s. Si el equipo de GNC no toma esa señal, a gas no corrige nada y el largo puede subir hasta el tope.", "The car's computer is trying to correct the mixture: short %1$s, long %2$s. If the CNG system doesn't follow that signal, it corrects nothing on gas and the long value can climb to its limit."),
+("ajuste_mezcla_marcha", "En marcha, con la sonda regulando (promedio): corto %1$s, largo %2$s.", "While running, with the oxygen sensor in control (average): short %1$s, long %2$s."),
 ("idioma_auto", "Automático (idioma del celular)", "Automatic (phone language)"),
 # Monitor
 ("estado_sin_revisar", "Todavía no se revisó", "Not checked yet"),

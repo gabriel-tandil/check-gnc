@@ -14,7 +14,8 @@ Check Engine light that a CNG (natural gas) conversion kit turns on.
 - If **any other** fault shows up, it alerts you (by voice and with a notification) and
   **clears nothing**, so the light keeps working as a warning.
 - **It doesn't hide the problem:** if the CNG fault shows up too often (4 times in a week), it
-  tells you to have the kit calibrated, and records the fuel trim for the technician.
+  tells you to have the kit calibrated, and records the fuel trim the car's computer was
+  attempting.
 - **Starts by itself when you get in the car:** when the phone connects to the car's
   Bluetooth (for example, the radio), it checks every 2, 5, 10 or 15 minutes, and stops when
   it disconnects. If the car's Bluetooth drops with the engine running (you walked away with
@@ -100,8 +101,8 @@ el Check Engine que prende el equipo de GNC.
 - Si aparece **cualquier otra** falla, te avisa con una notificación y **no borra nada**,
   así la luz sigue funcionando como alerta.
 - **No tapa el problema:** si la falla del GNC aparece muy seguido (4 veces en una semana),
-  avisa que conviene revisar la calibración del equipo, y anota la corrección de mezcla para
-  el gasista.
+  avisa que conviene revisar la calibración del equipo, y anota la corrección de mezcla que
+  intentaba la computadora.
 - **Arranca sola al subir al auto:** cuando el celular se conecta al Bluetooth del auto
   (el equipo de audio o el manos libres), empieza a revisar cada 2, 5, 10 o 15 minutos. Al
   desconectarse, se detiene. Si se corta con el motor en marcha (te alejaste con el celular, o la
@@ -229,8 +230,15 @@ en el siguiente ciclo.
 - **No reemplaza la calibración:** con un equipo bien calibrado el P0171 debería ser raro. Si la
   falla del GNC se borra 4 veces o más en 7 días, la app avisa (notificación, como mucho una vez
   por semana) que conviene revisar la calibración. Antes de cada borrado lee la corrección de
-  mezcla del banco 1 (PIDs 06 y 07, corto y largo plazo) y la anota en el historial: es el dato
-  que le sirve al gasista, y el borrado suele reiniciar la de largo plazo.
+  mezcla del banco 1 (PIDs 06 y 07, corto y largo plazo) y la anota en el historial, porque el
+  borrado suele reiniciar la de largo plazo. Como casi siempre se borra recién arrancado, cuando la
+  de corto plazo todavía da 0, también la lee cada 30 segundos en marcha, solo con la sonda
+  regulando (PID 03, lazo cerrado), y anota el promedio de las últimas 10 lecturas desde el
+  borrado anterior.
+- **Qué dice esa corrección:** la computadora corrige el tiempo de los inyectores de nafta. Si el
+  equipo de GNC no toma esa señal, a gas no corrige nada: sigue viendo pobre y la de largo plazo
+  sube hasta el tope. Indica que la mezcla está pobre, no cuánto gas falta. Para calibrar hay que
+  medir la sonda o los gases de escape andando a gas.
 - **Solo lectura:** con "Borrar solas las fallas del GNC" apagado, la app revisa igual pero no
   borra nada: muestra las fallas del GNC (sin voz, una vez cada una en el historial) y las otras
   avisan como siempre. Sirve antes de la VTV (cada borrado reinicia los monitores de

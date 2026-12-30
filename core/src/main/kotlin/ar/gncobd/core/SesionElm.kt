@@ -170,6 +170,13 @@ class SesionElm(
         leerPid(0x07)?.firstOrNull()?.let(AjusteMezcla::porcentaje),
     )
 
+    /**
+     * La computadora está regulando la mezcla con la sonda (PID 03: 2, o 16 si además hay una falla
+     * en otra sonda). Con el motor frío, al acelerar a fondo o en una desaceleración no lo hace, y la
+     * corrección de corto plazo no dice nada. false también si el auto no lo informa.
+     */
+    fun enLazoCerrado(): Boolean = leerPid(0x03)?.firstOrNull().let { it == 2 || it == 16 }
+
     /** Temperatura del líquido refrigerante en °C (PID 05), o null si no contestó. */
     fun leerTemperatura(): Int? = leerPid(0x05)?.firstOrNull()?.let { it - 40 }
 

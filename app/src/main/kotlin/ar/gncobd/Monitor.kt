@@ -2,17 +2,18 @@ package ar.gncobd
 
 import android.content.Context
 import android.os.PowerManager
-import ar.gncobd.core.ConexionElm
+import ar.gncobd.core.AjusteMezcla
 import ar.gncobd.core.AvisoSinAuto
 import ar.gncobd.core.AvisoViaje
-import ar.gncobd.core.AjusteMezcla
-import ar.gncobd.core.FrecuenciaBorrados
+import ar.gncobd.core.ConexionElm
 import ar.gncobd.core.Decision
-import ar.gncobd.core.TransporteElm
-import ar.gncobd.core.VigiaViaje
+import ar.gncobd.core.FrecuenciaBorrados
 import ar.gncobd.core.ObdException
+import ar.gncobd.core.PromedioMezcla
 import ar.gncobd.core.SesionElm
+import ar.gncobd.core.TransporteElm
 import ar.gncobd.core.TransporteRegistrado
+import ar.gncobd.core.VigiaViaje
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -301,6 +302,8 @@ object Monitor {
                     val borrarPendientes = !ajustes.borrarAlInicio || inicioDeViaje
                     revisarYActuar(context, c.sesion, ajustes.conocidos, borrarPendientes)
                     inicioDeViaje = false
+                    // También acá: sin avisos del viaje no hay vigilancia que la lea.
+                    anotarMezclaEnMarcha(c.sesion)
                 }
                 ultimoContacto = System.currentTimeMillis()
                 if (ajustes.direccionAuto != null && !_ajustes.value.autoConectado) seguirSinAuto(context, c.sesion)
@@ -508,6 +511,7 @@ object Monitor {
                     }
                 }
                 for (aviso in avisos) avisar(context, aviso)
+                anotarMezclaEnMarcha(sesion)
                 true
             } catch (e: Exception) {
                 tecnico("Vigilancia del viaje: ${e.javaClass.simpleName}: ${e.message}")
@@ -546,6 +550,7 @@ object Monitor {
 
     private const val INTENTOS_CONEXION = 3
     private const val RPM_EN_MARCHA = 300
+    private const val MEZCLA_CADA_MS = 30_000L
     private const val INFO_CADA_MS = 30 * 60_000L
 
     /** Sin el Bluetooth del auto, cuánto se sigue buscando el adaptador desde la última respuesta del auto. */
@@ -563,9 +568,45 @@ object Monitor {
 
     private fun porcentaje(v: Double?): String = v?.let { String.format(java.util.Locale.getDefault(), "%+.1f %%", it) } ?: "-"
 
-    /** Para el historial: " Corrección de mezcla: …", o nada si el auto no la informa. */
-    private fun textoMezcla(m: AjusteMezcla?): String =
-        if (m == null) "" else " " + t(R.string.ajuste_mezcla, porcentaje(m.corto), porcentaje(m.largo))
+    /** Lecturas en marcha desde el último borrado, también de viajes anteriores. Solo con [candado] tomado. */
+    private val mezclaEnMarcha by lazy { PromedioMezcla().also { it.deTexto(almacen.mezclaEnMarcha) } }
+    private var mezclaLeida = 0L
+
+    /**
+     * Cada [MEZCLA_CADA_MS], con el motor en marcha y la sonda regulando, guarda la corrección de
+     * mezcla: al borrar (casi siempre recién arrancado) la de corto plazo todavía da 0.
+     */
+    private fun anotarMezclaEnMarcha(sesion: SesionElm) {
+        val ahora = System.currentTimeMillis()
+        if (ahora - mezclaLeida < MEZCLA_CADA_MS) return
+        mezclaLeida = ahora
+        try {
+            if ((sesion.leerRpm() ?: 0) < RPM_EN_MARCHA || !sesion.enLazoCerrado()) return
+            mezclaEnMarcha.agregar(sesion.leerAjusteMezcla())
+            almacen.mezclaEnMarcha = mezclaEnMarcha.aTexto()
+        } catch (e: Exception) {
+            // Es un dato extra: si la conexión se cortó, lo ve la próxima lectura.
+            tecnico("No se pudo leer la mezcla en marcha: ${e.javaClass.simpleName}: ${e.message}")
+        }
+    }
+
+    /** Después de borrar, la computadora empieza a aprender de nuevo: lo anterior ya no vale. */
+    private fun olvidarMezclaEnMarcha() {
+        mezclaEnMarcha.vaciar()
+        almacen.mezclaEnMarcha = ""
+    }
+
+    /**
+     * Para el historial, cada dato en su renglón: el promedio en marcha y la corrección de mezcla de
+     * este momento, lo que haya de las dos.
+     */
+    private fun textoMezcla(m: AjusteMezcla?): String {
+        val partes = listOfNotNull(
+            mezclaEnMarcha.promedio()?.let { t(R.string.ajuste_mezcla_marcha, porcentaje(it.corto), porcentaje(it.largo)) },
+            m?.let { t(R.string.ajuste_mezcla, porcentaje(it.corto), porcentaje(it.largo)) },
+        )
+        return partes.joinToString("") { "\n$it" }
+    }
 
     /**
      * La falla del GNC se borra demasiado seguido: no es para tapar, es señal de que la mezcla está
@@ -699,6 +740,7 @@ object Monitor {
                             t(R.string.borrado_apagado)
                         }
                         registrar(TipoEvento.BORRADO, d.codigos, txt + textoMezcla(mezcla))
+                        olvidarMezclaEnMarcha()
                         almacen.borradosAceptados += 1
                         avisarSiEsMuySeguido(context, d.codigos)
                         borrarAlApagar = false
@@ -722,6 +764,7 @@ object Monitor {
                     }
 
                     r.borrado -> {
+                        olvidarMezclaEnMarcha()
                         val txt = t(R.string.siguen_tras_borrar, r.despuesDeBorrar.joinToString())
                         registrar(TipoEvento.ERROR, r.despuesDeBorrar, txt)
                         Notificaciones.error(context, txt)
@@ -845,6 +888,7 @@ object Monitor {
     private fun borrarManual(context: Context, sesion: SesionElm) {
         val antes = sesion.leerConfirmados()
         val (aceptado, despues) = sesion.borrarYVerificar()
+        if (aceptado) olvidarMezclaEnMarcha()
         if (aceptado && despues.isEmpty()) {
             almacen.gncBloqueadas = emptySet()
             almacen.ultimasDesconocidas = emptySet()

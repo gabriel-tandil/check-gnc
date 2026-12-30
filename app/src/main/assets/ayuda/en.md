@@ -2,7 +2,7 @@
 
 Check GNC is a free Android app for cars with a CNG (natural gas) system. With a Bluetooth OBD-II adapter it clears the CNG fault on its own (usually P0171, system too lean) before the Check Engine light comes on. If another fault shows up, it clears nothing and warns you by voice and with a notification.
 
-**Important:** the app doesn't replace calibrating the CNG system. With a well-calibrated system this fault should be rare. If it shows up often (the app warns if it's cleared 4 or more times in a week) or also on petrol, have it checked. When it clears, it records in the history the fuel trim the car's computer was applying, which is useful to the CNG technician.
+**Important:** the app doesn't replace calibrating the CNG system. With a well-calibrated system this fault should be rare. If it shows up often (the app warns if it's cleared 4 or more times in a week) or also on petrol, have it checked. When it clears, it records in the history the fuel trim the car's computer was attempting, while running and when clearing. If the CNG system doesn't follow that signal, it corrects nothing on gas: the value shows that the computer sees a lean mixture, not how much gas is missing.
 
 ## What you need
 

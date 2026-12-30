@@ -196,6 +196,11 @@ class Almacen(context: Context) {
         get() = prefs.getLong("avisoFrecuencia", 0L)
         set(v) = prefs.edit().putLong("avisoFrecuencia", v).apply()
 
+    /** Últimas lecturas de la corrección de mezcla en marcha, desde el último borrado (ver PromedioMezcla). */
+    var mezclaEnMarcha: String
+        get() = prefs.getString("mezclaEnMarcha", null).orEmpty()
+        set(v) = prefs.edit().putString("mezclaEnMarcha", v).apply()
+
     var infoAuto: String?
         get() = prefs.getString("infoAuto", null)
         set(v) = prefs.edit().putString("infoAuto", v).apply()

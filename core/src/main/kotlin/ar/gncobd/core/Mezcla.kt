@@ -1,10 +1,11 @@
 package ar.gncobd.core
 
 /**
- * Cuánto corrige la computadora la mezcla (banco 1), en %: positivo es que agrega combustible
- * porque la ve pobre. Corto plazo (PID 06) y largo plazo (PID 07, lo aprendido). Con el P0171
- * el de largo plazo suele estar cerca del límite (+20 a +25 %): es el dato que le sirve al
- * gasista para calibrar. Borrar los códigos suele reiniciar lo aprendido, por eso se lee antes.
+ * Cuánto intenta corregir la computadora la mezcla (banco 1), en %: positivo es que quiere agregar
+ * combustible porque la ve pobre. Corto plazo (PID 06) y largo plazo (PID 07, lo aprendido).
+ * Corrige el tiempo de los inyectores de nafta: si el equipo de GNC no toma esa señal, a gas no
+ * tiene efecto y el de largo plazo sube hasta el tope, así que no dice cuánto gas falta.
+ * Borrar los códigos suele reiniciar lo aprendido, por eso se lee antes.
  */
 data class AjusteMezcla(val corto: Double?, val largo: Double?) {
     val vacio: Boolean get() = corto == null && largo == null
@@ -13,6 +14,44 @@ data class AjusteMezcla(val corto: Double?, val largo: Double?) {
         /** El byte A del PID 06/07: (A - 128) × 100 / 128. */
         fun porcentaje(a: Int): Double = (a - 128) * 100.0 / 128
     }
+}
+
+/**
+ * Promedio de la corrección de mezcla de las últimas lecturas en marcha. Los pendientes se suelen
+ * borrar recién arrancado el motor, cuando la computadora todavía no regula con la sonda y el corto
+ * plazo da 0: el dato útil es el de antes. Solo hay que agregar lecturas en lazo cerrado (ver
+ * [SesionElm.enLazoCerrado]). Con las últimas [maximo], el arranque a nafta queda afuera.
+ */
+class PromedioMezcla(private val maximo: Int = 10) {
+    private val lecturas = ArrayDeque<AjusteMezcla>()
+
+    fun agregar(m: AjusteMezcla) {
+        if (m.vacio) return
+        lecturas.addLast(m)
+        while (lecturas.size > maximo) lecturas.removeFirst()
+    }
+
+    fun vaciar() = lecturas.clear()
+
+    /** null si no hay lecturas. */
+    fun promedio(): AjusteMezcla? = if (lecturas.isEmpty()) null else AjusteMezcla(
+        lecturas.mapNotNull { it.corto }.promedioONull(),
+        lecturas.mapNotNull { it.largo }.promedioONull(),
+    )
+
+    /** Para guardarlo entre viajes: "corto,largo;corto,largo…" (vacío donde no hay dato). */
+    fun aTexto(): String = lecturas.joinToString(";") { "${it.corto ?: ""},${it.largo ?: ""}" }
+
+    /** Reemplaza las lecturas por las de [aTexto]; lo que no se entiende se ignora. */
+    fun deTexto(texto: String) {
+        vaciar()
+        for (l in texto.split(';')) {
+            val p = l.split(',')
+            if (p.size == 2) agregar(AjusteMezcla(p[0].toDoubleOrNull(), p[1].toDoubleOrNull()))
+        }
+    }
+
+    private fun List<Double>.promedioONull(): Double? = if (isEmpty()) null else average()
 }
 
 /**

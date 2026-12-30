@@ -149,7 +149,8 @@
     <string name="borrar_todo_texto_gnc">All codes are cleared together and the Check Engine light turns off. With automatic clearing off, this is the way to clear them.</string>
     <string name="frecuencia_titulo">Consider having the CNG system calibrated</string>
     <string name="frecuencia_aviso">The CNG fault (%1$s) was cleared %2$d times in the last 7 days. Showing up this often usually means the mixture is lean on gas: have a CNG technician check the system\'s calibration. If it also appears on petrol, the cause is something else (for example, an air leak).</string>
-    <string name="ajuste_mezcla">Fuel trim: short %1$s, long %2$s.</string>
+    <string name="ajuste_mezcla">The car\'s computer is trying to correct the mixture: short %1$s, long %2$s. If the CNG system doesn\'t follow that signal, it corrects nothing on gas and the long value can climb to its limit.</string>
+    <string name="ajuste_mezcla_marcha">While running, with the oxygen sensor in control (average): short %1$s, long %2$s.</string>
     <string name="idioma_auto">Automatic (phone language)</string>
     <string name="estado_sin_revisar">Not checked yet</string>
     <string name="elegi_adaptador">Choose the OBD adapter in the list</string>
