@@ -149,7 +149,7 @@ TEXTOS = {
     "borrar_todo_texto_gnc": "Todos os códigos são apagados juntos e a luz do Check Engine se apaga. Com o apagamento automático desligado, é assim que se apagam.",
     "frecuencia_titulo": "Convém revisar a calibração do GNV",
     "frecuencia_aviso": "A falha do GNV (%1$s) foi apagada %2$d vezes nos últimos 7 dias. Aparecer com essa frequência costuma indicar mistura pobre no gás: convém que um técnico de GNV revise a calibração do kit. Se também aparecer na gasolina, a causa é outra (por exemplo, entrada de ar falso).",
-    "ajuste_mezcla": "O computador tenta corrigir a mistura: curto %1$s, longo %2$s. Se o kit de GNV não segue esse sinal, no gás não corrige nada e o longo pode subir até o limite.",
+    "ajuste_mezcla": "O computador tenta corrigir a mistura: curto %1$s, longo %2$s.",
     "ajuste_mezcla_marcha": "Com o motor ligado e a sonda regulando (média): curto %1$s, longo %2$s.",
     "idioma_auto": "Automático (idioma do celular)",
     "estado_sin_revisar": "Ainda não verificado",

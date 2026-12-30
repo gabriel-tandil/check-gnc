@@ -149,7 +149,7 @@
     <string name="borrar_todo_texto_gnc">Barcha kodlar birga oʻchiriladi va Check Engine chirogʻi oʻchadi. Avtomatik oʻchirish oʻchiq boʻlsa, ularni shu yoʻl bilan oʻchirasiz.</string>
     <string name="frecuencia_titulo">Metan uskunasi sozlamasini tekshirtirgan maʼqul</string>
     <string name="frecuencia_aviso">Metan nosozligi (%1$s) soʻnggi 7 kunda %2$d marta oʻchirildi. Bunchalik tez-tez chiqishi odatda gazda aralashma suyuqligini bildiradi: metan ustasiga sozlamani tekshirtirgan maʼqul. Benzinda ham chiqsa, sabab boshqa (masalan, havo soʻrilishi).</string>
-    <string name="ajuste_mezcla">Kompyuter aralashmani tuzatishga urinmoqda: qisqa %1$s, uzoq %2$s. Agar metan uskunasi bu signalga amal qilmasa, gazda hech narsa tuzatilmaydi va uzoq qiymat chegaragacha koʻtarilishi mumkin.</string>
+    <string name="ajuste_mezcla">Kompyuter aralashmani tuzatishga urinmoqda: qisqa %1$s, uzoq %2$s.</string>
     <string name="ajuste_mezcla_marcha">Motor ishlab turganda, kislorod datchigi boshqarayotganda (oʻrtacha): qisqa %1$s, uzoq %2$s.</string>
     <string name="idioma_auto">Avtomatik (telefon tili)</string>
     <string name="estado_sin_revisar">Hali tekshirilmagan</string>

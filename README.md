@@ -235,10 +235,13 @@ en el siguiente ciclo.
   de corto plazo todavía da 0, también la lee cada 30 segundos en marcha, solo con la sonda
   regulando (PID 03, lazo cerrado), y anota el promedio de las últimas 10 lecturas desde el
   borrado anterior.
-- **Qué dice esa corrección:** la computadora corrige el tiempo de los inyectores de nafta. Si el
-  equipo de GNC no toma esa señal, a gas no corrige nada: sigue viendo pobre y la de largo plazo
-  sube hasta el tope. Indica que la mezcla está pobre, no cuánto gas falta. Para calibrar hay que
-  medir la sonda o los gases de escape andando a gas.
+- **Qué dice esa corrección:** la computadora corrige el tiempo de los inyectores de nafta.
+  - En los equipos de inyección secuencial (5ª generación), el equipo de GNC normalmente parte de
+    ese tiempo, así que la corrección llega al gas. Una de largo plazo muy positiva solo a gas
+    suele indicar que hay que revisar o calibrar el equipo.
+  - Si el equipo no toma esa señal (aspirados o con mezclador), a gas no corrige nada: la
+    computadora sigue viendo pobre y la de largo plazo puede subir hasta el tope. Indica que la
+    mezcla está pobre, no cuánto gas falta.
 - **Solo lectura:** con "Borrar solas las fallas del GNC" apagado, la app revisa igual pero no
   borra nada: muestra las fallas del GNC (sin voz, una vez cada una en el historial) y las otras
   avisan como siempre. Sirve antes de la VTV (cada borrado reinicia los monitores de

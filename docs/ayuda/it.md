@@ -3,7 +3,7 @@
 
 Check GNC è un'app gratuita per Android pensata per le auto a metano. Con un adattatore OBD-II Bluetooth cancella da sola il guasto del metano (di solito P0171, miscela troppo povera) prima che si accenda la spia Check Engine. Se compare un altro guasto, non cancella nulla e avvisa con la voce e con una notifica.
 
-**Importante:** l'app non sostituisce la taratura dell'impianto. Con un impianto ben tarato questo guasto dovrebbe essere raro. Se compare spesso (l'app avvisa se viene cancellato 4 volte o più in una settimana) o anche a benzina, fallo controllare. Quando cancella, annota nella cronologia la correzione della miscela che la centralina cercava di applicare, in marcia e al momento della cancellazione. Se l'impianto non segue quel segnale, a gas non corregge nulla: il valore indica che vede la miscela povera, non quanto gas manca.
+**Importante:** l'app non sostituisce la taratura dell'impianto. Con un impianto ben tarato questo guasto dovrebbe essere raro. Se compare spesso (l'app avvisa se viene cancellato 4 volte o più in una settimana) o anche a benzina, fallo controllare. Quando cancella, annota nella cronologia la correzione della miscela che la centralina cercava di applicare, in marcia e al momento della cancellazione. Se l'impianto non segue quel segnale, a gas non corregge nulla: il valore indica che vede la miscela povera, non quanto gas manca. Gli impianti a iniezione sequenziale (5ª generazione) di norma lo seguono: in quel caso, una correzione lunga molto positiva solo a gas indica di solito che l'impianto va controllato o tarato.
 
 ## Cosa serve
 

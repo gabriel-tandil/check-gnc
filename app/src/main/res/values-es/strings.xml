@@ -149,7 +149,7 @@
     <string name="borrar_todo_texto_gnc">Se borran todos los códigos juntos y se apaga el Check Engine. Con el borrado automático apagado, es la forma de borrarlos.</string>
     <string name="frecuencia_titulo">Conviene revisar la calibración del GNC</string>
     <string name="frecuencia_aviso">La falla del GNC (%1$s) se borró %2$d veces en los últimos 7 días. Que aparezca tan seguido suele indicar que la mezcla está pobre a gas: conviene que un gasista revise la calibración del equipo. Si también aparece andando a nafta, la causa es otra (por ejemplo, una entrada de aire).</string>
-    <string name="ajuste_mezcla">La computadora intenta corregir la mezcla: corto %1$s, largo %2$s. Si el equipo de GNC no toma esa señal, a gas no corrige nada y el largo puede subir hasta el tope.</string>
+    <string name="ajuste_mezcla">La computadora intenta corregir la mezcla: corto %1$s, largo %2$s.</string>
     <string name="ajuste_mezcla_marcha">En marcha, con la sonda regulando (promedio): corto %1$s, largo %2$s.</string>
     <string name="idioma_auto">Automático (idioma del celular)</string>
     <string name="estado_sin_revisar">Todavía no se revisó</string>

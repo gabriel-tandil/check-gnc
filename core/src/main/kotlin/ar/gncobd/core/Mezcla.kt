@@ -3,8 +3,9 @@ package ar.gncobd.core
 /**
  * Cuánto intenta corregir la computadora la mezcla (banco 1), en %: positivo es que quiere agregar
  * combustible porque la ve pobre. Corto plazo (PID 06) y largo plazo (PID 07, lo aprendido).
- * Corrige el tiempo de los inyectores de nafta: si el equipo de GNC no toma esa señal, a gas no
- * tiene efecto y el de largo plazo sube hasta el tope, así que no dice cuánto gas falta.
+ * Corrige el tiempo de los inyectores de nafta. Los equipos de GNC secuenciales (5ª generación)
+ * normalmente parten de ese tiempo y la corrección llega al gas; si el equipo no lo toma, a gas no
+ * tiene efecto y el de largo plazo puede subir hasta el tope, sin decir cuánto gas falta.
  * Borrar los códigos suele reiniciar lo aprendido, por eso se lee antes.
  */
 data class AjusteMezcla(val corto: Double?, val largo: Double?) {

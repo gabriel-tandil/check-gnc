@@ -149,7 +149,7 @@
     <string name="borrar_todo_texto_gnc">所有代码会一起清除，故障灯熄灭。自动清除关闭时，就用这种方式清除。</string>
     <string name="frecuencia_titulo">建议检查天然气系统的调校</string>
     <string name="frecuencia_aviso">天然气故障（%1$s）在过去 7 天里被清除了 %2$d 次。出现得这么频繁，通常说明用气时混合气偏稀：建议请天然气技师检查调校。如果用汽油时也出现，原因另有其他（例如漏气）。</string>
-    <string name="ajuste_mezcla">车载电脑正在尝试修正混合气：短期 %1$s，长期 %2$s。如果天然气系统不跟随该信号，用气时不会有任何修正，长期值可能升到上限。</string>
+    <string name="ajuste_mezcla">车载电脑正在尝试修正混合气：短期 %1$s，长期 %2$s。</string>
     <string name="ajuste_mezcla_marcha">发动机运转且氧传感器参与调节时（平均）：短期 %1$s，长期 %2$s。</string>
     <string name="idioma_auto">自动（手机语言）</string>
     <string name="estado_sin_revisar">尚未检查</string>

@@ -2,7 +2,7 @@
 
 Check GNC es una app gratuita para Android pensada para autos con GNC. Con un adaptador OBD-II Bluetooth borra sola la falla del GNC (normalmente P0171, mezcla demasiado pobre) antes de que se prenda el Check Engine. Si aparece otra falla, no borra nada y avisa con la voz y una notificación.
 
-**Importante:** la app no reemplaza la calibración del equipo. Con un equipo bien calibrado esta falla debería ser rara. Si aparece seguido (la app avisa si se borra 4 veces o más en una semana) o también andando a nafta, hacelo revisar. Cuando borra, anota en el historial la corrección de mezcla que intentaba la computadora, en marcha y al borrar. Si el equipo de GNC no toma esa señal, a gas no corrige nada: el valor indica que ve la mezcla pobre, no cuánto gas falta.
+**Importante:** la app no reemplaza la calibración del equipo. Con un equipo bien calibrado esta falla debería ser rara. Si aparece seguido (la app avisa si se borra 4 veces o más en una semana) o también andando a nafta, hacelo revisar. Cuando borra, anota en el historial la corrección de mezcla que intentaba la computadora, en marcha y al borrar. Si el equipo de GNC no toma esa señal, a gas no corrige nada: el valor indica que ve la mezcla pobre, no cuánto gas falta. Los equipos de inyección secuencial (5ª generación) normalmente sí la toman: ahí, un largo muy positivo solo a gas suele indicar que hay que revisar o calibrar el equipo.
 
 ## Qué necesitás
 
