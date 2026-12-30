@@ -1,1 +1,0 @@
-Ao apagar a falha do GNV, o histórico também anota a correção de mistura média com o motor ligado.

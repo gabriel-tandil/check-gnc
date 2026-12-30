@@ -9,6 +9,7 @@ import ar.gncobd.core.ConexionElm
 import ar.gncobd.core.Decision
 import ar.gncobd.core.FrecuenciaBorrados
 import ar.gncobd.core.ObdException
+import ar.gncobd.core.FiltroMezcla
 import ar.gncobd.core.PromedioMezcla
 import ar.gncobd.core.SesionElm
 import ar.gncobd.core.TransporteElm
@@ -303,7 +304,8 @@ object Monitor {
                     revisarYActuar(context, c.sesion, ajustes.conocidos, borrarPendientes)
                     inicioDeViaje = false
                     // También acá: sin avisos del viaje no hay vigilancia que la lea.
-                    anotarMezclaEnMarcha(c.sesion)
+                    // Sin el registro de comandos: se anota una sola línea, y solo si cambió.
+                    anotarMezclaEnMarcha(SesionElm(c.transporte))
                 }
                 ultimoContacto = System.currentTimeMillis()
                 if (ajustes.direccionAuto != null && !_ajustes.value.autoConectado) seguirSinAuto(context, c.sesion)
@@ -511,7 +513,7 @@ object Monitor {
                     }
                 }
                 for (aviso in avisos) avisar(context, aviso)
-                anotarMezclaEnMarcha(sesion)
+                anotarMezclaEnMarcha(sesion, _vivo.value)
                 true
             } catch (e: Exception) {
                 tecnico("Vigilancia del viaje: ${e.javaClass.simpleName}: ${e.message}")
@@ -571,18 +573,35 @@ object Monitor {
     /** Lecturas en marcha desde el último borrado, también de viajes anteriores. Solo con [candado] tomado. */
     private val mezclaEnMarcha by lazy { PromedioMezcla().also { it.deTexto(almacen.mezclaEnMarcha) } }
     private var mezclaLeida = 0L
+    private val filtroMezcla = FiltroMezcla()
 
     /**
      * Cada [MEZCLA_CADA_MS], con el motor en marcha y la sonda regulando, guarda la corrección de
-     * mezcla: al borrar (casi siempre recién arrancado) la de corto plazo todavía da 0.
+     * mezcla: al borrar (casi siempre recién arrancado) la de corto plazo todavía da 0. En el
+     * registro técnico van también las lecturas sin regular, solo si algo cambió ([FiltroMezcla]).
+     * [vivo]: lo que se acaba de leer, para no pedirlo otra vez.
      */
-    private fun anotarMezclaEnMarcha(sesion: SesionElm) {
+    private fun anotarMezclaEnMarcha(sesion: SesionElm, vivo: Vivo? = null) {
         val ahora = System.currentTimeMillis()
         if (ahora - mezclaLeida < MEZCLA_CADA_MS) return
         mezclaLeida = ahora
         try {
-            if ((sesion.leerRpm() ?: 0) < RPM_EN_MARCHA || !sesion.enLazoCerrado()) return
-            mezclaEnMarcha.agregar(sesion.leerAjusteMezcla())
+            val rpm = (if (vivo != null) vivo.rpm else sesion.leerRpm()) ?: return
+            if (rpm < RPM_EN_MARCHA) return
+            val regulando = sesion.enLazoCerrado()
+            val mezcla = sesion.leerAjusteMezcla()
+            if (mezcla.vacio) return
+            val velocidad = if (vivo != null) vivo.velocidad else sesion.leerVelocidad()
+            val temperatura = if (vivo != null) vivo.temperatura else sesion.leerTemperatura()
+            if (filtroMezcla.anotar(ahora, mezcla, regulando, temperatura)) {
+                tecnico(
+                    "Mezcla: corto ${porcentaje(mezcla.corto)}, largo ${porcentaje(mezcla.largo)}, " +
+                        "${if (regulando) "sonda regulando" else "sin regular"}, $rpm rpm, " +
+                        "${velocidad ?: "?"} km/h, ${temperatura ?: "?"} °C",
+                )
+            }
+            if (!regulando) return
+            mezclaEnMarcha.agregar(mezcla)
             almacen.mezclaEnMarcha = mezclaEnMarcha.aTexto()
         } catch (e: Exception) {
             // Es un dato extra: si la conexión se cortó, lo ve la próxima lectura.
@@ -593,6 +612,7 @@ object Monitor {
     /** Después de borrar, la computadora empieza a aprender de nuevo: lo anterior ya no vale. */
     private fun olvidarMezclaEnMarcha() {
         mezclaEnMarcha.vaciar()
+        filtroMezcla.reiniciar()
         almacen.mezclaEnMarcha = ""
     }
 

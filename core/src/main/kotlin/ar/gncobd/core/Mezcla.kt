@@ -56,6 +56,47 @@ class PromedioMezcla(private val maximo: Int = 10) {
 }
 
 /**
+ * Qué lecturas de la mezcla en marcha se anotan en el registro técnico, para que no sea inmanejable:
+ * las que cambiaron respecto de la última anotada y, si nada cambia, una cada [maximoMs].
+ * Un dato que falta (null: el auto no contestó) no cuenta como cambio.
+ */
+class FiltroMezcla(
+    private val cambioCorto: Double = 10.0,
+    private val cambioLargo: Double = 3.0,
+    private val cambioTemperatura: Int = 3,
+    private val maximoMs: Long = 5 * 60_000L,
+) {
+    private var momento: Long? = null
+    private var corto: Double? = null
+    private var largo: Double? = null
+    private var regulando: Boolean? = null
+    private var temperatura: Int? = null
+
+    /** true si hay que anotarla; queda como la última anotada. */
+    fun anotar(ahora: Long, m: AjusteMezcla, regulando: Boolean, temperatura: Int?): Boolean {
+        val antes = momento
+        val cambio = antes == null || ahora - antes >= maximoMs || regulando != this.regulando ||
+            cambio(corto, m.corto, cambioCorto) || cambio(largo, m.largo, cambioLargo) ||
+            cambio(this.temperatura?.toDouble(), temperatura?.toDouble(), cambioTemperatura.toDouble())
+        if (!cambio) return false
+        momento = ahora
+        corto = m.corto ?: corto
+        largo = m.largo ?: largo
+        this.regulando = regulando
+        this.temperatura = temperatura ?: this.temperatura
+        return true
+    }
+
+    /** La próxima lectura se anota siempre (por ejemplo, después de borrar). */
+    fun reiniciar() {
+        momento = null
+    }
+
+    private fun cambio(antes: Double?, ahora: Double?, minimo: Double): Boolean =
+        ahora != null && (antes == null || kotlin.math.abs(ahora - antes) >= minimo)
+}
+
+/**
  * Cuándo avisar que la falla del GNC aparece demasiado seguido: [umbral] borrados automáticos o
  * más en [ventanaMs], y como mucho un aviso por [ventanaMs]. Si aparece tan seguido, lo más
  * probable es que la mezcla esté pobre a gas y haya que recalibrar el equipo.

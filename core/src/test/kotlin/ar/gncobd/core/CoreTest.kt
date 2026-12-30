@@ -418,6 +418,24 @@ class MezclaTest {
     }
 
     @Test
+    fun seAnotaMasSeguidoSiCambia() {
+        val f = FiltroMezcla()
+        val m = AjusteMezcla(10.0, 70.0)
+        assertTrue(f.anotar(0, m, true, 90)) // La primera.
+        assertFalse(f.anotar(30_000, m, true, 91))
+        assertFalse(f.anotar(60_000, AjusteMezcla(19.0, 72.0), true, 90))
+        assertFalse(f.anotar(90_000, AjusteMezcla(null, null), true, null)) // Sin dato no es un cambio.
+        assertTrue(f.anotar(120_000, AjusteMezcla(-30.0, 70.0), true, 90)) // Corto.
+        assertTrue(f.anotar(150_000, AjusteMezcla(-30.0, 74.0), true, 90)) // Largo.
+        assertTrue(f.anotar(180_000, AjusteMezcla(-30.0, 74.0), true, 93)) // Temperatura.
+        assertTrue(f.anotar(210_000, AjusteMezcla(-30.0, 74.0), false, 93)) // Dejó de regular.
+        assertFalse(f.anotar(240_000, AjusteMezcla(-30.0, 74.0), false, 93))
+        assertTrue(f.anotar(510_000, AjusteMezcla(-30.0, 74.0), false, 93)) // 5 minutos sin cambios.
+        f.reiniciar()
+        assertTrue(f.anotar(511_000, AjusteMezcla(-30.0, 74.0), false, 93))
+    }
+
+    @Test
     fun frecuencia() {
         val dia = 24 * 3_600_000L
         val ahora = 30 * dia

@@ -234,7 +234,8 @@ en el siguiente ciclo.
   borrado suele reiniciar la de largo plazo. Como casi siempre se borra recién arrancado, cuando la
   de corto plazo todavía da 0, también la lee cada 30 segundos en marcha, solo con la sonda
   regulando (PID 03, lazo cerrado), y anota el promedio de las últimas 10 lecturas desde el
-  borrado anterior.
+  borrado anterior. En el registro técnico (Compartir) quedan esas lecturas con las rpm, la
+  velocidad y la temperatura: cada 30 segundos si algo cambió y, si no, cada 5 minutos.
 - **Qué dice esa corrección:** la computadora corrige el tiempo de los inyectores de nafta.
   - En los equipos de inyección secuencial (5ª generación), el equipo de GNC normalmente parte de
     ese tiempo, así que la corrección llega al gas. Una de largo plazo muy positiva solo a gas

@@ -1,1 +1,0 @@
-Al borrar la falla del GNC, el historial también anota la corrección de mezcla promedio en marcha.

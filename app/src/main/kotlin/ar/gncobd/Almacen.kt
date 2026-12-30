@@ -256,7 +256,7 @@ class Almacen(context: Context) {
         tecnico.delete()
     }
 
-    /** Agrega una línea al registro técnico, con fecha y hora. Guarda como máximo ~400 KB. */
+    /** Agrega una línea al registro técnico, con fecha y hora. Guarda como máximo ~800 KB. */
     @Synchronized
     fun anotarTecnico(linea: String) {
         try {
@@ -290,6 +290,6 @@ class Almacen(context: Context) {
 
     companion object {
         const val MAXIMO = 1000
-        const val MAXIMO_TECNICO = 400_000
+        const val MAXIMO_TECNICO = 800_000
     }
 }

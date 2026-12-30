@@ -1,0 +1,1 @@
+The shared log records the fuel trim while running, more often when it changes.
