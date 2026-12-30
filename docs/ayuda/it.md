@@ -58,6 +58,8 @@ Alcune auto non permettono di cancellare i codici a motore acceso. L'app se ne a
 
 In **Cronologia**, tocca **Condividi** e invia il file. Contiene i dati dell'adattatore e dell'auto (senza il numero di serie dell'auto) e cosa è successo in ogni controllo, per poter trovare il problema. Invialo a chi ti ha passato l'app o apri una segnalazione su [GitHub](https://github.com/gabriel-tandil/check-gnc/issues).
 
+Con **Annota** puoi lasciare una nota con l'ora (per esempio, che sei passato a benzina o hai aggiunto acqua): l'app non può saperlo da sola.
+
 ---
 
 [العربية](ar.md) · [বাংলা](bn.md) · [English](en.md) · [Español](es.md) · [فارسی](fa.md) · [हिन्दी](hi.md) · [Հայերեն](hy.md) · [Português](pt.md) · [Русский](ru.md) · [ไทย](th.md) · [Українська](uk.md) · [اردو](ur.md) · [Oʻzbekcha](uz.md) · [中文](zh.md)

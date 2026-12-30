@@ -151,6 +151,15 @@
     <string name="frecuencia_aviso">Il guasto del metano (%1$s) è stato cancellato %2$d volte negli ultimi 7 giorni. Se compare così spesso, di solito la miscela è magra a gas: conviene far controllare la taratura dell\'impianto. Se compare anche a benzina, la causa è un\'altra (per esempio, un\'infiltrazione d\'aria).</string>
     <string name="ajuste_mezcla">La centralina cerca di correggere la miscela: breve %1$s, lunga %2$s.</string>
     <string name="ajuste_mezcla_marcha">In marcia, con la sonda che regola (media): breve %1$s, lunga %2$s.</string>
+    <string name="anotar">Annota</string>
+    <string name="nota_nafta">Passato a benzina</string>
+    <string name="nota_gas">Passato a gas</string>
+    <string name="nota_carga">Rifornito gas</string>
+    <string name="nota_agua">Aggiunta acqua</string>
+    <string name="evento_nota">Nota</string>
+    <string name="evento_viaje">Viaggio</string>
+    <string name="viaje_resumen">Durata %1$d min. Temperatura massima: %2$s.</string>
+    <string name="viaje_mezcla">Correzione miscela: media breve %1$s, lunga %2$s; massima breve %3$s, lunga %4$s.</string>
     <string name="idioma_auto">Automatica (lingua del telefono)</string>
     <string name="estado_sin_revisar">Non ancora controllato</string>
     <string name="elegi_adaptador">Scegli l\'adattatore OBD nell\'elenco</string>

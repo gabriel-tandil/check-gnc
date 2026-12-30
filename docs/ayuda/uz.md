@@ -58,6 +58,8 @@ Baʼzi mashinalar dvigatel ishlab turganda kodlarni oʻchirishga yoʻl qoʻymayd
 
 **Tarix** boʻlimida **Ulashish** tugmasini bosing va faylni yuboring. Unda adapter va mashina maʼlumotlari (mashinaning seriya raqamisiz) hamda har bir tekshiruvda nima boʻlgani bor, muammoni topish uchun. Uni ilovani sizga bergan odamga yuboring yoki [GitHub](https://github.com/gabriel-tandil/check-gnc/issues) da xabar qoldiring.
 
+**Qayd qilish** orqali vaqti bilan qayd qoldirish mumkin (masalan, benzinga oʻtganingiz yoki suv quyganingiz): ilova buni oʻzi bila olmaydi.
+
 ---
 
 [العربية](ar.md) · [বাংলা](bn.md) · [English](en.md) · [Español](es.md) · [فارسی](fa.md) · [हिन्दी](hi.md) · [Հայերեն](hy.md) · [Italiano](it.md) · [Português](pt.md) · [Русский](ru.md) · [ไทย](th.md) · [Українська](uk.md) · [اردو](ur.md) · [中文](zh.md)

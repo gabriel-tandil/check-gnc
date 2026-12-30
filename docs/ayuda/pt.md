@@ -58,6 +58,8 @@ Alguns carros não deixam apagar os códigos com o motor ligado. O app percebe s
 
 Em **Histórico**, toque em **Compartilhar** e envie o arquivo. Ele traz os dados do adaptador e do carro (sem o número de série do carro) e o que aconteceu em cada verificação, para poder achar o problema. Envie para quem te passou o app ou abra um aviso no [GitHub](https://github.com/gabriel-tandil/check-gnc/issues).
 
+Com **Anotar** você pode deixar uma nota com a hora (por exemplo, que passou para gasolina ou adicionou água): o app não tem como saber sozinho.
+
 ---
 
 [العربية](ar.md) · [বাংলা](bn.md) · [English](en.md) · [Español](es.md) · [فارسی](fa.md) · [हिन्दी](hi.md) · [Հայերեն](hy.md) · [Italiano](it.md) · [Русский](ru.md) · [ไทย](th.md) · [Українська](uk.md) · [اردو](ur.md) · [Oʻzbekcha](uz.md) · [中文](zh.md)

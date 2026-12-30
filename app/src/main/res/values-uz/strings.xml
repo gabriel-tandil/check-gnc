@@ -151,6 +151,15 @@
     <string name="frecuencia_aviso">Metan nosozligi (%1$s) soʻnggi 7 kunda %2$d marta oʻchirildi. Bunchalik tez-tez chiqishi odatda gazda aralashma suyuqligini bildiradi: metan ustasiga sozlamani tekshirtirgan maʼqul. Benzinda ham chiqsa, sabab boshqa (masalan, havo soʻrilishi).</string>
     <string name="ajuste_mezcla">Kompyuter aralashmani tuzatishga urinmoqda: qisqa %1$s, uzoq %2$s.</string>
     <string name="ajuste_mezcla_marcha">Motor ishlab turganda, kislorod datchigi boshqarayotganda (oʻrtacha): qisqa %1$s, uzoq %2$s.</string>
+    <string name="anotar">Qayd qilish</string>
+    <string name="nota_nafta">Benzinga oʻtdim</string>
+    <string name="nota_gas">Gazga oʻtdim</string>
+    <string name="nota_carga">Gaz quydirdim</string>
+    <string name="nota_agua">Suv quydim</string>
+    <string name="evento_nota">Qayd</string>
+    <string name="evento_viaje">Safar</string>
+    <string name="viaje_resumen">%1$d daqiqa davom etdi. Eng yuqori harorat: %2$s.</string>
+    <string name="viaje_mezcla">Aralashma tuzatishi: oʻrtacha qisqa %1$s, uzoq %2$s; eng yuqori qisqa %3$s, uzoq %4$s.</string>
     <string name="idioma_auto">Avtomatik (telefon tili)</string>
     <string name="estado_sin_revisar">Hali tekshirilmagan</string>
     <string name="elegi_adaptador">Roʻyxatdan OBD adapterni tanlang</string>

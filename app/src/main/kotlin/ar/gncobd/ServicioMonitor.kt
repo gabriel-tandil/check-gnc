@@ -186,6 +186,7 @@ class ServicioMonitor : Service() {
     private fun terminarVigilancia() {
         vigilancia?.cancel()
         vigilancia = null
+        Monitor.terminarViaje()
         if (bloqueoVigilancia.isHeld) bloqueoVigilancia.release()
         Voz.cerrar(this)
     }

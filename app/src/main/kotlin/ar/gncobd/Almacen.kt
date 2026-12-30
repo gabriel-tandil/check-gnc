@@ -84,6 +84,8 @@ enum class TipoEvento(@StringRes val titulo: Int) {
     LUCES(R.string.evento_luces),
     TEMPERATURA(R.string.evento_temperatura),
     INFO(R.string.evento_info),
+    VIAJE(R.string.evento_viaje),
+    NOTA(R.string.evento_nota),
 }
 
 data class Evento(val momento: Long, val tipo: TipoEvento, val codigos: List<String>, val texto: String)

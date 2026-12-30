@@ -56,3 +56,5 @@ Some cars don't allow clearing codes with the engine running. The app notices on
 ## If something doesn't work
 
 In **{{historial}}**, tap **{{compartir}}** and send the file. It includes the adapter and car details (without the car's serial number) and what happened in each check, so the problem can be found. Send it to whoever gave you the app, or open an issue on [GitHub](https://github.com/gabriel-tandil/check-gnc/issues).
+
+With **{{anotar}}** you can leave a note with the time (for example, that you switched to petrol or added water): the app can't know that by itself.

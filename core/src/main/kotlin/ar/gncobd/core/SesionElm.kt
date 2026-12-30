@@ -9,6 +9,17 @@ interface TransporteElm {
 
 }
 
+/** Condiciones guardadas por la computadora al detectar [codigo] (ver [SesionElm.leerCuadroCongelado]). */
+data class CuadroCongelado(
+    val codigo: String,
+    val rpm: Int?,
+    val velocidad: Int?,
+    val carga: Int?,
+    val temperatura: Int?,
+    val presionAdmision: Int?,
+    val mezcla: AjusteMezcla,
+)
+
 /** Resultado de una revisión completa. */
 data class Revision(
     val confirmados: List<String>,
@@ -176,6 +187,43 @@ class SesionElm(
      * corrección de corto plazo no dice nada. false también si el auto no lo informa.
      */
     fun enLazoCerrado(): Boolean = leerPid(0x03)?.firstOrNull().let { it == 2 || it == 16 }
+
+    /** Carga calculada del motor en % (PID 04), o null si no contestó. */
+    fun leerCarga(): Int? = leerPid(0x04)?.firstOrNull()?.let { it * 100 / 255 }
+
+    /** Presión absoluta en la admisión en kPa (PID 0B), o null si no contestó. */
+    fun leerPresionAdmision(): Int? = leerPid(0x0B)?.firstOrNull()
+
+    /** Temperatura del aire de admisión en °C (PID 0F), o null si no contestó. */
+    fun leerTemperaturaAdmision(): Int? = leerPid(0x0F)?.firstOrNull()?.let { it - 40 }
+
+    /**
+     * Las condiciones que guardó la computadora al detectar la falla (cuadro congelado, modo 02), o
+     * null si no guardó ninguna. El borrado las elimina: hay que leerlas antes.
+     */
+    fun leerCuadroCongelado(): CuadroCongelado? {
+        val codigo = leerCongelado(0x02)?.takeIf { it.size >= 2 }?.let { Dtc.decodificar(it[0], it[1]) } ?: return null
+        return CuadroCongelado(
+            codigo = codigo,
+            rpm = leerCongelado(0x0C)?.takeIf { it.size >= 2 }?.let { (it[0] * 256 + it[1]) / 4 },
+            velocidad = leerCongelado(0x0D)?.firstOrNull(),
+            carga = leerCongelado(0x04)?.firstOrNull()?.let { it * 100 / 255 },
+            temperatura = leerCongelado(0x05)?.firstOrNull()?.let { it - 40 },
+            presionAdmision = leerCongelado(0x0B)?.firstOrNull(),
+            mezcla = AjusteMezcla(
+                leerCongelado(0x06)?.firstOrNull()?.let(AjusteMezcla::porcentaje),
+                leerCongelado(0x07)?.firstOrNull()?.let(AjusteMezcla::porcentaje),
+            ),
+        )
+    }
+
+    /** Datos de un PID del cuadro congelado 0 (sin el 42, el PID ni el número de cuadro), o null. */
+    private fun leerCongelado(pid: Int): List<Int>? = try {
+        RespuestaObd.mensajes(transporte.enviar("02%02X00".format(pid), 5_000))
+            .firstOrNull { it.size >= 4 && it[0] == 0x42 && it[1] == pid }?.drop(3)
+    } catch (e: ObdException) {
+        null
+    }
 
     /** Temperatura del líquido refrigerante en °C (PID 05), o null si no contestó. */
     fun leerTemperatura(): Int? = leerPid(0x05)?.firstOrNull()?.let { it - 40 }

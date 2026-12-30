@@ -56,3 +56,5 @@ Alcune auto non permettono di cancellare i codici a motore acceso. L'app se ne a
 ## Se qualcosa non va
 
 In **{{historial}}**, tocca **{{compartir}}** e invia il file. Contiene i dati dell'adattatore e dell'auto (senza il numero di serie dell'auto) e cosa è successo in ogni controllo, per poter trovare il problema. Invialo a chi ti ha passato l'app o apri una segnalazione su [GitHub](https://github.com/gabriel-tandil/check-gnc/issues).
+
+Con **{{anotar}}** puoi lasciare una nota con l'ora (per esempio, che sei passato a benzina o hai aggiunto acqua): l'app non può saperlo da sola.

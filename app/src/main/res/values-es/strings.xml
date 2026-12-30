@@ -151,6 +151,15 @@
     <string name="frecuencia_aviso">La falla del GNC (%1$s) se borró %2$d veces en los últimos 7 días. Que aparezca tan seguido suele indicar que la mezcla está pobre a gas: conviene que un gasista revise la calibración del equipo. Si también aparece andando a nafta, la causa es otra (por ejemplo, una entrada de aire).</string>
     <string name="ajuste_mezcla">La computadora intenta corregir la mezcla: corto %1$s, largo %2$s.</string>
     <string name="ajuste_mezcla_marcha">En marcha, con la sonda regulando (promedio): corto %1$s, largo %2$s.</string>
+    <string name="anotar">Anotar</string>
+    <string name="nota_nafta">Pasé a nafta</string>
+    <string name="nota_gas">Pasé a gas</string>
+    <string name="nota_carga">Cargué gas</string>
+    <string name="nota_agua">Agregué agua</string>
+    <string name="evento_nota">Nota</string>
+    <string name="evento_viaje">Viaje</string>
+    <string name="viaje_resumen">Duró %1$d min. Temperatura máxima: %2$s.</string>
+    <string name="viaje_mezcla">Corrección de mezcla: promedio corto %1$s, largo %2$s; máximo corto %3$s, largo %4$s.</string>
     <string name="idioma_auto">Automático (idioma del celular)</string>
     <string name="estado_sin_revisar">Todavía no se revisó</string>
     <string name="elegi_adaptador">Elegí el adaptador OBD en la lista</string>

@@ -1,0 +1,1 @@
+Add note button for timed notes, a summary of each trip (highest temperature and fuel trim) and more data in the shared log.

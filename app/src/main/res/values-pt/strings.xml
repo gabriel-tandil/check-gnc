@@ -151,6 +151,15 @@
     <string name="frecuencia_aviso">A falha do GNV (%1$s) foi apagada %2$d vezes nos últimos 7 dias. Aparecer com essa frequência costuma indicar mistura pobre no gás: convém que um técnico de GNV revise a calibração do kit. Se também aparecer na gasolina, a causa é outra (por exemplo, entrada de ar falso).</string>
     <string name="ajuste_mezcla">O computador tenta corrigir a mistura: curto %1$s, longo %2$s.</string>
     <string name="ajuste_mezcla_marcha">Com o motor ligado e a sonda regulando (média): curto %1$s, longo %2$s.</string>
+    <string name="anotar">Anotar</string>
+    <string name="nota_nafta">Passei para gasolina</string>
+    <string name="nota_gas">Passei para gás</string>
+    <string name="nota_carga">Abasteci gás</string>
+    <string name="nota_agua">Adicionei água</string>
+    <string name="evento_nota">Nota</string>
+    <string name="evento_viaje">Viagem</string>
+    <string name="viaje_resumen">Durou %1$d min. Temperatura máxima: %2$s.</string>
+    <string name="viaje_mezcla">Correção de mistura: média curto %1$s, longo %2$s; máximo curto %3$s, longo %4$s.</string>
     <string name="idioma_auto">Automático (idioma do celular)</string>
     <string name="estado_sin_revisar">Ainda não verificado</string>
     <string name="elegi_adaptador">Escolha o adaptador OBD na lista</string>

@@ -436,6 +436,62 @@ class MezclaTest {
     }
 
     @Test
+    fun cargaYAdmision() {
+        val s = SesionElm(elm("0104" to listOf("41 04 80 \r\r"), "010B" to listOf("41 0B 3C \r\r"), "010F" to listOf("41 0F 41 \r\r"))) {}
+        assertEquals(50, s.leerCarga())
+        assertEquals(60, s.leerPresionAdmision())
+        assertEquals(25, s.leerTemperaturaAdmision())
+    }
+
+    @Test
+    fun cuadroCongelado() {
+        val s = SesionElm(
+            elm(
+                "020200" to listOf("42 02 00 01 71 \r\r"),
+                "020C00" to listOf("42 0C 00 20 D0 \r\r"),
+                "020D00" to listOf("42 0D 00 58 \r\r"),
+                "020400" to listOf("42 04 00 80 \r\r"),
+                "020500" to listOf("42 05 00 88 \r\r"),
+                "020B00" to listOf("NO DATA\r\r"),
+                "020600" to listOf("42 06 00 A0 \r\r"),
+                "020700" to listOf("42 07 00 E6 \r\r"),
+            ),
+        ) {}
+        assertEquals(
+            CuadroCongelado("P0171", 2100, 88, 50, 96, null, AjusteMezcla(25.0, 79.6875)),
+            s.leerCuadroCongelado(),
+        )
+        // Sin cuadro guardado: el código es 0000, o no contesta. No pide nada más.
+        for (r in listOf("42 02 00 00 00 \r\r", "NO DATA\r\r")) {
+            val falso = elm("020200" to listOf(r))
+            assertEquals(null, SesionElm(falso) {}.leerCuadroCongelado())
+            assertEquals(listOf("020200"), falso.enviados)
+        }
+    }
+
+    @Test
+    fun resumenDelViaje() {
+        val r = ResumenViaje()
+        r.mezcla(AjusteMezcla(99.0, 99.0)) // Fuera de un viaje no cuenta.
+        assertEquals(null, r.terminar())
+        r.lectura(0, 80)
+        r.mezcla(AjusteMezcla(10.0, 60.0))
+        r.lectura(60_000, 99)
+        r.mezcla(AjusteMezcla(-20.0, null))
+        r.lectura(10 * 60_000, null)
+        val d = r.terminar()
+        assertEquals(ResumenViaje.Datos(0, 600_000, 99, AjusteMezcla(-5.0, 60.0), AjusteMezcla(10.0, 60.0)), d)
+        assertEquals(10, d?.minutos)
+        assertEquals(null, r.terminar())
+        r.lectura(0, 80)
+        r.lectura(60_000, 80) // Muy corto.
+        assertEquals(null, r.terminar())
+        r.lectura(0, null)
+        r.lectura(300_000, null)
+        assertEquals(ResumenViaje.Datos(0, 300_000, null, null, null), r.terminar())
+    }
+
+    @Test
     fun frecuencia() {
         val dia = 24 * 3_600_000L
         val ahora = 30 * dia

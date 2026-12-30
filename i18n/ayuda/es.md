@@ -56,3 +56,5 @@ Algunos autos no dejan borrar los códigos con el motor en marcha. La app se da 
 ## Si algo no anda
 
 En **{{historial}}**, tocá **{{compartir}}** y mandá el archivo. Trae los datos del adaptador y del auto (sin el número de serie del auto) y lo que pasó en cada revisión, para poder encontrar el problema. Podés mandarlo a quien te pasó la app o abrir un aviso en [GitHub](https://github.com/gabriel-tandil/check-gnc/issues).
+
+Con **{{anotar}}** podés dejar una nota con la hora (por ejemplo, que pasaste a nafta o agregaste agua): la app no puede saberlo sola.

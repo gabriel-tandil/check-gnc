@@ -157,8 +157,9 @@ internal fun FilaEvento(e: Evento) {
     val color = when (e.tipo) {
         TipoEvento.FALLA_NUEVA, TipoEvento.ERROR, TipoEvento.TEMPERATURA -> ROJO
         TipoEvento.LUCES -> AMBAR
+        TipoEvento.NOTA -> MaterialTheme.colorScheme.primary
         TipoEvento.BORRADO, TipoEvento.BORRADO_MANUAL -> AMBAR
-        TipoEvento.INFO -> MaterialTheme.colorScheme.onSurfaceVariant
+        TipoEvento.INFO, TipoEvento.VIAJE -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Column(Modifier.fillMaxWidth()) {
         Row {

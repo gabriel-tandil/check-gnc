@@ -151,6 +151,15 @@
     <string name="frecuencia_aviso">The CNG fault (%1$s) was cleared %2$d times in the last 7 days. Showing up this often usually means the mixture is lean on gas: have a CNG technician check the system\'s calibration. If it also appears on petrol, the cause is something else (for example, an air leak).</string>
     <string name="ajuste_mezcla">The car\'s computer is trying to correct the mixture: short %1$s, long %2$s.</string>
     <string name="ajuste_mezcla_marcha">While running, with the oxygen sensor in control (average): short %1$s, long %2$s.</string>
+    <string name="anotar">Add note</string>
+    <string name="nota_nafta">Switched to petrol</string>
+    <string name="nota_gas">Switched to gas</string>
+    <string name="nota_carga">Refilled gas</string>
+    <string name="nota_agua">Added water</string>
+    <string name="evento_nota">Note</string>
+    <string name="evento_viaje">Trip</string>
+    <string name="viaje_resumen">Lasted %1$d min. Highest temperature: %2$s.</string>
+    <string name="viaje_mezcla">Fuel trim: average short %1$s, long %2$s; highest short %3$s, long %4$s.</string>
     <string name="idioma_auto">Automatic (phone language)</string>
     <string name="estado_sin_revisar">Not checked yet</string>
     <string name="elegi_adaptador">Choose the OBD adapter in the list</string>

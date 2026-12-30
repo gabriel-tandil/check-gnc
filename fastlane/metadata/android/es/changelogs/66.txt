@@ -1,0 +1,1 @@
+Botón Anotar para dejar notas con la hora, resumen de cada viaje (temperatura máxima y mezcla) y más datos en el registro que se comparte.

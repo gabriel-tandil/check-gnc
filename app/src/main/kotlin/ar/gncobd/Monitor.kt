@@ -11,6 +11,7 @@ import ar.gncobd.core.FrecuenciaBorrados
 import ar.gncobd.core.ObdException
 import ar.gncobd.core.FiltroMezcla
 import ar.gncobd.core.PromedioMezcla
+import ar.gncobd.core.ResumenViaje
 import ar.gncobd.core.SesionElm
 import ar.gncobd.core.TransporteElm
 import ar.gncobd.core.TransporteRegistrado
@@ -114,7 +115,34 @@ object Monitor {
     @Volatile
     private var inicioDeViaje = true
 
+    private val resumen = ResumenViaje()
+
+    /**
+     * Anota en el historial el resumen del viaje, si había uno: al apagarse el motor, al terminar la
+     * vigilancia o al empezar otro (si no se llegó a ver el motor apagado).
+     */
+    fun terminarViaje() {
+        val d = resumen.terminar() ?: return
+        val partes = listOfNotNull(
+            t(R.string.viaje_resumen, d.minutos, d.temperaturaMaxima?.let { Unidades.textoTemperatura(app, it) } ?: "-"),
+            d.promedio?.let { p ->
+                t(R.string.viaje_mezcla, porcentaje(p.corto), porcentaje(p.largo), porcentaje(d.maximo?.corto), porcentaje(d.maximo?.largo))
+            },
+        )
+        val texto = partes.joinToString("\n")
+        tecnico("Resumen del viaje: ${partes.joinToString(" ")}")
+        // Con la hora en que terminó: a veces se sabe recién al empezar el siguiente.
+        _historial.value = almacen.agregar(Evento(d.fin, TipoEvento.VIAJE, emptyList(), texto))
+    }
+
+    /** Una nota del usuario ("pasé a nafta", "agregué agua"): la app no puede saberlo sola. */
+    fun anotar(texto: String) {
+        tecnico("Nota: $texto")
+        registrar(TipoEvento.NOTA, emptyList(), texto)
+    }
+
     fun nuevoViaje(motivo: String) {
+        terminarViaje()
         if (!inicioDeViaje) tecnico("Viaje nuevo ($motivo)")
         inicioDeViaje = true
         avisoEsperaDado = false
@@ -498,6 +526,7 @@ object Monitor {
                 val avisos = v.actualizar(ahora, velocidad, rpm, temperatura)
                 if (v.motorEncendido != motorAntes && v.motorEncendido != null) {
                     tecnico("Motor ${if (v.motorEncendido == true) "en marcha" else "apagado"} (${rpm ?: "?"} rpm)")
+                    if (v.motorEncendido == false) terminarViaje()
                     if (motorAntes == true && v.motorEncendido == false && borrarAlApagar) {
                         // Se borra enseguida. Lo que hay que hacer se dijo antes, con el motor en
                         // marcha (ver revisarYActuar): acá ya pueden estar sacando la llave y no se
@@ -512,6 +541,7 @@ object Monitor {
                         motorRearrancado = true
                     }
                 }
+                if (enMarcha == true) resumen.lectura(ahora, temperatura)
                 for (aviso in avisos) avisar(context, aviso)
                 anotarMezclaEnMarcha(sesion, _vivo.value)
                 true
@@ -568,6 +598,21 @@ object Monitor {
         null
     }
 
+    /** Las condiciones en que apareció la falla, al registro técnico: el borrado las elimina. */
+    private fun anotarCuadroCongelado(sesion: SesionElm) {
+        try {
+            val c = sesion.leerCuadroCongelado()
+            tecnico(
+                if (c == null) "El auto no guardó las condiciones de la falla"
+                else "Condiciones al detectar ${c.codigo}: ${c.rpm ?: "?"} rpm, ${c.velocidad ?: "?"} km/h, " +
+                    "carga ${c.carga ?: "?"} %, ${c.temperatura ?: "?"} °C, admisión ${c.presionAdmision ?: "?"} kPa, " +
+                    "corto ${porcentaje(c.mezcla.corto)}, largo ${porcentaje(c.mezcla.largo)}",
+            )
+        } catch (e: Exception) {
+            tecnico("No se pudieron leer las condiciones de la falla: ${e.javaClass.simpleName}: ${e.message}")
+        }
+    }
+
     private fun porcentaje(v: Double?): String = v?.let { String.format(java.util.Locale.getDefault(), "%+.1f %%", it) } ?: "-"
 
     /** Lecturas en marcha desde el último borrado, también de viajes anteriores. Solo con [candado] tomado. */
@@ -594,13 +639,19 @@ object Monitor {
             val velocidad = if (vivo != null) vivo.velocidad else sesion.leerVelocidad()
             val temperatura = if (vivo != null) vivo.temperatura else sesion.leerTemperatura()
             if (filtroMezcla.anotar(ahora, mezcla, regulando, temperatura)) {
+                // La carga y la presión de admisión dicen si falta más gas al exigir el motor.
+                val carga = sesion.leerCarga()
+                val presion = sesion.leerPresionAdmision()
+                val admision = sesion.leerTemperaturaAdmision()
                 tecnico(
                     "Mezcla: corto ${porcentaje(mezcla.corto)}, largo ${porcentaje(mezcla.largo)}, " +
                         "${if (regulando) "sonda regulando" else "sin regular"}, $rpm rpm, " +
-                        "${velocidad ?: "?"} km/h, ${temperatura ?: "?"} °C",
+                        "${velocidad ?: "?"} km/h, ${temperatura ?: "?"} °C, " +
+                        "carga ${carga ?: "?"} %, admisión ${presion ?: "?"} kPa y ${admision ?: "?"} °C",
                 )
             }
             if (!regulando) return
+            resumen.mezcla(mezcla)
             mezclaEnMarcha.agregar(mezcla)
             almacen.mezclaEnMarcha = mezclaEnMarcha.aTexto()
         } catch (e: Exception) {
@@ -688,7 +739,10 @@ object Monitor {
         var mezcla: AjusteMezcla? = null
         val r = sesion.revisar(
             conocidos, permitirBorrar = !esperarMotor && !soloLectura, borrarPendientes = borrarPendientes,
-            antesDeBorrar = { mezcla = leerMezcla(sesion) },
+            antesDeBorrar = {
+                mezcla = leerMezcla(sesion)
+                anotarCuadroCongelado(sesion)
+            },
         )
         when (val d = r.decision) {
             is Decision.SinFallas -> {
@@ -907,6 +961,7 @@ object Monitor {
 
     private fun borrarManual(context: Context, sesion: SesionElm) {
         val antes = sesion.leerConfirmados()
+        anotarCuadroCongelado(sesion)
         val (aceptado, despues) = sesion.borrarYVerificar()
         if (aceptado) olvidarMezclaEnMarcha()
         if (aceptado && despues.isEmpty()) {

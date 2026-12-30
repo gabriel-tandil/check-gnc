@@ -235,7 +235,13 @@ en el siguiente ciclo.
   de corto plazo todavía da 0, también la lee cada 30 segundos en marcha, solo con la sonda
   regulando (PID 03, lazo cerrado), y anota el promedio de las últimas 10 lecturas desde el
   borrado anterior. En el registro técnico (Compartir) quedan esas lecturas con las rpm, la
-  velocidad y la temperatura: cada 30 segundos si algo cambió y, si no, cada 5 minutos.
+  velocidad y la temperatura: cada 30 segundos si algo cambió y, si no, cada 5 minutos. También van la carga
+  del motor y la presión y temperatura de admisión, para ver si falta más gas al exigirlo.
+- **Condiciones de la falla:** antes de borrar lee el cuadro congelado (modo 02), si el auto lo
+  guardó, y lo anota en el registro técnico.
+- **Resumen de cada viaje** de 3 minutos o más en el historial: duración, temperatura máxima y
+  corrección de mezcla promedio y máxima. Necesita algún aviso del viaje activado.
+- **Botón "Anotar":** notas con la hora (cambio de combustible, carga de gas, agua agregada).
 - **Qué dice esa corrección:** la computadora corrige el tiempo de los inyectores de nafta.
   - En los equipos de inyección secuencial (5ª generación), el equipo de GNC normalmente parte de
     ese tiempo, así que la corrección llega al gas. Una de largo plazo muy positiva solo a gas

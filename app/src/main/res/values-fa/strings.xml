@@ -151,6 +151,15 @@
     <string name="frecuencia_aviso">خطای سی‌ان‌جی (%1$s) در ۷ روز گذشته %2$d بار پاک شد. تکرار این‌قدر زیاد معمولاً یعنی مخلوط با گاز رقیق است: بهتر است تعمیرکار سی‌ان‌جی تنظیم سیستم را بررسی کند. اگر با بنزین هم پیدا شود، علت چیز دیگری است (مثلاً نشتی هوا).</string>
     <string name="ajuste_mezcla">کامپیوتر خودرو سعی می‌کند مخلوط را اصلاح کند: کوتاه‌مدت %1$s، بلندمدت %2$s.</string>
     <string name="ajuste_mezcla_marcha">هنگام کار موتور، با کنترل حسگر اکسیژن (میانگین): کوتاه‌مدت %1$s، بلندمدت %2$s.</string>
+    <string name="anotar">یادداشت</string>
+    <string name="nota_nafta">به بنزین تغییر دادم</string>
+    <string name="nota_gas">به گاز تغییر دادم</string>
+    <string name="nota_carga">گاز زدم</string>
+    <string name="nota_agua">آب اضافه کردم</string>
+    <string name="evento_nota">یادداشت</string>
+    <string name="evento_viaje">سفر</string>
+    <string name="viaje_resumen">%1$d دقیقه طول کشید. بیشترین دما: %2$s.</string>
+    <string name="viaje_mezcla">اصلاح مخلوط: میانگین کوتاه‌مدت %1$s، بلندمدت %2$s؛ بیشترین کوتاه‌مدت %3$s، بلندمدت %4$s.</string>
     <string name="idioma_auto">خودکار (زبان گوشی)</string>
     <string name="estado_sin_revisar">هنوز بررسی نشده</string>
     <string name="elegi_adaptador">آداپتور OBD را از فهرست انتخاب کنید</string>

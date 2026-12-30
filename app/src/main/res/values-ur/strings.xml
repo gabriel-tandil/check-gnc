@@ -151,6 +151,15 @@
     <string name="frecuencia_aviso">سی این جی کی خرابی (%1$s) پچھلے 7 دنوں میں %2$d بار مٹائی گئی۔ اتنی بار آنا عام طور پر بتاتا ہے کہ گیس پر مکسچر کمزور ہے: بہتر ہے کہ سی این جی مکینک کیلیبریشن چیک کرے۔ اگر پیٹرول پر بھی آئے تو وجہ کچھ اور ہے (مثلاً ہوا کا رساؤ)۔</string>
     <string name="ajuste_mezcla">کمپیوٹر مکسچر درست کرنے کی کوشش کر رہا ہے: مختصر %1$s، طویل %2$s۔</string>
     <string name="ajuste_mezcla_marcha">انجن چلتے وقت، آکسیجن سینسر کے کنٹرول میں (اوسط): مختصر %1$s، طویل %2$s۔</string>
+    <string name="anotar">نوٹ لکھیں</string>
+    <string name="nota_nafta">پیٹرول پر بدلا</string>
+    <string name="nota_gas">گیس پر بدلا</string>
+    <string name="nota_carga">گیس بھروائی</string>
+    <string name="nota_agua">پانی ڈالا</string>
+    <string name="evento_nota">نوٹ</string>
+    <string name="evento_viaje">سفر</string>
+    <string name="viaje_resumen">%1$d منٹ جاری رہا۔ زیادہ سے زیادہ درجہ حرارت: %2$s۔</string>
+    <string name="viaje_mezcla">مکسچر کی درستی: اوسط مختصر %1$s، طویل %2$s؛ زیادہ سے زیادہ مختصر %3$s، طویل %4$s۔</string>
     <string name="idioma_auto">خودکار (فون کی زبان)</string>
     <string name="estado_sin_revisar">ابھی جانچ نہیں ہوئی</string>
     <string name="elegi_adaptador">فہرست میں سے OBD اڈاپٹر منتخب کریں</string>

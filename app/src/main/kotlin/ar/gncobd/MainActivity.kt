@@ -34,6 +34,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.draw.alpha
 import androidx.compose.runtime.produceState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -239,6 +240,7 @@ internal fun Pantalla() {
                     if (historial.isNotEmpty()) TextButton(onClick = { confirmarVaciar = true }) { Text(stringResource(R.string.vaciar)) }
                 }
             }
+            item { BotonAnotar() }
             if (historial.isEmpty()) {
                 item { Text(stringResource(R.string.historial_vacio), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
@@ -276,4 +278,35 @@ internal fun Pantalla() {
             dismissButton = { TextButton(onClick = { confirmarVaciar = false }) { Text(stringResource(R.string.cancelar)) } },
         )
     }
+}
+
+/** Notas con la hora para el historial: lo que la app no puede saber sola (cambio de combustible, agua agregada). */
+@Composable
+private fun BotonAnotar() {
+    var abierto by rememberSaveable { mutableStateOf(false) }
+    var texto by rememberSaveable { mutableStateOf("") }
+    OutlinedButton(onClick = { texto = ""; abierto = true }) { Text(stringResource(R.string.anotar)) }
+    if (!abierto) return
+    AlertDialog(
+        onDismissRequest = { abierto = false },
+        title = { Text(stringResource(R.string.anotar)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (id in listOf(R.string.nota_nafta, R.string.nota_gas, R.string.nota_carga, R.string.nota_agua)) {
+                        val sugerida = stringResource(id)
+                        SuggestionChip(onClick = { texto = sugerida }, label = { Text(sugerida) })
+                    }
+                }
+                OutlinedTextField(value = texto, onValueChange = { texto = it }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = texto.isNotBlank(),
+                onClick = { Monitor.anotar(texto.trim()); abierto = false },
+            ) { Text(stringResource(R.string.guardar)) }
+        },
+        dismissButton = { TextButton(onClick = { abierto = false }) { Text(stringResource(R.string.cancelar)) } },
+    )
 }
