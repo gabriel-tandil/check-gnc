@@ -1,1 +1,0 @@
-Os dados ao vivo (velocidade, rpm e temperatura) aparecem com emojis, em colunas fixas.
