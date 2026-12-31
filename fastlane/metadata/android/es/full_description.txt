@@ -5,6 +5,7 @@ Check GNC se conecta por Bluetooth a un adaptador OBD-II ELM327 y se ocupa de la
 * No tapa el problema: si la falla del GNC aparece muy seguido, avisa que conviene revisar la calibración del equipo, y anota la corrección de mezcla para el gasista.
 * Arranca sola cuando el celular se conecta al Bluetooth del auto (radio o manos libres).
 * En el viaje, recuerda encender las luces y avisa si el motor se calienta demasiado.
+* Resume cada viaje (duración, temperatura máxima y mezcla) y deja anotar con un toque el cambio de combustible o la falta de fuerza.
 * 15 idiomas, km/h o mph, °C o °F.
 
 Hace falta un adaptador ELM327 Bluetooth (sirve un clon barato). Probada en una Ford EcoSport 2014 2.0 con GNC; debería funcionar en cualquier auto con OBD-II.

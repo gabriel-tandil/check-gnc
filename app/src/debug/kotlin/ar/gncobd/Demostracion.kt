@@ -34,7 +34,13 @@ class Demostracion : BroadcastReceiver() {
             Evento(ahora - 3 * dia, TipoEvento.BORRADO, listOf("P0171"), t(R.string.borrado_apagado)),
             Evento(ahora - 2 * dia, TipoEvento.LUCES, emptyList(), t(R.string.notif_luces_texto, Unidades.textoVelocidad(context, 80))),
             Evento(ahora - dia, TipoEvento.BORRADO, listOf("P0171"), t(R.string.borrado_apagado)),
-            Evento(ahora - 40 * min, TipoEvento.BORRADO, listOf("P0171"), t(R.string.borrado_apagado)),
+            Evento(ahora - 90 * min, TipoEvento.BORRADO, listOf("P0171"), t(R.string.borrado_apagado)),
+            Evento(ahora - 70 * min, TipoEvento.NOTA, emptyList(), t(R.string.nota_nafta)),
+            Evento(
+                ahora - 40 * min, TipoEvento.VIAJE, emptyList(),
+                t(R.string.viaje_resumen, 48, Unidades.textoTemperatura(context, 96)) + "\n" +
+                    t(R.string.viaje_mezcla, "+2.3 %", "+8.6 %", "+11.7 %", "+10.2 %"),
+            ),
         ).reversed()
         Monitor.simular(
             Estado(ultimaRevision = ahora - 2 * min, mensaje = t(R.string.borrado_apagado)),
@@ -45,7 +51,7 @@ class Demostracion : BroadcastReceiver() {
             // La de la falla, al final, para que quede arriba y abierta.
             Notificaciones.actualizarServicio(
                 context, t(R.string.se_borro, "P0171"), false,
-                Notificaciones.textoUltimoBorrado(context, eventos.first()),
+                Notificaciones.textoUltimoBorrado(context, eventos.first { it.tipo == TipoEvento.BORRADO }),
             )
             Notificaciones.luces(context, 80)
             Thread.sleep(300)

@@ -26,6 +26,10 @@ Check Engine light that a CNG (natural gas) conversion kit turns on.
   you once per trip to turn on the headlights after driving fast for a while, and warns you
   by voice if the engine gets too hot. Optionally, it reminds you of the seat belt when the car
   starts moving, for cars without a seat belt warning.
+- **Trip summary:** after each trip of 3 minutes or more, the history shows its duration, highest
+  temperature and fuel trim (at least one trip alert must be on).
+- **Add note button:** notes with the time. "Switched to petrol", "Switched to gas" and "Lacks
+  power" are saved with one tap; anything else can be typed.
 
 It should work with any OBD-II car with a CNG kit (any car sold since about 2001 in Europe
 and Latin America, 1996 in the US) and any car audio or hands-free system with Bluetooth.

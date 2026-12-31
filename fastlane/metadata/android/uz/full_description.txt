@@ -5,6 +5,7 @@ Metan Check Bluetooth orqali ELM327 OBD-II adapteriga ulanadi va metan uskunasi 
 * Muammoni yashirmaydi: metan nosozligi juda tez-tez chiqsa, uskuna sozlamasini tekshirtirishni maslahat beradi va usta uchun aralashma tuzatishini yozib qoʻyadi.
 * Telefon mashina Bluetoothʼiga (magnitola yoki qoʻl bilan ushlamasdan gaplashish tizimi) ulanganda oʻzi ishga tushadi.
 * Yoʻlda chiroqlarni yoqishni eslatadi va dvigatel haddan tashqari qizisa ogohlantiradi.
+* Har bir safarni xulosalaydi (davomiyligi, eng yuqori harorat va aralashma) hamda yoqilgʻi almashishi yoki quvvat yetishmasligini bir bosishda qayd qilish imkonini beradi.
 * 15 til, km/soat yoki mil/soat, °C yoki °F.
 
 ELM327 Bluetooth adapteri kerak (arzon nusxasi ham boʻladi). Metanli 2014-yilgi Ford EcoSport 2.0 da sinovdan oʻtgan; OBD-II boʻlgan har qanday mashinada ishlashi kerak.

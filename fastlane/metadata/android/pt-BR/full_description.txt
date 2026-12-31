@@ -5,6 +5,7 @@ Check GNV se conecta por Bluetooth a um adaptador OBD-II ELM327 e cuida da luz d
 * Não esconde o problema: se a falha do GNV aparece com muita frequência, avisa que convém revisar a calibração do kit e anota a correção de mistura para o técnico.
 * Começa sozinho quando o celular se conecta ao Bluetooth do carro (rádio ou viva-voz).
 * Durante a viagem, lembra de acender os faróis e avisa se o motor esquentar demais.
+* Resume cada viagem (duração, temperatura máxima e mistura) e permite anotar com um toque a troca de combustível ou a falta de força.
 * 15 idiomas, km/h ou mph, °C ou °F.
 
 É preciso um adaptador ELM327 Bluetooth (um clone barato serve). Testado num Ford EcoSport 2014 2.0 com GNV; deve funcionar em qualquer carro com OBD-II.

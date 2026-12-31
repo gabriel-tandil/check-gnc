@@ -32,6 +32,8 @@ Não é preciso abrir o app. Enquanto o celular está conectado ao carro:
 - Ele verifica a cada poucos minutos. Se houver só códigos do GNV, apaga e confere que o Check Engine ficou apagado.
 - Se aparecer outra falha, **não apaga nada**, porque apagar remove todos os códigos juntos e o aviso se perderia. Avisa por voz e com uma notificação. Se você já sabe o que é, na tela há **{{borrar_todo_igual}}**.
 - Em **{{viaje_titulo}}** ficam o lembrete de faróis na estrada e o aviso de motor quente. Também há o **{{cinturon_titulo}}**, desligado de início, para carros que não avisam do cinto.
+- Ao terminar cada viagem de 3 minutos ou mais, anota em **{{historial}}** um resumo: duração, temperatura máxima e correção de mistura. É preciso ter algum aviso de viagem ativado.
+- Com **{{anotar}}** (no topo da tela) você deixa uma nota com a hora de algo que o app não tem como saber sozinho. Com um toque: **{{nota_nafta}}**, **{{nota_gas}}**, **{{nota_fuerza}}**. Também dá para escrever outra coisa, por exemplo quanta água você adicionou. Se estiver dirigindo, peça a um passageiro.
 
 ### Carros que só apagam com o motor desligado
 
@@ -56,5 +58,3 @@ Alguns carros não deixam apagar os códigos com o motor ligado. O app percebe s
 ## Se algo não funcionar
 
 Em **{{historial}}**, toque em **{{compartir}}** e envie o arquivo. Ele traz os dados do adaptador e do carro (sem o número de série do carro) e o que aconteceu em cada verificação, para poder achar o problema. Envie para quem te passou o app ou abra um aviso no [GitHub](https://github.com/gabriel-tandil/check-gnc/issues).
-
-Com **{{anotar}}** você pode deixar uma nota com a hora (por exemplo, que passou para gasolina ou adicionou água): o app não tem como saber sozinho.

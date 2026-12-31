@@ -5,6 +5,7 @@ CNG Check connects over Bluetooth to an ELM327 OBD-II adapter and takes care of 
 * It doesn't hide the problem: if the CNG fault shows up too often, it tells you to have the kit calibrated, and records the fuel trim for the technician.
 * It starts by itself when the phone connects to the car's Bluetooth (radio or hands-free).
 * While driving, it reminds you to turn on the headlights and warns you if the engine gets too hot.
+* It sums up each trip (duration, highest temperature and fuel trim) and lets you note a fuel change or lack of power with one tap.
 * 15 languages, km/h or mph, °C or °F.
 
 You need an ELM327 Bluetooth adapter (a cheap clone is fine). Tested on a 2014 Ford EcoSport 2.0 with CNG; it should work on any car with OBD-II.

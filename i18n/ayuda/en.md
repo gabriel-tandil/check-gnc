@@ -32,6 +32,8 @@ You don't need to open the app. While the phone is connected to the car:
 - It checks every few minutes. If there are only CNG codes, it clears them and checks that the Check Engine light went off.
 - If another fault shows up, **it clears nothing**, because clearing removes all codes together and the warning would be lost. It tells you by voice and with a notification. If you already know what it is, the screen has **{{borrar_todo_igual}}**.
 - **{{viaje_titulo}}** has the headlights reminder on the road and the hot engine warning. There is also the **{{cinturon_titulo}}**, off by default, for cars that don't warn about an unfastened belt.
+- After each trip of 3 minutes or more, it adds a summary to **{{historial}}**: duration, highest temperature and fuel trim. At least one trip alert must be on.
+- With **{{anotar}}** (at the top of the screen) you leave a note with the time of something the app can't know by itself. With one tap: **{{nota_nafta}}**, **{{nota_gas}}**, **{{nota_fuerza}}**. You can also type something else, such as how much water you added. If you are driving, let a passenger do it.
 
 ### Cars that only clear with the engine off
 
@@ -56,5 +58,3 @@ Some cars don't allow clearing codes with the engine running. The app notices on
 ## If something doesn't work
 
 In **{{historial}}**, tap **{{compartir}}** and send the file. It includes the adapter and car details (without the car's serial number) and what happened in each check, so the problem can be found. Send it to whoever gave you the app, or open an issue on [GitHub](https://github.com/gabriel-tandil/check-gnc/issues).
-
-With **{{anotar}}** you can leave a note with the time (for example, that you switched to petrol or added water): the app can't know that by itself.

@@ -32,6 +32,8 @@ Ilovani ochish shart emas. Telefon mashinaga ulangan ekan:
 - U har bir necha daqiqada tekshiradi. Faqat metan kodlari boʻlsa, ularni oʻchiradi va Check Engine oʻchganini tekshiradi.
 - Boshqa nosozlik chiqsa, **hech narsa oʻchirilmaydi**, chunki oʻchirish barcha kodlarni birga oʻchiradi va ogohlantirish yoʻqolardi. Ovoz va bildirishnoma bilan xabar beradi. Nima ekanini bilsangiz, ekranda **Baribir hammasini oʻchirish…** bor.
 - **Yoʻldagi ogohlantirishlar** boʻlimida yoʻlda faralarni yoqish eslatmasi va dvigatel qizishi haqida ogohlantirish bor. **Kamar eslatmasi** ham bor, boshida oʻchiq, kamar taqilmaganda ogohlantirmaydigan mashinalar uchun.
+- 3 daqiqa va undan uzoq har bir safardan keyin **Tarix** boʻlimiga xulosa yozadi: davomiyligi, eng yuqori harorat va aralashma tuzatishi. Buning uchun safar ogohlantirishlaridan kamida bittasi yoqilgan boʻlishi kerak.
+- **Qayd qilish** tugmasi (ekran tepasida) bilan ilova oʻzi bila olmaydigan narsa haqida vaqti bilan qayd qoldirasiz. Bir bosishda: **Benzinga oʻtdim**, **Gazga oʻtdim**, **Quvvati yetmayapti**. Boshqa narsa ham yozish mumkin, masalan, qancha suv quyganingizni. Mashina haydayotgan boʻlsangiz, buni yoʻlovchi qilsin.
 
 ### Faqat dvigatel oʻchiq paytda oʻchiradigan mashinalar
 
@@ -56,5 +58,3 @@ Baʼzi mashinalar dvigatel ishlab turganda kodlarni oʻchirishga yoʻl qoʻymayd
 ## Biror narsa ishlamasa
 
 **Tarix** boʻlimida **Ulashish** tugmasini bosing va faylni yuboring. Unda adapter va mashina maʼlumotlari (mashinaning seriya raqamisiz) hamda har bir tekshiruvda nima boʻlgani bor, muammoni topish uchun. Uni ilovani sizga bergan odamga yuboring yoki [GitHub](https://github.com/gabriel-tandil/check-gnc/issues) da xabar qoldiring.
-
-**Qayd qilish** orqali vaqti bilan qayd qoldirish mumkin (masalan, benzinga oʻtganingiz yoki suv quyganingiz): ilova buni oʻzi bila olmaydi.

@@ -32,6 +32,8 @@ Non serve aprire l'app. Mentre il telefono è collegato all'auto:
 - Controlla ogni pochi minuti. Se ci sono solo codici del metano, li cancella e verifica che la spia Check Engine sia spenta.
 - Se compare un altro guasto, **non cancella nulla**, perché la cancellazione elimina tutti i codici insieme e l'avviso andrebbe perso. Avvisa con la voce e con una notifica. Se sai già cos'è, sullo schermo c'è **{{borrar_todo_igual}}**.
 - In **{{viaje_titulo}}** ci sono il promemoria dei fari in strada e l'avviso di motore caldo. C'è anche il **{{cinturon_titulo}}**, spento all'inizio, per le auto che non avvisano della cintura.
+- Alla fine di ogni viaggio di almeno 3 minuti, aggiunge a **{{historial}}** un riepilogo: durata, temperatura massima e correzione della miscela. Serve almeno un avviso di viaggio attivo.
+- Con **{{anotar}}** (in alto sullo schermo) lasci una nota con l'ora di qualcosa che l'app non può sapere da sola. Con un tocco: **{{nota_nafta}}**, **{{nota_gas}}**, **{{nota_fuerza}}**. Puoi anche scrivere altro, per esempio quanta acqua hai aggiunto. Se stai guidando, fallo fare a un passeggero.
 
 ### Auto che cancellano solo a motore spento
 
@@ -56,5 +58,3 @@ Alcune auto non permettono di cancellare i codici a motore acceso. L'app se ne a
 ## Se qualcosa non va
 
 In **{{historial}}**, tocca **{{compartir}}** e invia il file. Contiene i dati dell'adattatore e dell'auto (senza il numero di serie dell'auto) e cosa è successo in ogni controllo, per poter trovare il problema. Invialo a chi ti ha passato l'app o apri una segnalazione su [GitHub](https://github.com/gabriel-tandil/check-gnc/issues).
-
-Con **{{anotar}}** puoi lasciare una nota con l'ora (per esempio, che sei passato a benzina o hai aggiunto acqua): l'app non può saperlo da sola.

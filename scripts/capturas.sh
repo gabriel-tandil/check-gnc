@@ -52,6 +52,24 @@ ocultarAjenas() {
     adb shell "cmd notification snooze --for 3600000 '$k'" > /dev/null 2>&1 || true
   done
 }
+# Texto de la app en un idioma: texto <clave> <idioma> (el inglés es el de values/).
+texto() {
+  local d=app/src/main/res/values-$2
+  [ -d "$d" ] && [ "$2" != en ] || d=app/src/main/res/values
+  python3 -c 'import sys, xml.etree.ElementTree as E
+print(next(s.text for s in E.parse(sys.argv[1]).getroot() if s.get("name") == sys.argv[2]))' "$d/strings.xml" "$1"
+}
+# Toca en la pantalla el elemento que tiene exactamente ese texto; falla si no está.
+tocarTexto() {
+  local xy
+  adb shell uiautomator dump /sdcard/pantalla.xml > /dev/null
+  xy=$(adb exec-out cat /sdcard/pantalla.xml | python3 -c 'import re, sys, xml.etree.ElementTree as E
+for n in E.fromstring(sys.stdin.read()).iter("node"):
+    if n.get("text") == sys.argv[1]:
+        a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
+        print((a + c) // 2, (b + d) // 2); break' "$1")
+  [ -n "$xy" ] && adb shell input tap $xy
+}
 demo() { adb shell am broadcast -n $PAQ/.Demostracion "$@" > /dev/null; }
 
 # Carpeta de la ficha : idioma de la app : idioma del sistema.
@@ -75,6 +93,14 @@ for par in en-US:en:en-US es:es:es-AR pt-BR:pt:pt-BR it:it:it-IT ru:ru:ru-RU uk:
   demo
   sleep 2
   captura "$dir/1.png"
+  # La ventana del botón "Anotar": se busca por su texto, que cambia con el idioma.
+  if tocarTexto "$(texto anotar "$idioma")"; then
+    sleep 2
+    captura "$dir/4.png"
+    adb shell input keyevent 4; sleep 1
+  else
+    echo "$carpeta: no se encontró el botón Anotar"; exit 1
+  fi
   # Más abajo: el historial y los ajustes.
   adb shell input swipe 540 1800 540 500 600; sleep 1
   adb shell input swipe 540 1800 540 500 600; sleep 2

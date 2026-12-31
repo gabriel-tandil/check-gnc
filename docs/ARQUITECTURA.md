@@ -60,6 +60,8 @@ códigos borrar, cuándo avisar de las luces) vive en `core`. Eso tiene dos vent
 | `Dtc.kt` | Convierte los dos bytes de un código en texto (`01 71` → `P0171`) y valida códigos escritos a mano. |
 | `Politica.kt` | **La decisión central.** Con los códigos leídos y la lista de "conocidos del GNC" devuelve una de tres respuestas: `SinFallas`, `BorrarConocidas` o `HayDesconocidas`. |
 | `ConexionElm.kt` | Las reglas para abrir la conexión: cuántas veces reintentar, cuándo probar otra forma de conectar, cómo saber si una conexión abierta sigue viva. |
+| `Mezcla.kt` | La corrección de mezcla que intenta la computadora: promedio en marcha y qué lecturas vale la pena anotar en el registro. |
+| `ResumenViaje.kt` | Junta las lecturas de un viaje y arma su resumen para el historial (duración, temperatura máxima, mezcla). |
 | `VigiaViaje.kt` | Recibe cada lectura del viaje (velocidad, RPM, temperatura) y decide si hay que dar un aviso ahora. Lleva la cuenta del "viaje" (empieza al prender el motor). |
 | `AvisoSinAuto.kt` | Decide cuándo anotar en el historial que el Bluetooth del auto se cortó con el motor en marcha: recién al minuto, si el motor sigue andando, y una vez por viaje. |
 | `TextoVoz.kt` | Arma las frases a decir en voz alta (por ejemplo, deletrea `P 0 3 0 0`). |

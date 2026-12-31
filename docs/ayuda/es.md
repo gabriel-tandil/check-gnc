@@ -33,6 +33,8 @@ No hace falta abrir la app. Mientras el celular está conectado al auto:
 - Revisa cada pocos minutos. Si solo hay códigos del GNC, los borra y verifica que el Check Engine quedó apagado.
 - Si aparece otra falla, **no borra nada**, porque el borrado se lleva todos los códigos juntos y se perdería el aviso. Avisa con la voz y una notificación. Si ya sabés qué es, en la pantalla está **Borrar todo igual…**.
 - En **Avisos en el viaje** están el recordatorio de luces en ruta y el aviso de motor caliente. También está el **Recordatorio del cinturón**, apagado de entrada, para autos que no avisan cuando falta el cinturón.
+- Al terminar cada viaje de 3 minutos o más, anota en **Historial** un resumen: duración, temperatura máxima y corrección de mezcla. Hace falta tener activado algún aviso del viaje.
+- Con **Anotar** (arriba en la pantalla) dejás una nota con la hora de algo que la app no puede saber sola. Con un toque: **Pasé a nafta**, **Pasé a gas**, **Le falta fuerza**. También podés escribir otra cosa, por ejemplo cuánta agua agregaste. Si vas manejando, que lo haga un acompañante.
 
 ### Autos que solo borran con el motor apagado
 
@@ -57,8 +59,6 @@ Algunos autos no dejan borrar los códigos con el motor en marcha. La app se da 
 ## Si algo no anda
 
 En **Historial**, tocá **Compartir** y mandá el archivo. Trae los datos del adaptador y del auto (sin el número de serie del auto) y lo que pasó en cada revisión, para poder encontrar el problema. Podés mandarlo a quien te pasó la app o abrir un aviso en [GitHub](https://github.com/gabriel-tandil/check-gnc/issues).
-
-Con **Anotar** podés dejar una nota con la hora (por ejemplo, que pasaste a nafta o agregaste agua): la app no puede saberlo sola.
 
 ---
 
