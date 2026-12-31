@@ -154,8 +154,7 @@
     <string name="anotar">添加备注</string>
     <string name="nota_nafta">改用汽油</string>
     <string name="nota_gas">改用天然气</string>
-    <string name="nota_carga">加了气</string>
-    <string name="nota_agua">加了水</string>
+    <string name="nota_fuerza">动力不足</string>
     <string name="evento_nota">备注</string>
     <string name="evento_viaje">行程</string>
     <string name="viaje_resumen">持续 %1$d 分钟。最高温度：%2$s。</string>

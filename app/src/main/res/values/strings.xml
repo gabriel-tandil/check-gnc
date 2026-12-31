@@ -154,8 +154,7 @@
     <string name="anotar">Add note</string>
     <string name="nota_nafta">Switched to petrol</string>
     <string name="nota_gas">Switched to gas</string>
-    <string name="nota_carga">Refilled gas</string>
-    <string name="nota_agua">Added water</string>
+    <string name="nota_fuerza">Lacks power</string>
     <string name="evento_nota">Note</string>
     <string name="evento_viaje">Trip</string>
     <string name="viaje_resumen">Lasted %1$d min. Highest temperature: %2$s.</string>

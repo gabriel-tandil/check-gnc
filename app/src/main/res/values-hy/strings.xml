@@ -154,8 +154,7 @@
     <string name="anotar">Նշում ավելացնել</string>
     <string name="nota_nafta">Անցա բենզինի</string>
     <string name="nota_gas">Անցա գազի</string>
-    <string name="nota_carga">Գազ լիցքավորեցի</string>
-    <string name="nota_agua">Ջուր ավելացրի</string>
+    <string name="nota_fuerza">Հզորությունը չի բավականացնում</string>
     <string name="evento_nota">Նշում</string>
     <string name="evento_viaje">Ուղևորություն</string>
     <string name="viaje_resumen">Տևեց %1$d րոպե։ Առավելագույն ջերմաստիճանը՝ %2$s։</string>

@@ -154,8 +154,7 @@
     <string name="anotar">Annota</string>
     <string name="nota_nafta">Passato a benzina</string>
     <string name="nota_gas">Passato a gas</string>
-    <string name="nota_carga">Rifornito gas</string>
-    <string name="nota_agua">Aggiunta acqua</string>
+    <string name="nota_fuerza">Manca potenza</string>
     <string name="evento_nota">Nota</string>
     <string name="evento_viaje">Viaggio</string>
     <string name="viaje_resumen">Durata %1$d min. Temperatura massima: %2$s.</string>

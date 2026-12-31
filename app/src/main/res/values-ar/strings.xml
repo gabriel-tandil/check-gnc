@@ -154,8 +154,7 @@
     <string name="anotar">إضافة ملاحظة</string>
     <string name="nota_nafta">تحوّلت إلى البنزين</string>
     <string name="nota_gas">تحوّلت إلى الغاز</string>
-    <string name="nota_carga">عبّأت الغاز</string>
-    <string name="nota_agua">أضفت ماء</string>
+    <string name="nota_fuerza">القوة ضعيفة</string>
     <string name="evento_nota">ملاحظة</string>
     <string name="evento_viaje">رحلة</string>
     <string name="viaje_resumen">استمرت %1$d دقيقة. أعلى حرارة: %2$s.</string>

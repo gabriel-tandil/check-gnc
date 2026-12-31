@@ -154,8 +154,7 @@
     <string name="anotar">نوٹ لکھیں</string>
     <string name="nota_nafta">پیٹرول پر بدلا</string>
     <string name="nota_gas">گیس پر بدلا</string>
-    <string name="nota_carga">گیس بھروائی</string>
-    <string name="nota_agua">پانی ڈالا</string>
+    <string name="nota_fuerza">طاقت کم ہے</string>
     <string name="evento_nota">نوٹ</string>
     <string name="evento_viaje">سفر</string>
     <string name="viaje_resumen">%1$d منٹ جاری رہا۔ زیادہ سے زیادہ درجہ حرارت: %2$s۔</string>

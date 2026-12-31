@@ -241,7 +241,8 @@ en el siguiente ciclo.
   guardó, y lo anota en el registro técnico.
 - **Resumen de cada viaje** de 3 minutos o más en el historial: duración, temperatura máxima y
   corrección de mezcla promedio y máxima. Necesita algún aviso del viaje activado.
-- **Botón "Anotar":** notas con la hora (cambio de combustible, carga de gas, agua agregada).
+- **Botón "Anotar":** en la barra de arriba, notas con la hora. "Pasé a nafta", "Pasé a gas" y "Le falta
+  fuerza" se guardan con un toque; para lo demás hay un campo de texto.
 - **Qué dice esa corrección:** la computadora corrige el tiempo de los inyectores de nafta.
   - En los equipos de inyección secuencial (5ª generación), el equipo de GNC normalmente parte de
     ese tiempo, así que la corrección llega al gas. Una de largo plazo muy positiva solo a gas

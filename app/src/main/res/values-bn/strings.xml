@@ -154,8 +154,7 @@
     <string name="anotar">নোট যোগ করুন</string>
     <string name="nota_nafta">পেট্রোলে বদলেছি</string>
     <string name="nota_gas">গ্যাসে বদলেছি</string>
-    <string name="nota_carga">গ্যাস ভরেছি</string>
-    <string name="nota_agua">পানি ঢেলেছি</string>
+    <string name="nota_fuerza">শক্তি কম পাচ্ছে</string>
     <string name="evento_nota">নোট</string>
     <string name="evento_viaje">যাত্রা</string>
     <string name="viaje_resumen">%1$d মিনিট চলেছে। সর্বোচ্চ তাপমাত্রা: %2$s।</string>

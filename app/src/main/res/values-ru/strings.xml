@@ -154,8 +154,7 @@
     <string name="anotar">Заметка</string>
     <string name="nota_nafta">Перешёл на бензин</string>
     <string name="nota_gas">Перешёл на газ</string>
-    <string name="nota_carga">Заправил газ</string>
-    <string name="nota_agua">Долил воду</string>
+    <string name="nota_fuerza">Не хватает мощности</string>
     <string name="evento_nota">Заметка</string>
     <string name="evento_viaje">Поездка</string>
     <string name="viaje_resumen">Длилась %1$d мин. Максимальная температура: %2$s.</string>

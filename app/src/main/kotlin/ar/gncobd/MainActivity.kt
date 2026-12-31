@@ -2,6 +2,7 @@
 
 package ar.gncobd
 
+import android.widget.Toast
 import android.Manifest
 import android.app.Activity
 import android.annotation.SuppressLint
@@ -287,6 +288,13 @@ internal fun Pantalla() {
 private fun BotonAnotar() {
     var abierto by rememberSaveable { mutableStateOf(false) }
     var texto by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
+    val tituloNota = stringResource(R.string.evento_nota)
+    fun guardar(nota: String) {
+        Monitor.anotar(nota)
+        abierto = false
+        Toast.makeText(context, "$tituloNota: $nota", Toast.LENGTH_SHORT).show()
+    }
     TextButton(onClick = { texto = ""; abierto = true }) { Text(stringResource(R.string.anotar)) }
     if (!abierto) return
     AlertDialog(
@@ -295,9 +303,9 @@ private fun BotonAnotar() {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (id in listOf(R.string.nota_nafta, R.string.nota_gas, R.string.nota_carga, R.string.nota_agua)) {
+                    for (id in listOf(R.string.nota_nafta, R.string.nota_gas, R.string.nota_fuerza)) {
                         val sugerida = stringResource(id)
-                        SuggestionChip(onClick = { texto = sugerida }, label = { Text(sugerida) })
+                        SuggestionChip(onClick = { guardar(sugerida) }, label = { Text(sugerida) })
                     }
                 }
                 OutlinedTextField(value = texto, onValueChange = { texto = it }, modifier = Modifier.fillMaxWidth())
@@ -306,7 +314,7 @@ private fun BotonAnotar() {
         confirmButton = {
             TextButton(
                 enabled = texto.isNotBlank(),
-                onClick = { Monitor.anotar(texto.trim()); abierto = false },
+                onClick = { guardar(texto.trim()) },
             ) { Text(stringResource(R.string.guardar)) }
         },
         dismissButton = { TextButton(onClick = { abierto = false }) { Text(stringResource(R.string.cancelar)) } },

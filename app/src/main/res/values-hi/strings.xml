@@ -154,8 +154,7 @@
     <string name="anotar">नोट जोड़ें</string>
     <string name="nota_nafta">पेट्रोल पर बदला</string>
     <string name="nota_gas">गैस पर बदला</string>
-    <string name="nota_carga">गैस भरवाई</string>
-    <string name="nota_agua">पानी डाला</string>
+    <string name="nota_fuerza">ताक़त कम है</string>
     <string name="evento_nota">नोट</string>
     <string name="evento_viaje">सफ़र</string>
     <string name="viaje_resumen">%1$d मिनट चला। अधिकतम तापमान: %2$s।</string>

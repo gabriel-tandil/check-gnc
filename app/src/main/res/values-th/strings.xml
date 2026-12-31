@@ -154,8 +154,7 @@
     <string name="anotar">จดบันทึก</string>
     <string name="nota_nafta">เปลี่ยนไปใช้น้ำมัน</string>
     <string name="nota_gas">เปลี่ยนไปใช้แก๊ส</string>
-    <string name="nota_carga">เติมแก๊สแล้ว</string>
-    <string name="nota_agua">เติมน้ำแล้ว</string>
+    <string name="nota_fuerza">รถไม่มีแรง</string>
     <string name="evento_nota">บันทึก</string>
     <string name="evento_viaje">การเดินทาง</string>
     <string name="viaje_resumen">ใช้เวลา %1$d นาที อุณหภูมิสูงสุด: %2$s</string>

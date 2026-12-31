@@ -154,8 +154,7 @@
     <string name="anotar">یادداشت</string>
     <string name="nota_nafta">به بنزین تغییر دادم</string>
     <string name="nota_gas">به گاز تغییر دادم</string>
-    <string name="nota_carga">گاز زدم</string>
-    <string name="nota_agua">آب اضافه کردم</string>
+    <string name="nota_fuerza">قدرت خودرو کم است</string>
     <string name="evento_nota">یادداشت</string>
     <string name="evento_viaje">سفر</string>
     <string name="viaje_resumen">%1$d دقیقه طول کشید. بیشترین دما: %2$s.</string>

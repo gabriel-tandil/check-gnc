@@ -154,8 +154,7 @@
     <string name="anotar">Qayd qilish</string>
     <string name="nota_nafta">Benzinga oʻtdim</string>
     <string name="nota_gas">Gazga oʻtdim</string>
-    <string name="nota_carga">Gaz quydirdim</string>
-    <string name="nota_agua">Suv quydim</string>
+    <string name="nota_fuerza">Quvvati yetmayapti</string>
     <string name="evento_nota">Qayd</string>
     <string name="evento_viaje">Safar</string>
     <string name="viaje_resumen">%1$d daqiqa davom etdi. Eng yuqori harorat: %2$s.</string>

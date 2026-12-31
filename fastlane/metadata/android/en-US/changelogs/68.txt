@@ -1,1 +1,0 @@
-The Add note button is now at the top, always visible.
