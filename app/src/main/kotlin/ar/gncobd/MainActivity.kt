@@ -180,8 +180,11 @@ internal fun Pantalla() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.titulo_barra)) },
-                actions = { TextButton(onClick = { verAyuda = true }) { Text(stringResource(R.string.ayuda)) } },
+                title = { Text(stringResource(R.string.titulo_barra), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                actions = {
+                    BotonAnotar()
+                    TextButton(onClick = { verAyuda = true }) { Text(stringResource(R.string.ayuda)) }
+                },
             )
         },
     ) { margen ->
@@ -240,7 +243,6 @@ internal fun Pantalla() {
                     if (historial.isNotEmpty()) TextButton(onClick = { confirmarVaciar = true }) { Text(stringResource(R.string.vaciar)) }
                 }
             }
-            item { BotonAnotar() }
             if (historial.isEmpty()) {
                 item { Text(stringResource(R.string.historial_vacio), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
@@ -285,7 +287,7 @@ internal fun Pantalla() {
 private fun BotonAnotar() {
     var abierto by rememberSaveable { mutableStateOf(false) }
     var texto by rememberSaveable { mutableStateOf("") }
-    OutlinedButton(onClick = { texto = ""; abierto = true }) { Text(stringResource(R.string.anotar)) }
+    TextButton(onClick = { texto = ""; abierto = true }) { Text(stringResource(R.string.anotar)) }
     if (!abierto) return
     AlertDialog(
         onDismissRequest = { abierto = false },

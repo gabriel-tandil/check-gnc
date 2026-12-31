@@ -1,1 +1,0 @@
-Fixed: if the car didn't answer at start-up, a pending CNG code could end up turning the light on.
